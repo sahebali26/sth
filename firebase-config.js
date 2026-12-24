@@ -1,5 +1,5 @@
 // ============================================================================
-// FIREBASE & OFFICE CONFIGURATION — STH EMPLOYEE PORTAL (v2)
+// FIREBASE & OFFICE CONFIGURATION — STH EMPLOYEE PORTAL (v5 Shift & Overtime)
 // ============================================================================
 
 export const firebaseConfig = {
@@ -20,11 +20,12 @@ export const OFFICE_CONFIG = {
   companyName: "STH Employee Portal",
   logoUrl: "https://www.sahebali.site/trendhouse/image/STH-logo.png",
   currencySymbol: "₹",
-  lateAfter: "10:15",          // 24-hour format (10:15 AM-er por login korle Late)
-  halfDayHours: 4,             // Check-out-e 4 ghontar kom kaj hole Half-Day mark hobe
-  workingDaysPerMonth: 26,     // Monthly fixed salary calculate korar jonno standard working days
+  defaultShiftStart: "10:00",      // Default shift start (24h HH:MM) if not set per employee
+  defaultShiftEnd: "18:00",        // Default shift end (24h HH:MM)
+  defaultGraceMinutes: 15,         // Default grace period before marking Late
+  defaultWorkingDaysPerMonth: 26,  // Fallback if not set per employee
 
-  // Optional GPS Location Check (Fake attendance atkabar jonno)
+  // Optional GPS Location Check
   enableGpsCheck: false,
   officeLat: 26.3270,
   officeLng: 90.6950,
@@ -64,11 +65,59 @@ export function formatTime12h(date = new Date()) {
   });
 }
 
-export function isLateNow(date = new Date()) {
-  const [lateH, lateM] = OFFICE_CONFIG.lateAfter.split(":").map(Number);
-  const nowMinutes = date.getHours() * 60 + date.getMinutes();
-  const lateMinutes = lateH * 60 + lateM;
-  return nowMinutes > lateMinutes;
+export function formatMonthLabel(ym) {
+  if (!ym || !ym.includes("-")) return "Other";
+  const [y, m] = ym.split("-");
+  return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("en-IN", {
+    month: "long",
+    year: "numeric"
+  });
+}
+
+// Shift & Time Helpers (supports both daytime and overnight shifts)
+export function parseTimeToMinutes(hhmm) {
+  if (!hhmm || !hhmm.includes(":")) return 0;
+  const [h, m] = hhmm.split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
+export function computeShiftHours(startHHMM, endHHMM) {
+  const s = parseTimeToMinutes(startHHMM || OFFICE_CONFIG.defaultShiftStart);
+  const e = parseTimeToMinutes(endHHMM || OFFICE_CONFIG.defaultShiftEnd);
+  let diff = e - s;
+  if (diff <= 0) diff += 24 * 60; // overnight shift support
+  return Number((diff / 60).toFixed(2));
+}
+
+export function formatHHMM12h(hhmm) {
+  if (!hhmm || !hhmm.includes(":")) return "—";
+  const [h, m] = hhmm.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
+  const hr12 = h % 12 === 0 ? 12 : h % 12;
+  return `${String(hr12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${ampm}`;
+}
+
+export function formatShiftRange(startHHMM, endHHMM) {
+  const s = startHHMM || OFFICE_CONFIG.defaultShiftStart;
+  const e = endHHMM || OFFICE_CONFIG.defaultShiftEnd;
+  const hrs = computeShiftHours(s, e);
+  return `${formatHHMM12h(s)} – ${formatHHMM12h(e)} (${hrs}h)`;
+}
+
+export function computeLateMinutes(dateObj, shiftStartHHMM) {
+  const startMin = parseTimeToMinutes(shiftStartHHMM || OFFICE_CONFIG.defaultShiftStart);
+  const nowMin = dateObj.getHours() * 60 + dateObj.getMinutes();
+  const diff = nowMin - startMin;
+  return diff > 0 ? diff : 0;
+}
+
+export function formatLateDuration(mins) {
+  const m = Number(mins || 0);
+  if (m <= 0) return "On Time";
+  if (m < 60) return `${m}m late`;
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  return rem ? `${h}h ${rem}m late` : `${h}h late`;
 }
 
 export function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
@@ -80,8 +129,7 @@ export function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
     Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return Math.round(R * c);
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
 }
 
 export function isAdminEmail(email) {
@@ -102,6 +150,20 @@ export function escapeHtml(str) {
 export function safeUrl(url) {
   if (!url) return "";
   const trimmed = String(url).trim();
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return "https://" + trimmed;
+  return /^https?:\/\//i.test(trimmed) ? trimmed : "https://" + trimmed;
+}
+
+export async function withButtonLoading(btn, asyncFn) {
+  if (!btn || btn.disabled) return;
+  const origHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.classList.add("is-loading");
+  btn.innerHTML = `<span class="btn-spinner"></span><span>${btn.dataset.loadingText || btn.textContent.trim()}</span>`;
+  try {
+    return await asyncFn();
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove("is-loading");
+    btn.innerHTML = origHtml;
+  }
 }

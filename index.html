@@ -9,35 +9,82 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --border: #e2e8f0;
+      --navy: #0f294a;
+      --navy-mid: #1e3a8a;
+      --navy-dark: #091b33;
+      --gold: #d4af37;
+      --gold-bright: #eab308;
+      --gold-soft: #fef9e7;
+      --bg-grad: linear-gradient(135deg, #edf2fa 0%, #f7f9fc 55%, #f6f1e4 100%);
+      --glass: rgba(255, 255, 255, 0.9);
+      --border: rgba(15, 41, 74, 0.11);
       --text: #0f172a;
-      --muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
+      --muted: #5b6b82;
       --green: #059669;
       --green-soft: #ecfdf5;
-      --amber: #d97706;
+      --amber: #b45309;
       --amber-soft: #fffbeb;
-      --purple: #7c3aed;
+      --purple: #6d28d9;
       --purple-soft: #f5f3ff;
-      --rose: #e11d48;
+      --rose: #be123c;
       --rose-soft: #fff1f2;
-      --radius: 12px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+      --shadow: 0 6px 22px rgba(15, 41, 74, 0.07);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
+      background: var(--bg-grad);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
     }
     .hidden { display: none !important; }
+
+    /* Pure CSS Micro-Animations & Button Spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeUp 0.22s ease-out; }
+
+    .btn-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      display: inline-block;
+      animation: spin 0.65s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 41, 74, 0.14); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-primary { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 100%); color: var(--navy-dark); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-outline { background: rgba(255,255,255,0.92); color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--gold); background: var(--gold-soft); }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+    .btn-full { width: 100%; padding: 12px; }
 
     /* Login View */
     .login-wrapper {
@@ -46,105 +93,58 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 60%, #ecfdf5 100%);
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, #193b6b 100%);
     }
     .login-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 18px;
       padding: 32px;
       width: 100%;
       max-width: 420px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.07);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.32);
     }
     .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-    .brand-logo { height: 44px; width: auto; object-fit: contain; border-radius: 8px; }
+    .brand-logo { height: 46px; width: auto; object-fit: contain; border-radius: 8px; border: 1px solid rgba(212,175,55,0.4); padding: 2px; background: #fff; }
     .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 600;
-      font-size: 13px;
+      background: var(--gold-soft);
+      color: var(--navy);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      font-weight: 700;
+      font-size: 12.5px;
       padding: 5px 12px;
       border-radius: 999px;
     }
-    .login-card h1 { font-size: 23px; font-weight: 700; margin-bottom: 6px; }
-    .login-card p.sub { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
+    .login-card h1 { font-size: 23px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+    .login-card p.sub { font-size: 13.5px; color: var(--muted); margin-bottom: 22px; }
 
-    .form-group { margin-bottom: 16px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: var(--navy); }
     .pw-wrap { position: relative; }
-    .form-group input {
+    .form-group input, .form-group select, .form-group textarea {
       width: 100%;
-      padding: 11px 14px;
+      padding: 10px 13px;
       border: 1px solid var(--border);
       border-radius: 10px;
       font-size: 14px;
       font-family: inherit;
       outline: none;
+      background: #fff;
+      transition: border-color 0.15s;
     }
-    .form-group input:focus { border-color: var(--primary); }
-    .pw-toggle {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      font-size: 12.5px;
-      color: var(--muted);
-      cursor: pointer;
-      font-weight: 600;
-    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--gold); }
+    .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 12px; color: var(--navy-mid); cursor: pointer; font-weight: 600; }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: none;
-      font-size: 14px;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.15s;
-      text-decoration: none;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-success { background: var(--green); color: #fff; }
-    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    .btn-outline:hover { background: #f1f5f9; }
-    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
-    .btn-full { width: 100%; padding: 12px; }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .error-msg { background: var(--rose-soft); color: var(--rose); font-size: 13px; padding: 10px 12px; border-radius: 9px; margin-bottom: 14px; border: 1px solid #fecdd3; }
+    .login-footer { margin-top: 20px; text-align: center; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
+    .login-footer a { color: var(--navy-mid); text-decoration: none; font-weight: 700; }
 
-    .error-msg {
-      background: var(--rose-soft);
-      color: var(--rose);
-      font-size: 13px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-bottom: 14px;
-      border: 1px solid #fecdd3;
-    }
-    .login-footer {
-      margin-top: 20px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 16px;
-    }
-    .login-footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
-
-    /* Topbar & Notification Bell */
+    /* Royal Navy-Gold Topbar */
     .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, var(--navy-dark) 0%, var(--navy) 60%, #173766 100%);
+      color: #fff;
+      border-bottom: 2px solid var(--gold);
       padding: 12px 24px;
       display: flex;
       align-items: center;
@@ -153,17 +153,17 @@
       position: sticky;
       top: 0;
       z-index: 30;
+      box-shadow: 0 4px 18px rgba(9, 27, 51, 0.2);
     }
     .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .topbar-logo { height: 38px; width: auto; object-fit: contain; border-radius: 6px; }
-    .topbar-left h2 { font-size: 16.5px; font-weight: 700; }
-    .topbar-left span { font-size: 12.5px; color: var(--muted); }
+    .topbar-logo { height: 40px; width: auto; object-fit: contain; border-radius: 8px; background: #fff; padding: 2px 5px; border: 1px solid var(--gold); }
+    .topbar-left h2 { font-size: 16.5px; font-weight: 700; color: #fff; }
+    .topbar-left span { font-size: 12px; color: #cbd5e1; }
     .topbar-right { display: flex; align-items: center; gap: 10px; position: relative; }
 
     .notif-btn {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.45);
       border-radius: 9px;
       padding: 7px 11px;
       cursor: pointer;
@@ -171,50 +171,38 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .notif-btn:hover { background: #f1f5f9; }
-    .notif-dot {
-      background: var(--rose);
       color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 999px;
+      transition: background 0.15s;
     }
+    .notif-btn:hover { background: rgba(212, 175, 55, 0.22); }
+    .notif-dot { background: var(--rose); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
     .notif-dropdown {
       position: absolute;
       right: 0;
-      top: 44px;
+      top: 46px;
       width: 320px;
       max-height: 380px;
       overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border: 1px solid rgba(212, 175, 55, 0.4);
       border-radius: 12px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2);
       padding: 12px;
-      z-index: 40;
+      z-index: 45;
     }
-    .notif-item {
-      padding: 10px;
-      border-radius: 8px;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-    }
-    .notif-item.unread { background: var(--primary-soft); }
+    .notif-item { padding: 10px; border-radius: 8px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .notif-item.unread { background: var(--gold-soft); }
     .notif-item:last-child { border-bottom: none; }
 
-    .container { max-width: 1140px; margin: 0 auto; padding: 20px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 20px 20px 96px; }
 
-    /* New Task Live Alert Banner */
     .live-alert {
-      background: #fef3c7;
-      border: 1px solid #fcd34d;
-      color: #92400e;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold);
+      color: var(--navy);
       padding: 12px 16px;
-      border-radius: 10px;
+      border-radius: 11px;
       margin-bottom: 16px;
       display: flex;
       align-items: center;
@@ -224,62 +212,64 @@
       font-weight: 600;
     }
 
-    /* Attendance Banner */
-    .att-banner {
-      background: var(--surface);
+    /* Glass Cards */
+    .glass-card, .card {
+      background: var(--glass);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .att-banner {
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 175, 55, 0.3);
       border-radius: var(--radius);
       padding: 18px 20px;
       box-shadow: var(--shadow);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 14px;
       align-items: center;
       margin-bottom: 18px;
     }
-    .att-stat label { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
-    .att-stat .val { font-size: 17px; font-weight: 700; }
+    .att-stat label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .att-stat .val { font-size: 17px; font-weight: 700; color: var(--navy); }
 
     /* Pinned Info */
     .pinned-section {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
+      background: linear-gradient(135deg, rgba(15, 41, 74, 0.05) 0%, rgba(212, 175, 55, 0.1) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.45);
       border-radius: var(--radius);
       padding: 16px 18px;
       margin-bottom: 18px;
     }
     .pinned-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .pinned-header h3 { font-size: 14.5px; font-weight: 700; color: #1e3a8a; }
-    .pinned-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
-    .pin-card { background: #fff; border: 1px solid #dbeafe; border-radius: 10px; padding: 13px 15px; display: flex; flex-direction: column; gap: 6px; }
-    .pin-card-title { font-size: 14px; font-weight: 700; }
+    .pinned-header h3 { font-size: 14.5px; font-weight: 700; color: var(--navy); }
+    .pinned-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; }
+    .pin-card { background: rgba(255,255,255,0.92); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 10px; padding: 13px 15px; display: flex; flex-direction: column; gap: 6px; }
+    .pin-card-title { font-size: 14px; font-weight: 700; color: var(--navy); }
     .pin-card-body { font-size: 13px; color: #475569; white-space: pre-wrap; }
-    .pin-card-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--primary); text-decoration: none; }
+    .pin-card-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12.5px; font-weight: 700; color: var(--navy-mid); text-decoration: none; }
 
     /* Badges */
-    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .badge-Present, .badge-Completed, .badge-Paid { background: var(--green-soft); color: var(--green); }
-    .badge-Late, .badge-Pending, .badge-Partial, .badge-Half-Day { background: var(--amber-soft); color: var(--amber); }
-    .badge-Overview { background: var(--primary-soft); color: var(--primary); }
+    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .badge-Present, .badge-Completed, .badge-Paid, .badge-Approved { background: var(--green-soft); color: var(--green); }
+    .badge-Late, .badge-Pending, .badge-Partial, .badge-Half-Day, .badge-Medium { background: var(--amber-soft); color: var(--amber); }
+    .badge-Overview { background: #e0ebff; color: var(--navy-mid); }
     .badge-Processing { background: var(--purple-soft); color: var(--purple); }
-    .badge-Absent, .badge-High, .badge-New { background: var(--rose-soft); color: var(--rose); }
-    .badge-Medium { background: var(--amber-soft); color: var(--amber); }
-    .badge-Low, .badge-Leave { background: #f1f5f9; color: #475569; }
+    .badge-Absent, .badge-High, .badge-New, .badge-Rejected { background: var(--rose-soft); color: var(--rose); }
+    .badge-Low, .badge-Leave, .badge-Archived { background: #e2e8f0; color: #334155; }
 
-    /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      overflow-x: auto;
-    }
+    /* Tabs with Gold Active Accent */
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; overflow-x: auto; }
     .tab-btn {
       background: transparent;
-      border: none;
-      padding: 8px 15px;
-      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 8px 16px;
+      border-radius: 10px;
       font-size: 13.5px;
       font-weight: 600;
       color: var(--muted);
@@ -288,182 +278,209 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: all 0.15s;
     }
-    .tab-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .tab-btn:hover { color: var(--navy); background: rgba(15, 41, 74, 0.05); }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--gold); box-shadow: 0 3px 10px rgba(15, 41, 74, 0.16); }
 
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; justify-content: space-between; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; justify-content: space-between; }
     .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .pill { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; }
-    .pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+    .pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.88);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .pill.active { background: var(--navy); color: #fff; border-color: var(--gold); }
+    .search-input {
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+      min-width: 210px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--gold); }
 
-    /* Tasks */
-    .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    /* Task Cards (Dropdown + Save) */
+    .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
     .task-card {
-      background: var(--surface);
+      background: var(--glass);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .task-card.is-new { border-color: #fda4af; box-shadow: 0 0 0 2px #fff1f2; }
+    .task-card:hover { transform: translateY(-2px); border-color: rgba(212, 175, 55, 0.55); }
+    .task-card.is-new { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25); }
     .task-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .task-title { font-size: 16px; font-weight: 700; }
+    .task-title { font-size: 15.5px; font-weight: 700; color: var(--navy); }
     .task-desc { font-size: 13.5px; color: #475569; white-space: pre-wrap; }
-    .task-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); }
-    .step-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .step-btn { padding: 7px 4px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; text-align: center; }
-    .step-btn.active-Pending { background: var(--amber); color: #fff; border-color: var(--amber); }
-    .step-btn.active-Overview { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .step-btn.active-Processing { background: var(--purple); color: #fff; border-color: var(--purple); }
-    .step-btn.active-Completed { background: var(--green); color: #fff; border-color: var(--green); }
-    .note-row { display: flex; gap: 6px; margin-top: 4px; }
-    .note-row input { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); align-items: center; }
 
-    /* Month-Wise Archive Accordion */
-    .month-group {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 14px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-    }
-    .month-group-head {
-      background: #f8fafc;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      border-bottom: 1px solid var(--border);
-    }
-    .month-group-head h4 { font-size: 15px; font-weight: 700; }
-    .month-group-body { padding: 16px; }
-
-    /* Chat Box */
-    .chat-layout {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      height: 540px;
-      box-shadow: var(--shadow);
-    }
-    .chat-sidebar {
-      border-right: 1px solid var(--border);
-      background: #f8fafc;
-      overflow-y: auto;
-    }
-    .chat-sidebar-head {
-      padding: 14px 16px;
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border);
-    }
-    .chat-contact {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      transition: background 0.12s;
-    }
-    .chat-contact:hover { background: #eff6ff; }
-    .chat-contact.active { background: #dbeafe; }
-    .chat-contact-name { font-size: 14px; font-weight: 600; }
-    .chat-contact-role { font-size: 12px; color: var(--muted); }
-
-    .chat-main { display: flex; flex-direction: column; height: 100%; }
-    .chat-main-head {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      font-weight: 700;
-      font-size: 15px;
-      background: var(--surface);
-    }
-    .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
+    .task-controls {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      background: #f8fafc;
-    }
-    .msg-bubble {
-      max-width: 75%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      line-height: 1.45;
-      word-wrap: break-word;
-    }
-    .msg-mine {
-      align-self: flex-end;
-      background: var(--primary);
-      color: #fff;
-      border-bottom-right-radius: 3px;
-    }
-    .msg-other {
-      align-self: flex-start;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-bottom-left-radius: 3px;
-    }
-    .msg-meta { font-size: 11px; opacity: 0.75; margin-top: 4px; }
-    .chat-input-bar {
-      display: flex;
       gap: 8px;
-      padding: 12px;
+      padding-top: 8px;
       border-top: 1px solid var(--border);
-      background: var(--surface);
     }
-    .chat-input-bar input {
-      flex: 1;
-      padding: 10px 14px;
+    .task-controls-row { display: flex; gap: 8px; align-items: center; }
+    .task-controls select {
+      padding: 8px 10px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
       font-family: inherit;
-      outline: none;
+      background: #fff;
+      color: var(--navy);
+    }
+    .task-controls input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
     }
 
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    /* Month-Wise Archived Section */
+    .month-group { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; box-shadow: var(--shadow); }
+    .month-group-head { background: rgba(15, 41, 74, 0.05); padding: 13px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .month-group-head h4 { font-size: 14.5px; font-weight: 700; color: var(--navy); }
+
+    /* Tables */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
-    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #f8fafc; }
-    .empty-state { text-align: center; padding: 34px 16px; color: var(--muted); font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--navy); background: rgba(15, 41, 74, 0.04); }
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
+
+    /* FLOATING TEAM CHAT BUTTON & POPUP */
+    .chat-fab {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      border: 2px solid var(--gold);
+      color: #fff;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(15, 41, 74, 0.35);
+      z-index: 60;
+      transition: transform 0.16s ease;
+    }
+    .chat-fab:hover { transform: scale(1.06); }
+    .chat-fab-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--rose);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+    }
+
+    .chat-popup {
+      position: fixed;
+      bottom: 90px;
+      right: 22px;
+      width: 460px;
+      max-width: calc(100vw - 28px);
+      height: 500px;
+      max-height: calc(100vh - 120px);
+      background: #fff;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(9, 27, 51, 0.28);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-popup-head {
+      background: linear-gradient(90deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+    }
+    .chat-popup-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 155px 1fr;
+      overflow: hidden;
+    }
+    .chat-sidebar { border-right: 1px solid var(--border); background: #f8fafc; overflow-y: auto; }
+    .chat-contact { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .chat-contact:hover { background: var(--gold-soft); }
+    .chat-contact.active { background: #dbeafe; }
+    .chat-contact-name { font-size: 13px; font-weight: 600; color: var(--navy); }
+    .chat-contact-role { font-size: 11px; color: var(--muted); }
+    .chat-main { display: flex; flex-direction: column; overflow: hidden; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; }
+    .msg-bubble { max-width: 82%; padding: 8px 12px; border-radius: 11px; font-size: 13px; line-height: 1.4; word-wrap: break-word; }
+    .msg-mine { align-self: flex-end; background: var(--navy); color: #fff; border-bottom-right-radius: 3px; }
+    .msg-other { align-self: flex-start; background: #fff; border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 3px; }
+    .msg-meta { font-size: 10.5px; opacity: 0.72; margin-top: 3px; }
+    .chat-input-bar { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--border); background: #fff; }
+    .chat-input-bar input { flex: 1; padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; outline: none; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(9, 27, 51, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 70; }
+    .modal { background: #fff; border-radius: 14px; padding: 24px; width: 100%; max-width: 440px; border: 1px solid rgba(212,175,55,0.4); box-shadow: 0 20px 45px rgba(0,0,0,0.28); }
+    .modal h3 { font-size: 17px; color: var(--navy); margin-bottom: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #0f172a;
+      bottom: 24px;
+      left: 24px;
+      background: var(--navy-dark);
       color: #fff;
-      padding: 12px 18px;
+      border: 1px solid var(--gold);
+      padding: 11px 18px;
       border-radius: 10px;
-      font-size: 14px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      font-size: 13.5px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
       z-index: 100;
     }
 
-    @media (max-width: 720px) {
-      .topbar { padding: 12px 14px; flex-wrap: wrap; }
-      .container { padding: 14px; }
+    @media (max-width: 600px) {
+      .topbar { padding: 11px 14px; flex-wrap: wrap; }
+      .container { padding: 14px 14px 96px; }
       .task-grid { grid-template-columns: 1fr; }
-      .chat-layout { grid-template-columns: 1fr; height: 620px; }
-      .chat-sidebar { max-height: 180px; border-right: none; border-bottom: 1px solid var(--border); }
+      .chat-popup-body { grid-template-columns: 120px 1fr; }
     }
   </style>
 </head>
@@ -471,13 +488,13 @@
 
   <!-- LOGIN SCREEN -->
   <div id="loginView" class="login-wrapper">
-    <div class="login-card">
+    <div class="login-card fade-in">
       <div class="brand-row">
         <img id="loginLogo" class="brand-logo" alt="STH Logo" />
         <div class="brand-badge" id="loginCompanyName">STH Employee Portal</div>
       </div>
       <h1>Employee Login</h1>
-      <p class="sub">Login korlei ajker attendance automatic mark hoye jabe ar tomar task & chat panel khulbe.</p>
+      <p class="sub">Login korlei ajker attendance automatic mark hoye jabe ar tomar task panel khulbe.</p>
 
       <div id="loginError" class="error-msg hidden"></div>
 
@@ -493,7 +510,7 @@
             <button type="button" id="togglePwBtn" class="pw-toggle">Show</button>
           </div>
         </div>
-        <button type="submit" id="loginBtn" class="btn btn-primary btn-full">Login & Mark Attendance</button>
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-full" data-loading-text="Signing in...">Login & Mark Attendance</button>
       </form>
 
       <div class="login-footer">
@@ -518,49 +535,34 @@
         </button>
         <div id="notifDropdown" class="notif-dropdown hidden">
           <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--border); margin-bottom:6px;">
-            <strong style="font-size:13.5px;">Task Notifications</strong>
-            <button id="enableDesktopNotifBtn" class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:11.5px;">Enable Alerts</button>
+            <strong style="font-size:13px; color:var(--navy);">Task Notifications</strong>
+            <button id="enableDesktopNotifBtn" class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:11px;">Enable Alerts</button>
           </div>
           <div id="notifList"></div>
         </div>
-        <button id="checkOutBtn" class="btn btn-success btn-sm hidden">Check-Out Now</button>
-        <button id="logoutBtn" class="btn btn-outline btn-sm">Logout</button>
+        <button id="checkOutBtn" class="btn btn-gold btn-sm hidden" data-loading-text="Checking out...">Check-Out Now</button>
+        <button id="logoutBtn" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.28);">Logout</button>
       </div>
     </header>
 
     <main class="container">
-      <!-- New Task Alert Banner -->
-      <div id="liveTaskAlert" class="live-alert hidden">
+      <div id="liveTaskAlert" class="live-alert hidden fade-in">
         <span id="liveTaskAlertText">New task assigned by Admin!</span>
-        <button id="dismissLiveAlertBtn" class="btn btn-outline btn-sm" style="background:#fff;">Got it</button>
+        <button id="dismissLiveAlertBtn" class="btn btn-outline btn-sm">Got it</button>
       </div>
 
       <!-- Today's Attendance Summary -->
-      <section class="att-banner">
-        <div class="att-stat">
-          <label>Today's Date</label>
-          <div class="val" id="todayDateDisplay">—</div>
-        </div>
-        <div class="att-stat">
-          <label>Check-In Time</label>
-          <div class="val" id="checkInDisplay">—</div>
-        </div>
-        <div class="att-stat">
-          <label>Check-Out Time</label>
-          <div class="val" id="checkOutDisplay">Not yet</div>
-        </div>
-        <div class="att-stat">
-          <label>Today's Status</label>
-          <div class="val" id="todayStatusDisplay">—</div>
-        </div>
-        <div class="att-stat">
-          <label>This Month Present</label>
-          <div class="val" id="monthPresentCount">0 days</div>
-        </div>
+      <section class="att-banner fade-in">
+        <div class="att-stat"><label>Today's Date</label><div class="val" id="todayDateDisplay">—</div></div>
+        <div class="att-stat"><label>Check-In Time</label><div class="val" id="checkInDisplay">—</div></div>
+        <div class="att-stat"><label>Check-Out Time</label><div class="val" id="checkOutDisplay">Not yet</div></div>
+        <div class="att-stat"><label>My Shift</label><div class="val" style="font-size:14.5px;" id="myShiftDisplay">—</div></div>
+        <div class="att-stat"><label>Status / Late / OT</label><div class="val" id="todayStatusDisplay">—</div></div>
+        <div class="att-stat"><label>This Month Present</label><div class="val" id="monthPresentCount">0 days</div></div>
       </section>
 
       <!-- Pinned Info -->
-      <section id="pinnedSection" class="pinned-section hidden">
+      <section id="pinnedSection" class="pinned-section hidden fade-in">
         <div class="pinned-header">
           <h3>Pinned Information & Important Links</h3>
           <span class="badge badge-Overview" id="pinnedCountBadge">0 pinned</span>
@@ -568,105 +570,140 @@
         <div id="pinnedGrid" class="pinned-grid"></div>
       </section>
 
-      <!-- Tabs -->
+      <!-- Clean 3 Main Tabs (Chat is Floating!) -->
       <div class="tabs">
-        <button class="tab-btn active" data-tab="tasksTab">Active Tasks <span id="activeTaskBadge" class="badge badge-Overview">0</span></button>
-        <button class="tab-btn" data-tab="completedTab">Completed Archive (Month-Wise)</button>
-        <button class="tab-btn" data-tab="chatTab">Team Chat</button>
-        <button class="tab-btn" data-tab="attendanceTab">My Attendance</button>
+        <button class="tab-btn active" data-tab="tasksTab">My Tasks <span id="activeTaskBadge" class="badge badge-Overview" style="background:rgba(212,175,55,0.22); color:#fff;">0</span></button>
+        <button class="tab-btn" data-tab="attendanceTab">My Attendance & Leave</button>
         <button class="tab-btn" data-tab="salaryTab">My Salary Status</button>
       </div>
 
-      <!-- TAB 1: ACTIVE TASKS -->
-      <section id="tasksTab">
+      <!-- TAB 1: TASKS + INTEGRATED COMPLETED & ARCHIVED (MONTH-WISE) -->
+      <section id="tasksTab" class="fade-in">
         <div class="filter-bar">
           <div class="pill-group" id="taskFilterPills">
             <button class="pill active" data-status="All">All Active</button>
             <button class="pill" data-status="Pending">Pending</button>
             <button class="pill" data-status="Overview">Overview</button>
             <button class="pill" data-status="Processing">Processing</button>
+            <button class="pill" data-status="Completed">Completed</button>
+            <button class="pill" data-status="Archived">Archived (Month-Wise)</button>
           </div>
-          <span style="font-size:13px; color:var(--muted);" id="taskCountLabel">0 tasks</span>
+          <input type="text" id="empTaskSearch" class="search-input" placeholder="Search tasks..." />
         </div>
+
         <div id="taskGrid" class="task-grid"></div>
-      </section>
 
-      <!-- TAB 2: COMPLETED TASKS (MONTH-WISE ORGANIZED) -->
-      <section id="completedTab" class="hidden">
-        <div class="filter-bar">
-          <h3 style="font-size:16px;">Completed Tasks Archive (Organized Month-Wise)</h3>
-          <select id="completedMonthFilter" style="padding:7px 12px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;">
-            <option value="ALL">All Months</option>
-          </select>
-        </div>
-        <div id="completedArchiveContainer"></div>
-      </section>
-
-      <!-- TAB 3: TEAM CHAT -->
-      <section id="chatTab" class="hidden">
-        <div class="chat-layout">
-          <div class="chat-sidebar">
-            <div class="chat-sidebar-head">Direct Messages</div>
-            <div id="chatContactList"></div>
+        <!-- Archived Month-Wise Container (shown only when Archived filter is active) -->
+        <div id="archivedContainer" class="hidden">
+          <div class="filter-bar" style="margin-bottom:12px;">
+            <span style="font-size:13px; color:var(--muted);">Archived tasks are locked (read-only) and organized by month.</span>
+            <select id="archivedMonthFilter" style="padding:6px 11px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;">
+              <option value="ALL">All Months</option>
+            </select>
           </div>
-          <div class="chat-main">
-            <div class="chat-main-head" id="chatHeaderTitle">Select someone to start chatting</div>
-            <div class="chat-messages" id="chatMessagesBox">
-              <div class="empty-state">Select Admin or a teammate from the left to send a message.</div>
-            </div>
-            <form id="chatSendForm" class="chat-input-bar">
-              <input type="text" id="chatMsgInput" placeholder="Type a message..." disabled autocomplete="off" />
-              <button type="submit" id="chatSendBtn" class="btn btn-primary btn-sm" disabled>Send</button>
-            </form>
-          </div>
+          <div id="archivedGroups"></div>
         </div>
       </section>
 
-      <!-- TAB 4: MY ATTENDANCE -->
-      <section id="attendanceTab" class="hidden">
-        <div class="card">
+      <!-- TAB 2: MY ATTENDANCE & LEAVE REQUESTS -->
+      <section id="attendanceTab" class="hidden fade-in">
+        <div class="card" style="margin-bottom:18px;">
           <div class="filter-bar">
-            <h3 style="font-size:16px;">Monthly Attendance Record</h3>
-            <input type="month" id="empMonthFilter" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit;" />
+            <h3 style="font-size:16px; color:var(--navy);">Monthly Attendance Record</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="month" id="empMonthFilter" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;" />
+              <button id="openLeaveModalBtn" class="btn btn-primary btn-sm">+ Request Leave</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Check-In</th>
-                  <th>Check-Out</th>
-                  <th>Hours</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Date</th><th>Check-In</th><th>Check-Out</th><th>Hours</th><th>Late / OT</th><th>Status</th></tr></thead>
               <tbody id="empAttendanceBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15.5px; color:var(--navy); margin-bottom:12px;">My Leave Requests</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Leave Date</th><th>Type</th><th>Reason</th><th>Status</th></tr></thead>
+              <tbody id="empLeaveBody"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 5: MY SALARY -->
-      <section id="salaryTab" class="hidden">
+      <!-- TAB 3: MY SALARY -->
+      <section id="salaryTab" class="hidden fade-in">
         <div class="card">
-          <h3 style="font-size:16px; margin-bottom:14px;">Salary & Payment History</h3>
+          <h3 style="font-size:16px; color:var(--navy); margin-bottom:14px;">Salary & Payment History</h3>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Month</th>
-                  <th>Present / Half</th>
-                  <th>Net Payable</th>
-                  <th>Status</th>
-                  <th>Paid Date & Mode</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Month</th><th>Present / Half</th><th>Net Payable</th><th>Status</th><th>Paid Date & Mode</th></tr></thead>
               <tbody id="empSalaryBody"></tbody>
             </table>
           </div>
         </div>
       </section>
     </main>
+
+    <!-- FLOATING TEAM CHAT BUTTON & POPUP -->
+    <button id="chatFabBtn" class="chat-fab" title="Team Chat">
+      💬
+      <span id="chatUnreadBadge" class="chat-fab-badge hidden">0</span>
+    </button>
+
+    <div id="chatPopup" class="chat-popup hidden fade-in">
+      <div class="chat-popup-head">
+        <div>
+          <div style="font-weight:700; font-size:14.5px;">STH Team Chat</div>
+          <div style="font-size:11.5px; color:#cbd5e1;" id="chatPopupSub">Select Admin or teammate</div>
+        </div>
+        <button id="closeChatPopupBtn" class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#fff; padding:4px 9px;">✕</button>
+      </div>
+      <div class="chat-popup-body">
+        <div class="chat-sidebar" id="chatContactList"></div>
+        <div class="chat-main">
+          <div class="chat-messages" id="chatMessagesBox">
+            <div class="empty-state" style="font-size:12.5px;">Pick a contact on the left to chat.</div>
+          </div>
+          <form id="chatSendForm" class="chat-input-bar">
+            <input type="text" id="chatMsgInput" placeholder="Message..." disabled autocomplete="off" />
+            <button type="submit" id="chatSendBtn" class="btn btn-primary btn-sm" disabled data-loading-text="...">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REQUEST LEAVE -->
+  <div id="leaveModal" class="modal-backdrop hidden">
+    <div class="modal fade-in">
+      <h3>Submit Leave Request</h3>
+      <form id="leaveRequestForm">
+        <div class="form-group">
+          <label>Leave Date *</label>
+          <input type="date" id="leaveDateInput" required />
+        </div>
+        <div class="form-group">
+          <label>Leave Type</label>
+          <select id="leaveTypeInput">
+            <option value="Casual Leave">Casual Leave</option>
+            <option value="Sick Leave">Sick Leave</option>
+            <option value="Emergency Leave">Emergency Leave</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Reason *</label>
+          <textarea id="leaveReasonInput" rows="3" placeholder="Short reason for leave..." required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="closeLeaveModalBtn">Cancel</button>
+          <button type="submit" id="submitLeaveBtn" class="btn btn-primary" data-loading-text="Submitting...">Submit Request</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
@@ -678,8 +715,9 @@
       getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, getDocs, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
-      firebaseConfig, OFFICE_CONFIG, getTodayDateStr, getCurrentMonthStr,
-      formatTime12h, isLateNow, calculateDistanceMeters, escapeHtml, safeUrl
+      firebaseConfig, OFFICE_CONFIG, getTodayDateStr, getCurrentMonthStr, formatMonthLabel,
+      formatTime12h, computeShiftHours, formatShiftRange, computeLateMinutes, formatLateDuration,
+      calculateDistanceMeters, escapeHtml, safeUrl, withButtonLoading
     } from "./firebase-config.js";
 
     const $ = (id) => document.getElementById(id);
@@ -692,9 +730,8 @@
 
     $("togglePwBtn").addEventListener("click", () => {
       const inp = $("passwordInput");
-      const isHidden = inp.type === "password";
-      inp.type = isHidden ? "text" : "password";
-      $("togglePwBtn").textContent = isHidden ? "Hide" : "Show";
+      inp.type = inp.type === "password" ? "text" : "password";
+      $("togglePwBtn").textContent = inp.type === "password" ? "Show" : "Hide";
     });
 
     const app = initializeApp(firebaseConfig);
@@ -710,19 +747,19 @@
 
     let chatContacts = [];
     let allMyMessages = [];
-    let selectedChatPeer = null; // { uid, name, role }
+    let selectedChatPeer = null;
+    let chatPopupOpen = false;
 
-    let unsubTasks = null, unsubPinned = null, unsubDir = null, unsubMsgs = null;
+    let unsubTasks = null, unsubPinned = null, unsubDir = null, unsubMsgs = null, unsubLeaves = null;
 
     function showToast(msg) {
       const t = $("toast");
       t.textContent = msg;
       t.classList.remove("hidden");
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add("hidden"), 3500);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 3400);
     }
 
-    // Simple notification chime via Web Audio API (no external audio files needed)
     function playPingSound() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -730,12 +767,12 @@
         const gain = ctx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        gain.gain.setValueAtTime(0.11, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.35);
+        osc.stop(ctx.currentTime + 0.32);
       } catch (_) {}
     }
 
@@ -762,19 +799,12 @@
     });
     $("dismissLiveAlertBtn").addEventListener("click", () => $("liveTaskAlert").classList.add("hidden"));
 
-    function formatMonthLabel(ym) {
-      if (!ym || !ym.includes("-")) return "Other";
-      const [y, m] = ym.split("-");
-      const d = new Date(Number(y), Number(m) - 1, 1);
-      return d.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
-    }
-
     // Tabs
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        ["tasksTab", "completedTab", "chatTab", "attendanceTab", "salaryTab"].forEach((id) => $(id).classList.add("hidden"));
+        ["tasksTab", "attendanceTab", "salaryTab"].forEach((id) => $(id).classList.add("hidden"));
         $(btn.dataset.tab).classList.remove("hidden");
       });
     });
@@ -784,28 +814,27 @@
       document.querySelectorAll("#taskFilterPills .pill").forEach((p) => p.classList.remove("active"));
       e.target.classList.add("active");
       activeTaskFilter = e.target.dataset.status;
-      renderTasks();
+      renderTasksView();
     });
+    $("empTaskSearch").addEventListener("input", renderTasksView);
+    $("archivedMonthFilter").addEventListener("change", renderTasksView);
 
-    // Login Form
+    // Login Form with Button Spinner
     $("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       $("loginError").classList.add("hidden");
-      $("loginBtn").disabled = true;
-      $("loginBtn").textContent = "Signing in...";
-
-      try {
-        await signInWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passwordInput").value.trim());
-      } catch (err) {
-        $("loginError").textContent = "Email ba Password bhul ache. (" + err.code + ")";
-        $("loginError").classList.remove("hidden");
-        $("loginBtn").disabled = false;
-        $("loginBtn").textContent = "Login & Mark Attendance";
-      }
+      await withButtonLoading($("loginBtn"), async () => {
+        try {
+          await signInWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passwordInput").value.trim());
+        } catch (err) {
+          $("loginError").textContent = "Email ba Password bhul ache. (" + err.code + ")";
+          $("loginError").classList.remove("hidden");
+        }
+      });
     });
 
     $("logoutBtn").addEventListener("click", async () => {
-      [unsubTasks, unsubPinned, unsubDir, unsubMsgs].forEach((u) => u && u());
+      [unsubTasks, unsubPinned, unsubDir, unsubMsgs, unsubLeaves].forEach((u) => u && u());
       await signOut(auth);
     });
 
@@ -816,8 +845,7 @@
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             const dist = calculateDistanceMeters(pos.coords.latitude, pos.coords.longitude, OFFICE_CONFIG.officeLat, OFFICE_CONFIG.officeLng);
-            if (dist <= OFFICE_CONFIG.allowedRadiusMeters) resolve({ ok: true, note: `Verified (${dist}m)` });
-            else resolve({ ok: false, note: `Outside office (${dist}m away).` });
+            resolve(dist <= OFFICE_CONFIG.allowedRadiusMeters ? { ok: true, note: `Verified (${dist}m)` } : { ok: false, note: `Outside office (${dist}m away).` });
           },
           () => resolve({ ok: false, note: "Location permission denied." }),
           { enableHighAccuracy: true, timeout: 10000 }
@@ -828,10 +856,17 @@
     async function ensureTodayAttendance(user, profile) {
       const today = getTodayDateStr();
       const month = getCurrentMonthStr();
-      const attRef = doc(db, "attendance", `${user.uid}_${today}`);
-      const snap = await getDoc(attRef);
+      const shiftStart = profile.shiftStart || OFFICE_CONFIG.defaultShiftStart;
+      const shiftEnd = profile.shiftEnd || OFFICE_CONFIG.defaultShiftEnd;
+      const graceMins = profile.graceMinutes != null ? Number(profile.graceMinutes) : OFFICE_CONFIG.defaultGraceMinutes;
+      const shiftHours = computeShiftHours(shiftStart, shiftEnd);
+      const shiftLabel = formatShiftRange(shiftStart, shiftEnd);
 
       $("todayDateDisplay").textContent = today;
+      $("myShiftDisplay").textContent = shiftLabel;
+
+      const attRef = doc(db, "attendance", `${user.uid}_${today}`);
+      const snap = await getDoc(attRef);
       if (snap.exists()) return updateTodayBanner(snap.data());
 
       const gps = await verifyOfficeLocation();
@@ -842,52 +877,64 @@
       }
 
       const now = new Date();
-      const status = isLateNow(now) ? "Late" : "Present";
+      const lateMins = computeLateMinutes(now, shiftStart);
+      const isLate = lateMins > graceMins;
+      const status = isLate ? "Late" : "Present";
       const record = {
-        uid: user.uid,
-        employeeName: profile.name || user.email,
-        date: today,
-        month,
-        checkInTime: now.toISOString(),
-        checkInDisplay: formatTime12h(now),
-        checkOutTime: null,
-        checkOutDisplay: null,
-        hoursWorked: null,
-        status,
-        locationNote: gps.note,
-        manualOverride: false,
-        updatedAt: now.toISOString()
+        uid: user.uid, employeeName: profile.name || user.email, date: today, month,
+        shiftStart, shiftEnd, shiftHours, shiftLabel,
+        checkInTime: now.toISOString(), checkInDisplay: formatTime12h(now),
+        checkOutTime: null, checkOutDisplay: null, hoursWorked: null,
+        lateMinutes: isLate ? lateMins : 0,
+        overtimeHours: 0,
+        shortHours: 0,
+        status, locationNote: gps.note, manualOverride: false, updatedAt: now.toISOString()
       };
       await setDoc(attRef, record);
       updateTodayBanner(record);
-      showToast(`Attendance marked: ${status} (${record.checkInDisplay})`);
+      showToast(`Attendance marked: ${status}${isLate ? " (" + formatLateDuration(lateMins) + ")" : ""}`);
     }
 
     function updateTodayBanner(data) {
       $("checkInDisplay").textContent = data.checkInDisplay || "—";
       $("checkOutDisplay").textContent = data.checkOutDisplay || "Not yet";
-      $("todayStatusDisplay").innerHTML = `<span class="badge badge-${escapeHtml(data.status)}">${escapeHtml(data.status)}</span>`;
+      let extra = "";
+      if (data.lateMinutes > 0) extra += ` <span class="badge badge-Late">${escapeHtml(formatLateDuration(data.lateMinutes))}</span>`;
+      if (data.overtimeHours > 0) extra += ` <span class="badge badge-Present">+${data.overtimeHours}h OT</span>`;
+      $("todayStatusDisplay").innerHTML = `<span class="badge badge-${escapeHtml(data.status)}">${escapeHtml(data.status)}</span>${extra}`;
       if (!data.checkOutTime && !data.manualOverride) $("checkOutBtn").classList.remove("hidden");
       else $("checkOutBtn").classList.add("hidden");
     }
 
     $("checkOutBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      const today = getTodayDateStr();
-      const attRef = doc(db, "attendance", `${currentUser.uid}_${today}`);
-      const snap = await getDoc(attRef);
-      if (!snap.exists()) return;
+      await withButtonLoading($("checkOutBtn"), async () => {
+        const today = getTodayDateStr();
+        const attRef = doc(db, "attendance", `${currentUser.uid}_${today}`);
+        const snap = await getDoc(attRef);
+        if (!snap.exists()) return;
+        const data = snap.data();
+        const now = new Date();
+        const hoursWorked = Number(((now - new Date(data.checkInTime)) / (1000 * 60 * 60)).toFixed(2));
+        const expected = Number(data.shiftHours || computeShiftHours(employeeProfile?.shiftStart, employeeProfile?.shiftEnd));
+        const overtimeHours = hoursWorked > expected ? Number((hoursWorked - expected).toFixed(2)) : 0;
+        const shortHours = hoursWorked < expected ? Number((expected - hoursWorked).toFixed(2)) : 0;
+        const newStatus = hoursWorked < (expected / 2) ? "Half-Day" : data.status;
 
-      const data = snap.data();
-      const now = new Date();
-      const hoursWorked = Number(((now - new Date(data.checkInTime)) / (1000 * 60 * 60)).toFixed(2));
-      const newStatus = hoursWorked < OFFICE_CONFIG.halfDayHours ? "Half-Day" : data.status;
-
-      const updates = { checkOutTime: now.toISOString(), checkOutDisplay: formatTime12h(now), hoursWorked, status: newStatus, updatedAt: now.toISOString() };
-      await updateDoc(attRef, updates);
-      updateTodayBanner({ ...data, ...updates });
-      showToast(`Checked out (${hoursWorked} hrs)`);
-      loadMyAttendance($("empMonthFilter").value);
+        const updates = {
+          checkOutTime: now.toISOString(),
+          checkOutDisplay: formatTime12h(now),
+          hoursWorked,
+          overtimeHours,
+          shortHours,
+          status: newStatus,
+          updatedAt: now.toISOString()
+        };
+        await updateDoc(attRef, updates);
+        updateTodayBanner({ ...data, ...updates });
+        showToast(`Checked out (${hoursWorked}h${overtimeHours > 0 ? ", +" + overtimeHours + "h OT" : ""})`);
+        loadMyAttendance($("empMonthFilter").value);
+      });
     });
 
     // ==================== PINNED INFO ====================
@@ -910,7 +957,7 @@
       }, () => $("pinnedSection").classList.add("hidden"));
     }
 
-    // ==================== TASKS + LIVE NOTIFICATIONS + MONTH-WISE ARCHIVE ====================
+    // ==================== TASKS (DROPDOWN + SAVE + INTEGRATED ARCHIVE LOCK) ====================
     function subscribeMyTasks(uid) {
       if (unsubTasks) unsubTasks();
       initialTaskLoadDone = false;
@@ -937,13 +984,12 @@
 
         allMyTasks = incoming;
         renderNotifications();
-        renderTasks();
-        renderCompletedArchive();
+        renderTasksView();
       });
     }
 
     function renderNotifications() {
-      const unseen = allMyTasks.filter((t) => t.seenByEmployee === false && t.status !== "Completed");
+      const unseen = allMyTasks.filter((t) => t.seenByEmployee === false && !t.archived);
       if (unseen.length > 0) {
         $("notifCountBadge").textContent = unseen.length;
         $("notifCountBadge").classList.remove("hidden");
@@ -964,20 +1010,34 @@
       `).join("");
     }
 
-    const STEPS = ["Pending", "Overview", "Processing", "Completed"];
+    function renderTasksView() {
+      const search = ($("empTaskSearch").value || "").toLowerCase().trim();
+      const nonArchived = allMyTasks.filter((t) => !t.archived);
+      const activeCount = nonArchived.filter((t) => t.status !== "Completed").length;
+      $("activeTaskBadge").textContent = activeCount;
 
-    function renderTasks() {
-      const activeTasks = allMyTasks.filter((t) => t.status !== "Completed");
-      $("activeTaskBadge").textContent = activeTasks.length;
+      if (activeTaskFilter === "Archived") {
+        $("taskGrid").classList.add("hidden");
+        $("archivedContainer").classList.remove("hidden");
+        renderArchivedTasks(search);
+        return;
+      }
 
-      const filtered = activeTaskFilter === "All"
-        ? activeTasks
-        : activeTasks.filter((t) => t.status === activeTaskFilter);
+      $("archivedContainer").classList.add("hidden");
+      $("taskGrid").classList.remove("hidden");
 
-      $("taskCountLabel").textContent = `${filtered.length} active task${filtered.length === 1 ? "" : "s"}`;
+      const filtered = nonArchived.filter((t) => {
+        if (activeTaskFilter === "All" && t.status === "Completed") return false;
+        if (activeTaskFilter !== "All" && t.status !== activeTaskFilter) return false;
+        if (search) {
+          const hay = `${t.title || ""} ${t.description || ""} ${t.employeeNote || ""}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
 
       if (filtered.length === 0) {
-        $("taskGrid").innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">No active tasks here. Completed tasks are organized month-wise in the Completed Archive tab.</div>`;
+        $("taskGrid").innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">No tasks found in this view.</div>`;
         return;
       }
 
@@ -986,127 +1046,168 @@
           <div class="task-head">
             <div class="task-title">
               ${escapeHtml(t.title)}
-              ${t.seenByEmployee === false ? `<span class="badge badge-New" style="margin-left:6px;">NEW</span>` : ""}
+              ${t.seenByEmployee === false ? `<span class="badge badge-New" style="margin-left:5px;">NEW</span>` : ""}
             </div>
             <span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span>
           </div>
           ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ""}
           <div class="task-meta">
-            <span>Status: <strong class="badge badge-${escapeHtml(t.status)}">${escapeHtml(t.status)}</strong></span>
+            <span>Stage: <strong class="badge badge-${escapeHtml(t.status)}">${escapeHtml(t.status)}</strong></span>
             ${t.dueDate ? `<span>Due: <strong>${escapeHtml(t.dueDate)}</strong></span>` : ""}
           </div>
-          <div class="step-bar">
-            ${STEPS.map((st) => `
-              <button class="step-btn ${t.status === st ? "active-" + st : ""}" data-task-id="${t.id}" data-new-status="${st}">
-                ${st}
-              </button>
-            `).join("")}
+          <div class="task-controls">
+            <div class="task-controls-row">
+              <select id="status-${t.id}" aria-label="Task status">
+                <option value="Pending" ${t.status === "Pending" ? "selected" : ""}>Pending</option>
+                <option value="Overview" ${t.status === "Overview" ? "selected" : ""}>Overview</option>
+                <option value="Processing" ${t.status === "Processing" ? "selected" : ""}>Processing</option>
+                <option value="Completed" ${t.status === "Completed" ? "selected" : ""}>Completed</option>
+              </select>
+              <input type="text" id="note-${t.id}" value="${escapeHtml(t.employeeNote || "")}" placeholder="Optional note or link..." />
+            </div>
+            <div class="task-controls-row" style="justify-content:space-between;">
+              <button class="btn btn-primary btn-sm save-task-btn" data-task-id="${t.id}" data-loading-text="Saving...">Save Update</button>
+              ${t.status === "Completed" ? `<button class="btn btn-outline btn-sm archive-task-btn" data-task-id="${t.id}" data-loading-text="Archiving...">Archive & Lock</button>` : ""}
+            </div>
           </div>
-          <div class="note-row">
-            <input type="text" id="note-${t.id}" value="${escapeHtml(t.employeeNote || "")}" placeholder="Add short update or Drive link..." />
-            <button class="btn btn-outline btn-sm save-note-btn" data-task-id="${t.id}">Save</button>
+        </div>
+      `).join("");
+    }
+
+    function renderArchivedTasks(search) {
+      const archived = allMyTasks.filter((t) => {
+        if (!t.archived) return false;
+        if (search) {
+          const hay = `${t.title || ""} ${t.description || ""} ${t.employeeNote || ""}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      const monthGroups = {};
+      archived.forEach((t) => {
+        const ym = t.completedMonth || (t.archivedAt || t.updatedAt || getTodayDateStr()).slice(0, 7);
+        if (!monthGroups[ym]) monthGroups[ym] = [];
+        monthGroups[ym].push(t);
+      });
+
+      const months = Object.keys(monthGroups).sort((a, b) => b.localeCompare(a));
+      const prevVal = $("archivedMonthFilter").value;
+      $("archivedMonthFilter").innerHTML = `<option value="ALL">All Months (${archived.length})</option>` +
+        months.map((m) => `<option value="${m}">${formatMonthLabel(m)} (${monthGroups[m].length})</option>`).join("");
+      if (months.includes(prevVal)) $("archivedMonthFilter").value = prevVal;
+
+      const selected = $("archivedMonthFilter").value;
+      const visibleMonths = selected === "ALL" ? months : months.filter((m) => m === selected);
+
+      if (visibleMonths.length === 0) {
+        $("archivedGroups").innerHTML = `<div class="card empty-state">No archived tasks yet. Complete a task and click "Archive & Lock" to store it here.</div>`;
+        return;
+      }
+
+      $("archivedGroups").innerHTML = visibleMonths.map((ym) => `
+        <div class="month-group">
+          <div class="month-group-head">
+            <h4>${formatMonthLabel(ym)}</h4>
+            <span class="badge badge-Archived">🔒 ${monthGroups[ym].length} Locked</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Task</th><th>Priority</th><th>Completed Date</th><th>Saved Note</th></tr></thead>
+              <tbody>
+                ${monthGroups[ym].map((t) => `
+                  <tr>
+                    <td><strong>${escapeHtml(t.title)}</strong>${t.description ? `<div style="font-size:12px; color:var(--muted);">${escapeHtml(t.description)}</div>` : ""}</td>
+                    <td><span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span></td>
+                    <td>${escapeHtml((t.completedAt || t.archivedAt || t.updatedAt || "").slice(0, 10) || "—")}</td>
+                    <td style="font-size:12.5px;">${escapeHtml(t.employeeNote || "—")}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
           </div>
         </div>
       `).join("");
     }
 
     $("taskGrid").addEventListener("click", async (e) => {
-      if (e.target.classList.contains("step-btn")) {
-        const taskId = e.target.dataset.taskId;
-        const newStatus = e.target.dataset.newStatus;
-        const now = new Date();
-        const payload = {
-          status: newStatus,
-          seenByEmployee: true,
-          updatedAt: now.toISOString()
-        };
-        if (newStatus === "Completed") {
-          payload.completedAt = now.toISOString();
-          payload.completedMonth = getCurrentMonthStr(now);
-        }
-        await updateDoc(doc(db, "tasks", taskId), payload);
-        showToast(newStatus === "Completed" ? "Task completed & moved to Month-Wise Archive!" : `Task moved to ${newStatus}`);
-      } else if (e.target.classList.contains("save-note-btn")) {
-        const taskId = e.target.dataset.taskId;
-        await updateDoc(doc(db, "tasks", taskId), {
-          employeeNote: $(`note-${taskId}`).value.trim(),
-          seenByEmployee: true,
-          updatedAt: new Date().toISOString()
+      const saveBtn = e.target.closest(".save-task-btn");
+      const archiveBtn = e.target.closest(".archive-task-btn");
+
+      if (saveBtn) {
+        const taskId = saveBtn.dataset.taskId;
+        const newStatus = $(`status-${taskId}`).value;
+        const noteVal = $(`note-${taskId}`).value.trim();
+        await withButtonLoading(saveBtn, async () => {
+          const now = new Date();
+          const payload = { status: newStatus, employeeNote: noteVal, seenByEmployee: true, updatedAt: now.toISOString() };
+          if (newStatus === "Completed") {
+            payload.completedAt = now.toISOString();
+            payload.completedMonth = getCurrentMonthStr(now);
+          }
+          await updateDoc(doc(db, "tasks", taskId), payload);
+          showToast(`Task updated (${newStatus})`);
         });
-        showToast("Task note saved");
+      } else if (archiveBtn) {
+        const taskId = archiveBtn.dataset.taskId;
+        if (!confirm("Archive this completed task? Once archived, it will be locked (read-only).")) return;
+        await withButtonLoading(archiveBtn, async () => {
+          const now = new Date();
+          await updateDoc(doc(db, "tasks", taskId), {
+            archived: true,
+            archivedAt: now.toISOString(),
+            completedMonth: getCurrentMonthStr(now),
+            updatedAt: now.toISOString()
+          });
+          showToast("Task archived & locked!");
+        });
       }
     });
 
-    function renderCompletedArchive() {
-      const completed = allMyTasks.filter((t) => t.status === "Completed");
-      const monthGroups = {};
-      completed.forEach((t) => {
-        const ym = t.completedMonth || (t.updatedAt || t.createdAt || getTodayDateStr()).slice(0, 7);
-        if (!monthGroups[ym]) monthGroups[ym] = [];
-        monthGroups[ym].push(t);
-      });
+    // ==================== FLOATING TEAM CHAT WITH UNREAD BADGE ====================
+    function getChatKey(uidA, uidB) { return [uidA, uidB].sort().join("__"); }
+    function getLastSeenChatTs() { return localStorage.getItem(`sth_chat_seen_${currentUser?.uid}`) || ""; }
+    function markChatSeenNow() {
+      if (!currentUser) return;
+      localStorage.setItem(`sth_chat_seen_${currentUser.uid}`, new Date().toISOString());
+      updateUnreadChatBadge();
+    }
 
-      const months = Object.keys(monthGroups).sort((a, b) => b.localeCompare(a));
-      const prevVal = $("completedMonthFilter").value;
-      $("completedMonthFilter").innerHTML = `<option value="ALL">All Months (${completed.length})</option>` +
-        months.map((m) => `<option value="${m}">${formatMonthLabel(m)} (${monthGroups[m].length})</option>`).join("");
-      if (months.includes(prevVal)) $("completedMonthFilter").value = prevVal;
-
-      const selected = $("completedMonthFilter").value;
-      const visibleMonths = selected === "ALL" ? months : months.filter((m) => m === selected);
-
-      if (visibleMonths.length === 0) {
-        $("completedArchiveContainer").innerHTML = `<div class="card empty-state">No completed tasks yet.</div>`;
+    function updateUnreadChatBadge() {
+      if (!currentUser) return;
+      if (chatPopupOpen) {
+        $("chatUnreadBadge").classList.add("hidden");
         return;
       }
-
-      $("completedArchiveContainer").innerHTML = visibleMonths.map((ym) => `
-        <div class="month-group">
-          <div class="month-group-head">
-            <h4>${formatMonthLabel(ym)}</h4>
-            <span class="badge badge-Completed">${monthGroups[ym].length} Completed</span>
-          </div>
-          <div class="month-group-body">
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Task</th>
-                    <th>Priority</th>
-                    <th>Completed Date</th>
-                    <th>My Note</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${monthGroups[ym].map((t) => `
-                    <tr>
-                      <td><strong>${escapeHtml(t.title)}</strong>${t.description ? `<div style="font-size:12px; color:var(--muted);">${escapeHtml(t.description)}</div>` : ""}</td>
-                      <td><span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span></td>
-                      <td>${escapeHtml((t.completedAt || t.updatedAt || "").slice(0, 10) || "—")}</td>
-                      <td style="font-size:12.5px;">${escapeHtml(t.employeeNote || "—")}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      `).join("");
+      const lastSeen = getLastSeenChatTs();
+      const unread = allMyMessages.filter((m) => m.senderUid !== currentUser.uid && (m.createdAt || "") > lastSeen).length;
+      if (unread > 0) {
+        $("chatUnreadBadge").textContent = unread > 99 ? "99+" : unread;
+        $("chatUnreadBadge").classList.remove("hidden");
+      } else {
+        $("chatUnreadBadge").classList.add("hidden");
+      }
     }
-    $("completedMonthFilter").addEventListener("change", renderCompletedArchive);
 
-    // ==================== TEAM CHAT (DIRECT MESSAGES) ====================
-    function getChatKey(uidA, uidB) {
-      return [uidA, uidB].sort().join("__");
-    }
+    $("chatFabBtn").addEventListener("click", () => {
+      chatPopupOpen = !chatPopupOpen;
+      $("chatPopup").classList.toggle("hidden", !chatPopupOpen);
+      if (chatPopupOpen) {
+        markChatSeenNow();
+        renderChatThread();
+      }
+    });
+    $("closeChatPopupBtn").addEventListener("click", () => {
+      chatPopupOpen = false;
+      $("chatPopup").classList.add("hidden");
+    });
 
     function subscribeChat(uid) {
       if (unsubDir) unsubDir();
       if (unsubMsgs) unsubMsgs();
 
       unsubDir = onSnapshot(collection(db, "chat_directory"), (snap) => {
-        const others = snap.docs
-          .map((d) => ({ uid: d.id, ...d.data() }))
+        const others = snap.docs.map((d) => ({ uid: d.id, ...d.data() }))
           .filter((e) => e.uid !== uid && e.active !== false)
           .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
         chatContacts = [{ uid: "ADMIN", name: "Admin", role: "Management" }, ...others];
@@ -1118,8 +1219,10 @@
 
       const q = query(collection(db, "messages"), where("participants", "array-contains", uid));
       unsubMsgs = onSnapshot(q, (snap) => {
-        allMyMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        allMyMessages.sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+        allMyMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+        if (chatPopupOpen) markChatSeenNow();
+        else updateUnreadChatBadge();
         renderChatThread();
       }, () => {});
     }
@@ -1131,7 +1234,6 @@
             <div class="chat-contact-name">${escapeHtml(c.name)}</div>
             <div class="chat-contact-role">${escapeHtml(c.role || "Staff")}</div>
           </div>
-          ${c.uid === "ADMIN" ? `<span class="badge badge-Overview" style="font-size:10.5px;">Admin</span>` : ""}
         </div>
       `).join("");
     }
@@ -1141,9 +1243,10 @@
       if (!row) return;
       selectedChatPeer = chatContacts.find((c) => c.uid === row.dataset.uid);
       renderChatContacts();
-      $("chatHeaderTitle").textContent = `Chat with ${selectedChatPeer.name} (${selectedChatPeer.role || "Staff"})`;
+      $("chatPopupSub").textContent = `Chatting with ${selectedChatPeer.name}`;
       $("chatMsgInput").disabled = false;
       $("chatSendBtn").disabled = false;
+      markChatSeenNow();
       renderChatThread();
     });
 
@@ -1151,20 +1254,17 @@
       if (!selectedChatPeer || !currentUser) return;
       const key = getChatKey(currentUser.uid, selectedChatPeer.uid);
       const thread = allMyMessages.filter((m) => m.chatKey === key);
-
       const box = $("chatMessagesBox");
       if (thread.length === 0) {
-        box.innerHTML = `<div class="empty-state">No messages with ${escapeHtml(selectedChatPeer.name)} yet. Say hello!</div>`;
+        box.innerHTML = `<div class="empty-state" style="font-size:12.5px;">No messages with ${escapeHtml(selectedChatPeer.name)} yet.</div>`;
         return;
       }
-
       box.innerHTML = thread.map((m) => {
         const isMine = m.senderUid === currentUser.uid;
-        const timeStr = m.createdAt ? formatTime12h(new Date(m.createdAt)) : "";
         return `
           <div class="msg-bubble ${isMine ? "msg-mine" : "msg-other"}">
             <div>${escapeHtml(m.text)}</div>
-            <div class="msg-meta">${isMine ? "You" : escapeHtml(m.senderName)} • ${timeStr}</div>
+            <div class="msg-meta">${isMine ? "You" : escapeHtml(m.senderName)} • ${m.createdAt ? formatTime12h(new Date(m.createdAt)) : ""}</div>
           </div>
         `;
       }).join("");
@@ -1176,21 +1276,68 @@
       if (!selectedChatPeer || !currentUser) return;
       const text = $("chatMsgInput").value.trim();
       if (!text) return;
-      $("chatMsgInput").value = "";
-
-      await addDoc(collection(db, "messages"), {
-        chatKey: getChatKey(currentUser.uid, selectedChatPeer.uid),
-        senderUid: currentUser.uid,
-        senderName: employeeProfile.name || currentUser.email,
-        receiverUid: selectedChatPeer.uid,
-        receiverName: selectedChatPeer.name,
-        participants: [currentUser.uid, selectedChatPeer.uid],
-        text,
-        createdAt: new Date().toISOString()
+      await withButtonLoading($("chatSendBtn"), async () => {
+        $("chatMsgInput").value = "";
+        await addDoc(collection(db, "messages"), {
+          chatKey: getChatKey(currentUser.uid, selectedChatPeer.uid),
+          senderUid: currentUser.uid,
+          senderName: employeeProfile.name || currentUser.email,
+          receiverUid: selectedChatPeer.uid,
+          receiverName: selectedChatPeer.name,
+          participants: [currentUser.uid, selectedChatPeer.uid],
+          text,
+          createdAt: new Date().toISOString()
+        });
       });
     });
 
-    // ==================== ATTENDANCE & SALARY HISTORY ====================
+    // ==================== LEAVE REQUESTS ====================
+    $("openLeaveModalBtn").addEventListener("click", () => {
+      $("leaveDateInput").value = getTodayDateStr();
+      $("leaveModal").classList.remove("hidden");
+    });
+    $("closeLeaveModalBtn").addEventListener("click", () => $("leaveModal").classList.add("hidden"));
+
+    $("leaveRequestForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      await withButtonLoading($("submitLeaveBtn"), async () => {
+        await addDoc(collection(db, "leave_requests"), {
+          uid: currentUser.uid,
+          employeeName: employeeProfile.name || currentUser.email,
+          date: $("leaveDateInput").value,
+          leaveType: $("leaveTypeInput").value,
+          reason: $("leaveReasonInput").value.trim(),
+          status: "Pending",
+          createdAt: new Date().toISOString()
+        });
+        $("leaveRequestForm").reset();
+        $("leaveModal").classList.add("hidden");
+        showToast("Leave request submitted to Admin!");
+      });
+    });
+
+    function subscribeMyLeaves(uid) {
+      if (unsubLeaves) unsubLeaves();
+      const q = query(collection(db, "leave_requests"), where("uid", "==", uid));
+      unsubLeaves = onSnapshot(q, (snap) => {
+        const rows = snap.docs.map((d) => d.data()).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        if (rows.length === 0) {
+          $("empLeaveBody").innerHTML = `<tr><td colspan="4" class="empty-state">No leave requests submitted yet.</td></tr>`;
+          return;
+        }
+        $("empLeaveBody").innerHTML = rows.map((r) => `
+          <tr>
+            <td><strong>${escapeHtml(r.date)}</strong></td>
+            <td>${escapeHtml(r.leaveType || "Leave")}</td>
+            <td style="font-size:13px;">${escapeHtml(r.reason || "—")}</td>
+            <td><span class="badge badge-${escapeHtml(r.status || "Pending")}">${escapeHtml(r.status || "Pending")}</span></td>
+          </tr>
+        `).join("");
+      }, () => {});
+    }
+
+    // ==================== ATTENDANCE & SALARY ====================
     async function loadMyAttendance(monthStr) {
       if (!currentUser) return;
       const q = query(collection(db, "attendance"), where("uid", "==", currentUser.uid));
@@ -1205,18 +1352,23 @@
       $("monthPresentCount").textContent = `${presentCount} days`;
 
       if (rows.length === 0) {
-        $("empAttendanceBody").innerHTML = `<tr><td colspan="5" class="empty-state">No attendance records for this month.</td></tr>`;
+        $("empAttendanceBody").innerHTML = `<tr><td colspan="6" class="empty-state">No attendance records for this month.</td></tr>`;
         return;
       }
-      $("empAttendanceBody").innerHTML = rows.map((r) => `
-        <tr>
-          <td><strong>${escapeHtml(r.date)}</strong></td>
-          <td>${escapeHtml(r.checkInDisplay || "—")}</td>
-          <td>${escapeHtml(r.checkOutDisplay || "—")}</td>
-          <td>${r.hoursWorked != null ? r.hoursWorked + " hrs" : "—"}</td>
-          <td><span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
-        </tr>
-      `).join("");
+      $("empAttendanceBody").innerHTML = rows.map((r) => {
+        const lateTxt = r.lateMinutes > 0 ? `<span class="badge badge-Late">${escapeHtml(formatLateDuration(r.lateMinutes))}</span>` : "";
+        const otTxt = r.overtimeHours > 0 ? `<span class="badge badge-Present">+${r.overtimeHours}h OT</span>` : "";
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.date)}</strong></td>
+            <td>${escapeHtml(r.checkInDisplay || "—")}</td>
+            <td>${escapeHtml(r.checkOutDisplay || "—")}</td>
+            <td>${r.hoursWorked != null ? r.hoursWorked + "h" : "—"}</td>
+            <td>${lateTxt || otTxt ? `${lateTxt} ${otTxt}` : `<span style="color:var(--muted); font-size:12px;">On Time</span>`}</td>
+            <td><span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
+          </tr>
+        `;
+      }).join("");
     }
     $("empMonthFilter").value = getCurrentMonthStr();
     $("empMonthFilter").addEventListener("change", (e) => loadMyAttendance(e.target.value));
@@ -1246,8 +1398,6 @@
         employeeProfile = null;
         $("appView").classList.add("hidden");
         $("loginView").classList.remove("hidden");
-        $("loginBtn").disabled = false;
-        $("loginBtn").textContent = "Login & Mark Attendance";
         return;
       }
 
@@ -1271,6 +1421,7 @@
       subscribePinnedInfo(user.uid);
       subscribeMyTasks(user.uid);
       subscribeChat(user.uid);
+      subscribeMyLeaves(user.uid);
       loadMyAttendance($("empMonthFilter").value);
       loadMySalary(user.uid);
     });
