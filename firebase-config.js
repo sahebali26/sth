@@ -1,5 +1,5 @@
 // ============================================================================
-// FIREBASE & OFFICE CONFIGURATION — READY FOR STH EMPLOYEE PORTAL
+// FIREBASE & OFFICE CONFIGURATION — STH EMPLOYEE PORTAL (v2)
 // ============================================================================
 
 export const firebaseConfig = {
@@ -16,17 +16,15 @@ export const ADMIN_EMAILS = [
   "sahebtrendhouse@gmail.com"
 ];
 
-// Office Rules & Salary Settings (Proyojon moto pore change korte paro)
 export const OFFICE_CONFIG = {
   companyName: "STH Employee Portal",
+  logoUrl: "https://www.sahebali.site/trendhouse/image/STH-logo.png",
   currencySymbol: "₹",
   lateAfter: "10:15",          // 24-hour format (10:15 AM-er por login korle Late)
   halfDayHours: 4,             // Check-out-e 4 ghontar kom kaj hole Half-Day mark hobe
   workingDaysPerMonth: 26,     // Monthly fixed salary calculate korar jonno standard working days
 
   // Optional GPS Location Check (Fake attendance atkabar jonno)
-  // Prothome test korar jonno false rakha hoyeche.
-  // Live test shesh hole true kore office-er exact lat/lng boshiye dio.
   enableGpsCheck: false,
   officeLat: 26.3270,
   officeLng: 90.6950,
@@ -45,7 +43,6 @@ export function isFirebaseConfigured() {
   );
 }
 
-// Local timezone date string (YYYY-MM-DD) — avoids UTC date shift bugs in IST
 export function getTodayDateStr(date = new Date()) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -74,7 +71,6 @@ export function isLateNow(date = new Date()) {
   return nowMinutes > lateMinutes;
 }
 
-// Haversine distance in meters between two GPS points
 export function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
   const R = 6371000;
   const toRad = (deg) => (deg * Math.PI) / 180;
@@ -101,4 +97,11 @@ export function escapeHtml(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+export function safeUrl(url) {
+  if (!url) return "";
+  const trimmed = String(url).trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return "https://" + trimmed;
 }

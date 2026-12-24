@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STH Employee Portal — Attendance, Tasks & Chat</title>
+  <link rel="icon" type="image/png" href="https://www.sahebali.site/trendhouse/image/STH-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+
+    /* Login View */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 60%, #ecfdf5 100%);
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.07);
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .brand-logo { height: 44px; width: auto; object-fit: contain; border-radius: 8px; }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .login-card h1 { font-size: 23px; font-weight: 700; margin-bottom: 6px; }
+    .login-card p.sub { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    .pw-wrap { position: relative; }
+    .form-group input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .form-group input:focus { border-color: var(--primary); }
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+    .btn-full { width: 100%; padding: 12px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .error-msg {
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      border: 1px solid #fecdd3;
+    }
+    .login-footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+    .login-footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+    /* Topbar & Notification Bell */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-logo { height: 38px; width: auto; object-fit: contain; border-radius: 6px; }
+    .topbar-left h2 { font-size: 16.5px; font-weight: 700; }
+    .topbar-left span { font-size: 12.5px; color: var(--muted); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; position: relative; }
+
+    .notif-btn {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .notif-btn:hover { background: #f1f5f9; }
+    .notif-dot {
+      background: var(--rose);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .notif-dropdown {
+      position: absolute;
+      right: 0;
+      top: 44px;
+      width: 320px;
+      max-height: 380px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      padding: 12px;
+      z-index: 40;
+    }
+    .notif-item {
+      padding: 10px;
+      border-radius: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .notif-item.unread { background: var(--primary-soft); }
+    .notif-item:last-child { border-bottom: none; }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 20px; }
+
+    /* New Task Live Alert Banner */
+    .live-alert {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Attendance Banner */
+    .att-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .att-stat label { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .att-stat .val { font-size: 17px; font-weight: 700; }
+
+    /* Pinned Info */
+    .pinned-section {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .pinned-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .pinned-header h3 { font-size: 14.5px; font-weight: 700; color: #1e3a8a; }
+    .pinned-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+    .pin-card { background: #fff; border: 1px solid #dbeafe; border-radius: 10px; padding: 13px 15px; display: flex; flex-direction: column; gap: 6px; }
+    .pin-card-title { font-size: 14px; font-weight: 700; }
+    .pin-card-body { font-size: 13px; color: #475569; white-space: pre-wrap; }
+    .pin-card-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--primary); text-decoration: none; }
+
+    /* Badges */
+    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-Present, .badge-Completed, .badge-Paid { background: var(--green-soft); color: var(--green); }
+    .badge-Late, .badge-Pending, .badge-Partial, .badge-Half-Day { background: var(--amber-soft); color: var(--amber); }
+    .badge-Overview { background: var(--primary-soft); color: var(--primary); }
+    .badge-Processing { background: var(--purple-soft); color: var(--purple); }
+    .badge-Absent, .badge-High, .badge-New { background: var(--rose-soft); color: var(--rose); }
+    .badge-Medium { background: var(--amber-soft); color: var(--amber); }
+    .badge-Low, .badge-Leave { background: #f1f5f9; color: #475569; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; justify-content: space-between; }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; }
+    .pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    /* Tasks */
+    .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .task-card.is-new { border-color: #fda4af; box-shadow: 0 0 0 2px #fff1f2; }
+    .task-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .task-title { font-size: 16px; font-weight: 700; }
+    .task-desc { font-size: 13.5px; color: #475569; white-space: pre-wrap; }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); }
+    .step-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .step-btn { padding: 7px 4px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; text-align: center; }
+    .step-btn.active-Pending { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .step-btn.active-Overview { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .step-btn.active-Processing { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .step-btn.active-Completed { background: var(--green); color: #fff; border-color: var(--green); }
+    .note-row { display: flex; gap: 6px; margin-top: 4px; }
+    .note-row input { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; }
+
+    /* Month-Wise Archive Accordion */
+    .month-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .month-group-head {
+      background: #f8fafc;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .month-group-head h4 { font-size: 15px; font-weight: 700; }
+    .month-group-body { padding: 16px; }
+
+    /* Chat Box */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      height: 540px;
+      box-shadow: var(--shadow);
+    }
+    .chat-sidebar {
+      border-right: 1px solid var(--border);
+      background: #f8fafc;
+      overflow-y: auto;
+    }
+    .chat-sidebar-head {
+      padding: 14px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .chat-contact {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.12s;
+    }
+    .chat-contact:hover { background: #eff6ff; }
+    .chat-contact.active { background: #dbeafe; }
+    .chat-contact-name { font-size: 14px; font-weight: 600; }
+    .chat-contact-role { font-size: 12px; color: var(--muted); }
+
+    .chat-main { display: flex; flex-direction: column; height: 100%; }
+    .chat-main-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 15px;
+      background: var(--surface);
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+    }
+    .msg-bubble {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+    .msg-mine {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 3px;
+    }
+    .msg-other {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 3px;
+    }
+    .msg-meta { font-size: 11px; opacity: 0.75; margin-top: 4px; }
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .chat-input-bar input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #f8fafc; }
+    .empty-state { text-align: center; padding: 34px 16px; color: var(--muted); font-size: 14px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      z-index: 100;
+    }
+
+    @media (max-width: 720px) {
+      .topbar { padding: 12px 14px; flex-wrap: wrap; }
+      .container { padding: 14px; }
+      .task-grid { grid-template-columns: 1fr; }
+      .chat-layout { grid-template-columns: 1fr; height: 620px; }
+      .chat-sidebar { max-height: 180px; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-row">
+        <img id="loginLogo" class="brand-logo" alt="STH Logo" />
+        <div class="brand-badge" id="loginCompanyName">STH Employee Portal</div>
+      </div>
+      <h1>Employee Login</h1>
+      <p class="sub">Login korlei ajker attendance automatic mark hoye jabe ar tomar task & chat panel khulbe.</p>
+
+      <div id="loginError" class="error-msg hidden"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="emailInput">Email Address</label>
+          <input type="email" id="emailInput" placeholder="employee@company.com" required />
+        </div>
+        <div class="form-group">
+          <label for="passwordInput">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="passwordInput" placeholder="••••••••" required style="padding-right:58px;" />
+            <button type="button" id="togglePwBtn" class="pw-toggle">Show</button>
+          </div>
+        </div>
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-full">Login & Mark Attendance</button>
+      </form>
+
+      <div class="login-footer">
+        Are you an Admin? <a href="admin.html">Open Admin Dashboard →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN EMPLOYEE DASHBOARD -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <img id="topbarLogo" class="topbar-logo" alt="STH Logo" />
+        <div>
+          <h2 id="empGreeting">Welcome</h2>
+          <span id="empRoleText">Loading profile...</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="notifBellBtn" class="notif-btn" title="Task Notifications">
+          🔔 <span id="notifCountBadge" class="notif-dot hidden">0</span>
+        </button>
+        <div id="notifDropdown" class="notif-dropdown hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--border); margin-bottom:6px;">
+            <strong style="font-size:13.5px;">Task Notifications</strong>
+            <button id="enableDesktopNotifBtn" class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:11.5px;">Enable Alerts</button>
+          </div>
+          <div id="notifList"></div>
+        </div>
+        <button id="checkOutBtn" class="btn btn-success btn-sm hidden">Check-Out Now</button>
+        <button id="logoutBtn" class="btn btn-outline btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- New Task Alert Banner -->
+      <div id="liveTaskAlert" class="live-alert hidden">
+        <span id="liveTaskAlertText">New task assigned by Admin!</span>
+        <button id="dismissLiveAlertBtn" class="btn btn-outline btn-sm" style="background:#fff;">Got it</button>
+      </div>
+
+      <!-- Today's Attendance Summary -->
+      <section class="att-banner">
+        <div class="att-stat">
+          <label>Today's Date</label>
+          <div class="val" id="todayDateDisplay">—</div>
+        </div>
+        <div class="att-stat">
+          <label>Check-In Time</label>
+          <div class="val" id="checkInDisplay">—</div>
+        </div>
+        <div class="att-stat">
+          <label>Check-Out Time</label>
+          <div class="val" id="checkOutDisplay">Not yet</div>
+        </div>
+        <div class="att-stat">
+          <label>Today's Status</label>
+          <div class="val" id="todayStatusDisplay">—</div>
+        </div>
+        <div class="att-stat">
+          <label>This Month Present</label>
+          <div class="val" id="monthPresentCount">0 days</div>
+        </div>
+      </section>
+
+      <!-- Pinned Info -->
+      <section id="pinnedSection" class="pinned-section hidden">
+        <div class="pinned-header">
+          <h3>Pinned Information & Important Links</h3>
+          <span class="badge badge-Overview" id="pinnedCountBadge">0 pinned</span>
+        </div>
+        <div id="pinnedGrid" class="pinned-grid"></div>
+      </section>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tasksTab">Active Tasks <span id="activeTaskBadge" class="badge badge-Overview">0</span></button>
+        <button class="tab-btn" data-tab="completedTab">Completed Archive (Month-Wise)</button>
+        <button class="tab-btn" data-tab="chatTab">Team Chat</button>
+        <button class="tab-btn" data-tab="attendanceTab">My Attendance</button>
+        <button class="tab-btn" data-tab="salaryTab">My Salary Status</button>
+      </div>
+
+      <!-- TAB 1: ACTIVE TASKS -->
+      <section id="tasksTab">
+        <div class="filter-bar">
+          <div class="pill-group" id="taskFilterPills">
+            <button class="pill active" data-status="All">All Active</button>
+            <button class="pill" data-status="Pending">Pending</button>
+            <button class="pill" data-status="Overview">Overview</button>
+            <button class="pill" data-status="Processing">Processing</button>
+          </div>
+          <span style="font-size:13px; color:var(--muted);" id="taskCountLabel">0 tasks</span>
+        </div>
+        <div id="taskGrid" class="task-grid"></div>
+      </section>
+
+      <!-- TAB 2: COMPLETED TASKS (MONTH-WISE ORGANIZED) -->
+      <section id="completedTab" class="hidden">
+        <div class="filter-bar">
+          <h3 style="font-size:16px;">Completed Tasks Archive (Organized Month-Wise)</h3>
+          <select id="completedMonthFilter" style="padding:7px 12px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;">
+            <option value="ALL">All Months</option>
+          </select>
+        </div>
+        <div id="completedArchiveContainer"></div>
+      </section>
+
+      <!-- TAB 3: TEAM CHAT -->
+      <section id="chatTab" class="hidden">
+        <div class="chat-layout">
+          <div class="chat-sidebar">
+            <div class="chat-sidebar-head">Direct Messages</div>
+            <div id="chatContactList"></div>
+          </div>
+          <div class="chat-main">
+            <div class="chat-main-head" id="chatHeaderTitle">Select someone to start chatting</div>
+            <div class="chat-messages" id="chatMessagesBox">
+              <div class="empty-state">Select Admin or a teammate from the left to send a message.</div>
+            </div>
+            <form id="chatSendForm" class="chat-input-bar">
+              <input type="text" id="chatMsgInput" placeholder="Type a message..." disabled autocomplete="off" />
+              <button type="submit" id="chatSendBtn" class="btn btn-primary btn-sm" disabled>Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MY ATTENDANCE -->
+      <section id="attendanceTab" class="hidden">
+        <div class="card">
+          <div class="filter-bar">
+            <h3 style="font-size:16px;">Monthly Attendance Record</h3>
+            <input type="month" id="empMonthFilter" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Check-In</th>
+                  <th>Check-Out</th>
+                  <th>Hours</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="empAttendanceBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MY SALARY -->
+      <section id="salaryTab" class="hidden">
+        <div class="card">
+          <h3 style="font-size:16px; margin-bottom:14px;">Salary & Payment History</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Present / Half</th>
+                  <th>Net Payable</th>
+                  <th>Status</th>
+                  <th>Paid Date & Mode</th>
+                </tr>
+              </thead>
+              <tbody id="empSalaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, getDocs, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      firebaseConfig, OFFICE_CONFIG, getTodayDateStr, getCurrentMonthStr,
+      formatTime12h, isLateNow, calculateDistanceMeters, escapeHtml, safeUrl
+    } from "./firebase-config.js";
+
+    const $ = (id) => document.getElementById(id);
+
+    $("loginCompanyName").textContent = OFFICE_CONFIG.companyName;
+    if (OFFICE_CONFIG.logoUrl) {
+      $("loginLogo").src = OFFICE_CONFIG.logoUrl;
+      $("topbarLogo").src = OFFICE_CONFIG.logoUrl;
+    }
+
+    $("togglePwBtn").addEventListener("click", () => {
+      const inp = $("passwordInput");
+      const isHidden = inp.type === "password";
+      inp.type = isHidden ? "text" : "password";
+      $("togglePwBtn").textContent = isHidden ? "Hide" : "Show";
+    });
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let employeeProfile = null;
+    let allMyTasks = [];
+    let knownTaskIds = new Set();
+    let initialTaskLoadDone = false;
+    let activeTaskFilter = "All";
+
+    let chatContacts = [];
+    let allMyMessages = [];
+    let selectedChatPeer = null; // { uid, name, role }
+
+    let unsubTasks = null, unsubPinned = null, unsubDir = null, unsubMsgs = null;
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 3500);
+    }
+
+    // Simple notification chime via Web Audio API (no external audio files needed)
+    function playPingSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (_) {}
+    }
+
+    function sendBrowserNotification(title, body) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body, icon: OFFICE_CONFIG.logoUrl });
+      }
+    }
+
+    $("enableDesktopNotifBtn").addEventListener("click", async () => {
+      if (!("Notification" in window)) return showToast("Browser notifications not supported.");
+      const perm = await Notification.requestPermission();
+      showToast(perm === "granted" ? "Desktop notifications enabled!" : "Permission not granted.");
+    });
+
+    $("notifBellBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      $("notifDropdown").classList.toggle("hidden");
+    });
+    document.addEventListener("click", (e) => {
+      if (!$("notifDropdown").contains(e.target) && e.target !== $("notifBellBtn")) {
+        $("notifDropdown").classList.add("hidden");
+      }
+    });
+    $("dismissLiveAlertBtn").addEventListener("click", () => $("liveTaskAlert").classList.add("hidden"));
+
+    function formatMonthLabel(ym) {
+      if (!ym || !ym.includes("-")) return "Other";
+      const [y, m] = ym.split("-");
+      const d = new Date(Number(y), Number(m) - 1, 1);
+      return d.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["tasksTab", "completedTab", "chatTab", "attendanceTab", "salaryTab"].forEach((id) => $(id).classList.add("hidden"));
+        $(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    $("taskFilterPills").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("pill")) return;
+      document.querySelectorAll("#taskFilterPills .pill").forEach((p) => p.classList.remove("active"));
+      e.target.classList.add("active");
+      activeTaskFilter = e.target.dataset.status;
+      renderTasks();
+    });
+
+    // Login Form
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginError").classList.add("hidden");
+      $("loginBtn").disabled = true;
+      $("loginBtn").textContent = "Signing in...";
+
+      try {
+        await signInWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passwordInput").value.trim());
+      } catch (err) {
+        $("loginError").textContent = "Email ba Password bhul ache. (" + err.code + ")";
+        $("loginError").classList.remove("hidden");
+        $("loginBtn").disabled = false;
+        $("loginBtn").textContent = "Login & Mark Attendance";
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      [unsubTasks, unsubPinned, unsubDir, unsubMsgs].forEach((u) => u && u());
+      await signOut(auth);
+    });
+
+    function verifyOfficeLocation() {
+      return new Promise((resolve) => {
+        if (!OFFICE_CONFIG.enableGpsCheck) return resolve({ ok: true, note: "GPS check off" });
+        if (!navigator.geolocation) return resolve({ ok: false, note: "Browser does not support GPS." });
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const dist = calculateDistanceMeters(pos.coords.latitude, pos.coords.longitude, OFFICE_CONFIG.officeLat, OFFICE_CONFIG.officeLng);
+            if (dist <= OFFICE_CONFIG.allowedRadiusMeters) resolve({ ok: true, note: `Verified (${dist}m)` });
+            else resolve({ ok: false, note: `Outside office (${dist}m away).` });
+          },
+          () => resolve({ ok: false, note: "Location permission denied." }),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    }
+
+    async function ensureTodayAttendance(user, profile) {
+      const today = getTodayDateStr();
+      const month = getCurrentMonthStr();
+      const attRef = doc(db, "attendance", `${user.uid}_${today}`);
+      const snap = await getDoc(attRef);
+
+      $("todayDateDisplay").textContent = today;
+      if (snap.exists()) return updateTodayBanner(snap.data());
+
+      const gps = await verifyOfficeLocation();
+      if (!gps.ok) {
+        $("checkInDisplay").textContent = "Not Marked";
+        $("todayStatusDisplay").innerHTML = `<span class="badge badge-Absent">Location Required</span>`;
+        return showToast(gps.note);
+      }
+
+      const now = new Date();
+      const status = isLateNow(now) ? "Late" : "Present";
+      const record = {
+        uid: user.uid,
+        employeeName: profile.name || user.email,
+        date: today,
+        month,
+        checkInTime: now.toISOString(),
+        checkInDisplay: formatTime12h(now),
+        checkOutTime: null,
+        checkOutDisplay: null,
+        hoursWorked: null,
+        status,
+        locationNote: gps.note,
+        manualOverride: false,
+        updatedAt: now.toISOString()
+      };
+      await setDoc(attRef, record);
+      updateTodayBanner(record);
+      showToast(`Attendance marked: ${status} (${record.checkInDisplay})`);
+    }
+
+    function updateTodayBanner(data) {
+      $("checkInDisplay").textContent = data.checkInDisplay || "—";
+      $("checkOutDisplay").textContent = data.checkOutDisplay || "Not yet";
+      $("todayStatusDisplay").innerHTML = `<span class="badge badge-${escapeHtml(data.status)}">${escapeHtml(data.status)}</span>`;
+      if (!data.checkOutTime && !data.manualOverride) $("checkOutBtn").classList.remove("hidden");
+      else $("checkOutBtn").classList.add("hidden");
+    }
+
+    $("checkOutBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const today = getTodayDateStr();
+      const attRef = doc(db, "attendance", `${currentUser.uid}_${today}`);
+      const snap = await getDoc(attRef);
+      if (!snap.exists()) return;
+
+      const data = snap.data();
+      const now = new Date();
+      const hoursWorked = Number(((now - new Date(data.checkInTime)) / (1000 * 60 * 60)).toFixed(2));
+      const newStatus = hoursWorked < OFFICE_CONFIG.halfDayHours ? "Half-Day" : data.status;
+
+      const updates = { checkOutTime: now.toISOString(), checkOutDisplay: formatTime12h(now), hoursWorked, status: newStatus, updatedAt: now.toISOString() };
+      await updateDoc(attRef, updates);
+      updateTodayBanner({ ...data, ...updates });
+      showToast(`Checked out (${hoursWorked} hrs)`);
+      loadMyAttendance($("empMonthFilter").value);
+    });
+
+    // ==================== PINNED INFO ====================
+    function subscribePinnedInfo(uid) {
+      if (unsubPinned) unsubPinned();
+      unsubPinned = onSnapshot(collection(db, "pinned_info"), (snap) => {
+        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          .filter((item) => item.targetUid === "ALL" || item.targetUid === uid)
+          .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        if (items.length === 0) return $("pinnedSection").classList.add("hidden");
+        $("pinnedSection").classList.remove("hidden");
+        $("pinnedCountBadge").textContent = `${items.length} pinned`;
+        $("pinnedGrid").innerHTML = items.map((p) => `
+          <div class="pin-card">
+            <div class="pin-card-title">${escapeHtml(p.title)}</div>
+            ${p.details ? `<div class="pin-card-body">${escapeHtml(p.details)}</div>` : ""}
+            ${p.linkUrl ? `<a class="pin-card-link" href="${escapeHtml(safeUrl(p.linkUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.linkLabel || "Open Link")} ↗</a>` : ""}
+          </div>
+        `).join("");
+      }, () => $("pinnedSection").classList.add("hidden"));
+    }
+
+    // ==================== TASKS + LIVE NOTIFICATIONS + MONTH-WISE ARCHIVE ====================
+    function subscribeMyTasks(uid) {
+      if (unsubTasks) unsubTasks();
+      initialTaskLoadDone = false;
+      knownTaskIds = new Set();
+
+      const q = query(collection(db, "tasks"), where("assignedTo", "==", uid));
+      unsubTasks = onSnapshot(q, (snapshot) => {
+        const incoming = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        incoming.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+
+        if (initialTaskLoadDone) {
+          const newlyAdded = incoming.filter((t) => !knownTaskIds.has(t.id));
+          if (newlyAdded.length > 0) {
+            const latest = newlyAdded[0];
+            playPingSound();
+            $("liveTaskAlertText").textContent = `New Task Assigned: "${latest.title}" (${latest.priority || "Medium"} Priority)`;
+            $("liveTaskAlert").classList.remove("hidden");
+            showToast(`New Task: ${latest.title}`);
+            sendBrowserNotification("New Task Assigned — STH Portal", latest.title);
+          }
+        }
+        incoming.forEach((t) => knownTaskIds.add(t.id));
+        initialTaskLoadDone = true;
+
+        allMyTasks = incoming;
+        renderNotifications();
+        renderTasks();
+        renderCompletedArchive();
+      });
+    }
+
+    function renderNotifications() {
+      const unseen = allMyTasks.filter((t) => t.seenByEmployee === false && t.status !== "Completed");
+      if (unseen.length > 0) {
+        $("notifCountBadge").textContent = unseen.length;
+        $("notifCountBadge").classList.remove("hidden");
+      } else {
+        $("notifCountBadge").classList.add("hidden");
+      }
+
+      const recent = allMyTasks.slice(0, 8);
+      if (recent.length === 0) {
+        $("notifList").innerHTML = `<div style="padding:12px; text-align:center; color:var(--muted); font-size:13px;">No task notifications yet.</div>`;
+        return;
+      }
+      $("notifList").innerHTML = recent.map((t) => `
+        <div class="notif-item ${t.seenByEmployee === false ? "unread" : ""}">
+          <div style="font-weight:600;">${escapeHtml(t.title)} ${t.seenByEmployee === false ? '<span class="badge badge-New" style="font-size:10px; padding:1px 6px;">NEW</span>' : ""}</div>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Stage: ${escapeHtml(t.status)} • Due: ${escapeHtml(t.dueDate || "No due date")}</div>
+        </div>
+      `).join("");
+    }
+
+    const STEPS = ["Pending", "Overview", "Processing", "Completed"];
+
+    function renderTasks() {
+      const activeTasks = allMyTasks.filter((t) => t.status !== "Completed");
+      $("activeTaskBadge").textContent = activeTasks.length;
+
+      const filtered = activeTaskFilter === "All"
+        ? activeTasks
+        : activeTasks.filter((t) => t.status === activeTaskFilter);
+
+      $("taskCountLabel").textContent = `${filtered.length} active task${filtered.length === 1 ? "" : "s"}`;
+
+      if (filtered.length === 0) {
+        $("taskGrid").innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">No active tasks here. Completed tasks are organized month-wise in the Completed Archive tab.</div>`;
+        return;
+      }
+
+      $("taskGrid").innerHTML = filtered.map((t) => `
+        <div class="task-card ${t.seenByEmployee === false ? "is-new" : ""}">
+          <div class="task-head">
+            <div class="task-title">
+              ${escapeHtml(t.title)}
+              ${t.seenByEmployee === false ? `<span class="badge badge-New" style="margin-left:6px;">NEW</span>` : ""}
+            </div>
+            <span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span>
+          </div>
+          ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ""}
+          <div class="task-meta">
+            <span>Status: <strong class="badge badge-${escapeHtml(t.status)}">${escapeHtml(t.status)}</strong></span>
+            ${t.dueDate ? `<span>Due: <strong>${escapeHtml(t.dueDate)}</strong></span>` : ""}
+          </div>
+          <div class="step-bar">
+            ${STEPS.map((st) => `
+              <button class="step-btn ${t.status === st ? "active-" + st : ""}" data-task-id="${t.id}" data-new-status="${st}">
+                ${st}
+              </button>
+            `).join("")}
+          </div>
+          <div class="note-row">
+            <input type="text" id="note-${t.id}" value="${escapeHtml(t.employeeNote || "")}" placeholder="Add short update or Drive link..." />
+            <button class="btn btn-outline btn-sm save-note-btn" data-task-id="${t.id}">Save</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    $("taskGrid").addEventListener("click", async (e) => {
+      if (e.target.classList.contains("step-btn")) {
+        const taskId = e.target.dataset.taskId;
+        const newStatus = e.target.dataset.newStatus;
+        const now = new Date();
+        const payload = {
+          status: newStatus,
+          seenByEmployee: true,
+          updatedAt: now.toISOString()
+        };
+        if (newStatus === "Completed") {
+          payload.completedAt = now.toISOString();
+          payload.completedMonth = getCurrentMonthStr(now);
+        }
+        await updateDoc(doc(db, "tasks", taskId), payload);
+        showToast(newStatus === "Completed" ? "Task completed & moved to Month-Wise Archive!" : `Task moved to ${newStatus}`);
+      } else if (e.target.classList.contains("save-note-btn")) {
+        const taskId = e.target.dataset.taskId;
+        await updateDoc(doc(db, "tasks", taskId), {
+          employeeNote: $(`note-${taskId}`).value.trim(),
+          seenByEmployee: true,
+          updatedAt: new Date().toISOString()
+        });
+        showToast("Task note saved");
+      }
+    });
+
+    function renderCompletedArchive() {
+      const completed = allMyTasks.filter((t) => t.status === "Completed");
+      const monthGroups = {};
+      completed.forEach((t) => {
+        const ym = t.completedMonth || (t.updatedAt || t.createdAt || getTodayDateStr()).slice(0, 7);
+        if (!monthGroups[ym]) monthGroups[ym] = [];
+        monthGroups[ym].push(t);
+      });
+
+      const months = Object.keys(monthGroups).sort((a, b) => b.localeCompare(a));
+      const prevVal = $("completedMonthFilter").value;
+      $("completedMonthFilter").innerHTML = `<option value="ALL">All Months (${completed.length})</option>` +
+        months.map((m) => `<option value="${m}">${formatMonthLabel(m)} (${monthGroups[m].length})</option>`).join("");
+      if (months.includes(prevVal)) $("completedMonthFilter").value = prevVal;
+
+      const selected = $("completedMonthFilter").value;
+      const visibleMonths = selected === "ALL" ? months : months.filter((m) => m === selected);
+
+      if (visibleMonths.length === 0) {
+        $("completedArchiveContainer").innerHTML = `<div class="card empty-state">No completed tasks yet.</div>`;
+        return;
+      }
+
+      $("completedArchiveContainer").innerHTML = visibleMonths.map((ym) => `
+        <div class="month-group">
+          <div class="month-group-head">
+            <h4>${formatMonthLabel(ym)}</h4>
+            <span class="badge badge-Completed">${monthGroups[ym].length} Completed</span>
+          </div>
+          <div class="month-group-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Task</th>
+                    <th>Priority</th>
+                    <th>Completed Date</th>
+                    <th>My Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${monthGroups[ym].map((t) => `
+                    <tr>
+                      <td><strong>${escapeHtml(t.title)}</strong>${t.description ? `<div style="font-size:12px; color:var(--muted);">${escapeHtml(t.description)}</div>` : ""}</td>
+                      <td><span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span></td>
+                      <td>${escapeHtml((t.completedAt || t.updatedAt || "").slice(0, 10) || "—")}</td>
+                      <td style="font-size:12.5px;">${escapeHtml(t.employeeNote || "—")}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+    $("completedMonthFilter").addEventListener("change", renderCompletedArchive);
+
+    // ==================== TEAM CHAT (DIRECT MESSAGES) ====================
+    function getChatKey(uidA, uidB) {
+      return [uidA, uidB].sort().join("__");
+    }
+
+    function subscribeChat(uid) {
+      if (unsubDir) unsubDir();
+      if (unsubMsgs) unsubMsgs();
+
+      unsubDir = onSnapshot(collection(db, "chat_directory"), (snap) => {
+        const others = snap.docs
+          .map((d) => ({ uid: d.id, ...d.data() }))
+          .filter((e) => e.uid !== uid && e.active !== false)
+          .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        chatContacts = [{ uid: "ADMIN", name: "Admin", role: "Management" }, ...others];
+        renderChatContacts();
+      }, () => {
+        chatContacts = [{ uid: "ADMIN", name: "Admin", role: "Management" }];
+        renderChatContacts();
+      });
+
+      const q = query(collection(db, "messages"), where("participants", "array-contains", uid));
+      unsubMsgs = onSnapshot(q, (snap) => {
+        allMyMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        allMyMessages.sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+        renderChatThread();
+      }, () => {});
+    }
+
+    function renderChatContacts() {
+      $("chatContactList").innerHTML = chatContacts.map((c) => `
+        <div class="chat-contact ${selectedChatPeer && selectedChatPeer.uid === c.uid ? "active" : ""}" data-uid="${c.uid}">
+          <div>
+            <div class="chat-contact-name">${escapeHtml(c.name)}</div>
+            <div class="chat-contact-role">${escapeHtml(c.role || "Staff")}</div>
+          </div>
+          ${c.uid === "ADMIN" ? `<span class="badge badge-Overview" style="font-size:10.5px;">Admin</span>` : ""}
+        </div>
+      `).join("");
+    }
+
+    $("chatContactList").addEventListener("click", (e) => {
+      const row = e.target.closest(".chat-contact");
+      if (!row) return;
+      selectedChatPeer = chatContacts.find((c) => c.uid === row.dataset.uid);
+      renderChatContacts();
+      $("chatHeaderTitle").textContent = `Chat with ${selectedChatPeer.name} (${selectedChatPeer.role || "Staff"})`;
+      $("chatMsgInput").disabled = false;
+      $("chatSendBtn").disabled = false;
+      renderChatThread();
+    });
+
+    function renderChatThread() {
+      if (!selectedChatPeer || !currentUser) return;
+      const key = getChatKey(currentUser.uid, selectedChatPeer.uid);
+      const thread = allMyMessages.filter((m) => m.chatKey === key);
+
+      const box = $("chatMessagesBox");
+      if (thread.length === 0) {
+        box.innerHTML = `<div class="empty-state">No messages with ${escapeHtml(selectedChatPeer.name)} yet. Say hello!</div>`;
+        return;
+      }
+
+      box.innerHTML = thread.map((m) => {
+        const isMine = m.senderUid === currentUser.uid;
+        const timeStr = m.createdAt ? formatTime12h(new Date(m.createdAt)) : "";
+        return `
+          <div class="msg-bubble ${isMine ? "msg-mine" : "msg-other"}">
+            <div>${escapeHtml(m.text)}</div>
+            <div class="msg-meta">${isMine ? "You" : escapeHtml(m.senderName)} • ${timeStr}</div>
+          </div>
+        `;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    $("chatSendForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!selectedChatPeer || !currentUser) return;
+      const text = $("chatMsgInput").value.trim();
+      if (!text) return;
+      $("chatMsgInput").value = "";
+
+      await addDoc(collection(db, "messages"), {
+        chatKey: getChatKey(currentUser.uid, selectedChatPeer.uid),
+        senderUid: currentUser.uid,
+        senderName: employeeProfile.name || currentUser.email,
+        receiverUid: selectedChatPeer.uid,
+        receiverName: selectedChatPeer.name,
+        participants: [currentUser.uid, selectedChatPeer.uid],
+        text,
+        createdAt: new Date().toISOString()
+      });
+    });
+
+    // ==================== ATTENDANCE & SALARY HISTORY ====================
+    async function loadMyAttendance(monthStr) {
+      if (!currentUser) return;
+      const q = query(collection(db, "attendance"), where("uid", "==", currentUser.uid));
+      const snap = await getDocs(q);
+      const rows = snap.docs.map((d) => d.data())
+        .filter((r) => !monthStr || r.month === monthStr)
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      const curMonth = getCurrentMonthStr();
+      const presentCount = snap.docs.map((d) => d.data())
+        .filter((r) => r.month === curMonth && ["Present", "Late", "Half-Day"].includes(r.status)).length;
+      $("monthPresentCount").textContent = `${presentCount} days`;
+
+      if (rows.length === 0) {
+        $("empAttendanceBody").innerHTML = `<tr><td colspan="5" class="empty-state">No attendance records for this month.</td></tr>`;
+        return;
+      }
+      $("empAttendanceBody").innerHTML = rows.map((r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.date)}</strong></td>
+          <td>${escapeHtml(r.checkInDisplay || "—")}</td>
+          <td>${escapeHtml(r.checkOutDisplay || "—")}</td>
+          <td>${r.hoursWorked != null ? r.hoursWorked + " hrs" : "—"}</td>
+          <td><span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
+        </tr>
+      `).join("");
+    }
+    $("empMonthFilter").value = getCurrentMonthStr();
+    $("empMonthFilter").addEventListener("change", (e) => loadMyAttendance(e.target.value));
+
+    async function loadMySalary(uid) {
+      const q = query(collection(db, "salary_payments"), where("uid", "==", uid));
+      const snap = await getDocs(q);
+      const rows = snap.docs.map((d) => d.data()).sort((a, b) => (b.month || "").localeCompare(a.month || ""));
+      if (rows.length === 0) {
+        $("empSalaryBody").innerHTML = `<tr><td colspan="5" class="empty-state">No salary records generated yet.</td></tr>`;
+        return;
+      }
+      $("empSalaryBody").innerHTML = rows.map((r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.month)}</strong></td>
+          <td>${r.presentDays || 0} P / ${r.halfDays || 0} H</td>
+          <td><strong>${OFFICE_CONFIG.currencySymbol}${Number(r.netPayable || 0).toLocaleString("en-IN")}</strong></td>
+          <td><span class="badge badge-${escapeHtml(r.status || "Pending")}">${escapeHtml(r.status || "Pending")}</span></td>
+          <td>${r.paidDate ? `${escapeHtml(r.paidDate)} (${escapeHtml(r.paymentMode || "—")})` : "—"}</td>
+        </tr>
+      `).join("");
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        employeeProfile = null;
+        $("appView").classList.add("hidden");
+        $("loginView").classList.remove("hidden");
+        $("loginBtn").disabled = false;
+        $("loginBtn").textContent = "Login & Mark Attendance";
+        return;
+      }
+
+      currentUser = user;
+      const empSnap = await getDoc(doc(db, "employees", user.uid));
+      employeeProfile = empSnap.exists() ? empSnap.data() : { name: user.email.split("@")[0], role: "Staff", active: true };
+
+      if (employeeProfile.active === false) {
+        await signOut(auth);
+        $("loginError").textContent = "Your account is marked inactive. Contact Admin.";
+        $("loginError").classList.remove("hidden");
+        return;
+      }
+
+      $("loginView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      $("empGreeting").textContent = `Hi, ${employeeProfile.name}`;
+      $("empRoleText").textContent = `${employeeProfile.role || "Employee"} • ${user.email}`;
+
+      await ensureTodayAttendance(user, employeeProfile);
+      subscribePinnedInfo(user.uid);
+      subscribeMyTasks(user.uid);
+      subscribeChat(user.uid);
+      loadMyAttendance($("empMonthFilter").value);
+      loadMySalary(user.uid);
+    });
+  </script>
+</body>
+</html>

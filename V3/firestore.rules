@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.token.email in ['sahebtrendhouse@gmail.com'];
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // 1. EMPLOYEES (Private — contains salary): Admin full access; Employee reads own doc only
+    match /employees/{uid} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    // 2. CHAT DIRECTORY (Public to signed-in staff — ONLY name, role, active; no salary)
+    match /chat_directory/{uid} {
+      allow read: if isAdmin() || isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // 3. ATTENDANCE: Admin full read/write/delete; Employee manages own attendance
+    match /attendance/{docId} {
+      allow read: if isAdmin() ||
+        (isSignedIn() && (resource == null || resource.data.uid == request.auth.uid));
+      allow create: if isAdmin() ||
+        (isSignedIn() && request.resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() ||
+        (isSignedIn() && resource.data.uid == request.auth.uid &&
+         request.resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // 4. TASKS: Admin full access; Employee reads own tasks & updates stage/note/seen/completedMonth
+    match /tasks/{taskId} {
+      allow read: if isAdmin() ||
+        (isSignedIn() && resource.data.assignedTo == request.auth.uid);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() ||
+        (isSignedIn() &&
+         resource.data.assignedTo == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['status', 'employeeNote', 'updatedAt', 'completedAt', 'completedMonth', 'seenByEmployee']));
+    }
+
+    // 5. SALARY PAYMENTS: Admin full access; Employee reads own salary only
+    match /salary_payments/{docId} {
+      allow read: if isAdmin() ||
+        (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // 6. PINNED INFO & LINKS: Admin full access; All signed-in employees read
+    match /pinned_info/{docId} {
+      allow read: if isAdmin() || isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // 7. DIRECT MESSAGES (Chat): Admin reads/writes/deletes ALL (including Employee-to-Employee);
+    //    Employees only read & send messages where they are a participant
+    match /messages/{msgId} {
+      allow read: if isAdmin() ||
+        (isSignedIn() && request.auth.uid in resource.data.participants);
+      allow create: if isAdmin() ||
+        (isSignedIn() &&
+         request.resource.data.senderUid == request.auth.uid &&
+         request.auth.uid in request.resource.data.participants);
+      allow update, delete: if isAdmin();
+    }
+  }
+}
