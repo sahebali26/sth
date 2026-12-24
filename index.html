@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Portal — Attendance & Tasks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Setup Banner */
+    .setup-banner {
+      background: #fef2f2;
+      border-bottom: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 12px 20px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* Login View */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 60%, #ecfdf5 100%);
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.07);
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .login-card h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+    .login-card p.sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-group input:focus { border-color: var(--primary); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+    .btn-full { width: 100%; padding: 12px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .error-msg {
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      border: 1px solid #fecdd3;
+    }
+    .login-footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+    .login-footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+    /* App Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-left h2 { font-size: 17px; font-weight: 700; }
+    .topbar-left span { font-size: 13px; color: var(--muted); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Attendance Status Banner */
+    .att-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .att-stat label {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .att-stat .val { font-size: 18px; font-weight: 700; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-Present, .badge-Completed, .badge-Paid { background: var(--green-soft); color: var(--green); }
+    .badge-Late, .badge-Pending, .badge-Partial, .badge-Half-Day { background: var(--amber-soft); color: var(--amber); }
+    .badge-Overview { background: var(--primary-soft); color: var(--primary); }
+    .badge-Processing { background: var(--purple-soft); color: var(--purple); }
+    .badge-Absent, .badge-High { background: var(--rose-soft); color: var(--rose); }
+    .badge-Medium { background: var(--amber-soft); color: var(--amber); }
+    .badge-Low, .badge-Leave { background: #f1f5f9; color: #475569; }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+    /* Filter Pills */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    /* Task Cards */
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .task-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .task-title { font-size: 16px; font-weight: 700; }
+    .task-desc { font-size: 13.5px; color: #475569; white-space: pre-wrap; }
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 4-Step Workflow Bar */
+    .step-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .step-btn {
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .step-btn:hover { border-color: #94a3b8; color: var(--text); }
+    .step-btn.active-Pending { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .step-btn.active-Overview { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .step-btn.active-Processing { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .step-btn.active-Completed { background: var(--green); color: #fff; border-color: var(--green); }
+
+    .note-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .note-row input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    /* Tables */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      z-index: 100;
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 12px 16px; flex-wrap: wrap; }
+      .container { padding: 14px; }
+      .task-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="setupBanner" class="setup-banner hidden">
+    Firebase config set kora hoyni! <code>firebase-config.js</code> file-e tomar Firebase project details paste koro.
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-badge" id="loginCompanyName">Office Attendance & Task Portal</div>
+      <h1>Employee Login</h1>
+      <p class="sub">Login korlei ajker attendance automatic mark hoye jabe ar tomar task panel khulbe.</p>
+
+      <div id="loginError" class="error-msg hidden"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="emailInput">Email Address</label>
+          <input type="email" id="emailInput" placeholder="employee@company.com" required />
+        </div>
+        <div class="form-group">
+          <label for="passwordInput">Password</label>
+          <input type="password" id="passwordInput" placeholder="••••••••" required />
+        </div>
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-full">
+          Login & Mark Attendance
+        </button>
+      </form>
+
+      <div class="login-footer">
+        Are you an Admin? <a href="admin.html">Open Admin Dashboard →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN EMPLOYEE DASHBOARD -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2 id="empGreeting">Welcome</h2>
+        <span id="empRoleText">Loading profile...</span>
+      </div>
+      <div class="topbar-right">
+        <button id="checkOutBtn" class="btn btn-success btn-sm hidden">Check-Out Now</button>
+        <button id="logoutBtn" class="btn btn-outline btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Today's Attendance Summary -->
+      <section class="att-banner">
+        <div class="att-stat">
+          <label>Today's Date</label>
+          <div class="val" id="todayDateDisplay">—</div>
+        </div>
+        <div class="att-stat">
+          <label>Check-In Time</label>
+          <div class="val" id="checkInDisplay">—</div>
+        </div>
+        <div class="att-stat">
+          <label>Check-Out Time</label>
+          <div class="val" id="checkOutDisplay">Not yet</div>
+        </div>
+        <div class="att-stat">
+          <label>Today's Status</label>
+          <div class="val" id="todayStatusDisplay">—</div>
+        </div>
+        <div class="att-stat">
+          <label>This Month Present</label>
+          <div class="val" id="monthPresentCount">0 days</div>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tasksTab">My Tasks</button>
+        <button class="tab-btn" data-tab="attendanceTab">My Attendance</button>
+        <button class="tab-btn" data-tab="salaryTab">My Salary Status</button>
+      </div>
+
+      <!-- TAB 1: MY TASKS -->
+      <section id="tasksTab">
+        <div class="filter-bar">
+          <div class="pill-group" id="taskFilterPills">
+            <button class="pill active" data-status="All">All</button>
+            <button class="pill" data-status="Pending">Pending</button>
+            <button class="pill" data-status="Overview">Overview</button>
+            <button class="pill" data-status="Processing">Processing</button>
+            <button class="pill" data-status="Completed">Completed</button>
+          </div>
+          <span style="font-size:13px; color:var(--muted);" id="taskCountLabel">0 tasks</span>
+        </div>
+        <div id="taskGrid" class="task-grid"></div>
+      </section>
+
+      <!-- TAB 2: MY ATTENDANCE -->
+      <section id="attendanceTab" class="hidden">
+        <div class="card">
+          <div class="filter-bar">
+            <h3 style="font-size:16px;">Monthly Attendance Record</h3>
+            <input type="month" id="empMonthFilter" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Check-In</th>
+                  <th>Check-Out</th>
+                  <th>Hours</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="empAttendanceBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MY SALARY -->
+      <section id="salaryTab" class="hidden">
+        <div class="card">
+          <h3 style="font-size:16px; margin-bottom:14px;">Salary & Payment History</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Present / Half</th>
+                  <th>Net Payable</th>
+                  <th>Status</th>
+                  <th>Paid Date & Mode</th>
+                </tr>
+              </thead>
+              <tbody id="empSalaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      firebaseConfig, OFFICE_CONFIG, isFirebaseConfigured, getTodayDateStr,
+      getCurrentMonthStr, formatTime12h, isLateNow, calculateDistanceMeters, escapeHtml
+    } from "./firebase-config.js";
+
+    document.getElementById("loginCompanyName").textContent = OFFICE_CONFIG.companyName;
+
+    if (!isFirebaseConfigured()) {
+      document.getElementById("setupBanner").classList.remove("hidden");
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let employeeProfile = null;
+    let allMyTasks = [];
+    let activeTaskFilter = "All";
+    let unsubTasks = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 3200);
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["tasksTab", "attendanceTab", "salaryTab"].forEach((id) => $(id).classList.add("hidden"));
+        $(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    // Task filter pills
+    $("taskFilterPills").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("pill")) return;
+      document.querySelectorAll("#taskFilterPills .pill").forEach((p) => p.classList.remove("active"));
+      e.target.classList.add("active");
+      activeTaskFilter = e.target.dataset.status;
+      renderTasks();
+    });
+
+    // Login Form
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginError").classList.add("hidden");
+      $("loginBtn").disabled = true;
+      $("loginBtn").textContent = "Signing in...";
+
+      try {
+        await signInWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passwordInput").value);
+      } catch (err) {
+        $("loginError").textContent = "Invalid email or password. (" + err.code + ")";
+        $("loginError").classList.remove("hidden");
+        $("loginBtn").disabled = false;
+        $("loginBtn").textContent = "Login & Mark Attendance";
+      }
+    });
+
+    // Logout
+    $("logoutBtn").addEventListener("click", async () => {
+      if (unsubTasks) unsubTasks();
+      await signOut(auth);
+    });
+
+    // Optional GPS verification helper
+    function verifyOfficeLocation() {
+      return new Promise((resolve) => {
+        if (!OFFICE_CONFIG.enableGpsCheck) {
+          resolve({ ok: true, note: "GPS check off" });
+          return;
+        }
+        if (!navigator.geolocation) {
+          resolve({ ok: false, note: "Browser does not support GPS location." });
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const dist = calculateDistanceMeters(
+              pos.coords.latitude, pos.coords.longitude,
+              OFFICE_CONFIG.officeLat, OFFICE_CONFIG.officeLng
+            );
+            if (dist <= OFFICE_CONFIG.allowedRadiusMeters) {
+              resolve({ ok: true, note: `Verified (${dist}m from office)` });
+            } else {
+              resolve({ ok: false, note: `Outside office area (${dist}m away). Attendance not marked.` });
+            }
+          },
+          () => resolve({ ok: false, note: "Location permission denied. Attendance not marked." }),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    }
+
+    // Auto Check-In on Login
+    async function ensureTodayAttendance(user, profile) {
+      const today = getTodayDateStr();
+      const month = getCurrentMonthStr();
+      const attRef = doc(db, "attendance", `${user.uid}_${today}`);
+      const snap = await getDoc(attRef);
+
+      $("todayDateDisplay").textContent = today;
+
+      if (snap.exists()) {
+        updateTodayBanner(snap.data());
+        return;
+      }
+
+      // Not marked yet today — verify GPS (if enabled) and mark Check-In
+      const gps = await verifyOfficeLocation();
+      if (!gps.ok) {
+        $("checkInDisplay").textContent = "Not Marked";
+        $("todayStatusDisplay").innerHTML = `<span class="badge badge-Absent">Location Required</span>`;
+        showToast(gps.note);
+        return;
+      }
+
+      const now = new Date();
+      const status = isLateNow(now) ? "Late" : "Present";
+      const record = {
+        uid: user.uid,
+        employeeName: profile.name || user.email,
+        date: today,
+        month: month,
+        checkInTime: now.toISOString(),
+        checkInDisplay: formatTime12h(now),
+        checkOutTime: null,
+        checkOutDisplay: null,
+        hoursWorked: null,
+        status: status,
+        locationNote: gps.note,
+        manualOverride: false,
+        updatedAt: now.toISOString()
+      };
+
+      await setDoc(attRef, record);
+      updateTodayBanner(record);
+      showToast(`Attendance marked: ${status} (${record.checkInDisplay})`);
+    }
+
+    function updateTodayBanner(data) {
+      $("checkInDisplay").textContent = data.checkInDisplay || "—";
+      $("checkOutDisplay").textContent = data.checkOutDisplay || "Not yet";
+      $("todayStatusDisplay").innerHTML = `<span class="badge badge-${escapeHtml(data.status)}">${escapeHtml(data.status)}</span>`;
+
+      if (!data.checkOutTime) {
+        $("checkOutBtn").classList.remove("hidden");
+      } else {
+        $("checkOutBtn").classList.add("hidden");
+      }
+    }
+
+    // Check-Out Button
+    $("checkOutBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const today = getTodayDateStr();
+      const attRef = doc(db, "attendance", `${currentUser.uid}_${today}`);
+      const snap = await getDoc(attRef);
+      if (!snap.exists()) return;
+
+      const data = snap.data();
+      const now = new Date();
+      const checkInDate = new Date(data.checkInTime);
+      const hoursWorked = Number(((now - checkInDate) / (1000 * 60 * 60)).toFixed(2));
+      const newStatus = hoursWorked < OFFICE_CONFIG.halfDayHours ? "Half-Day" : data.status;
+
+      const updates = {
+        checkOutTime: now.toISOString(),
+        checkOutDisplay: formatTime12h(now),
+        hoursWorked,
+        status: newStatus,
+        updatedAt: now.toISOString()
+      };
+
+      await updateDoc(attRef, updates);
+      updateTodayBanner({ ...data, ...updates });
+      showToast(`Checked out at ${updates.checkOutDisplay} (${hoursWorked} hrs)`);
+      loadMyAttendance($("empMonthFilter").value);
+    });
+
+    // Real-Time Tasks Listener
+    function subscribeMyTasks(uid) {
+      if (unsubTasks) unsubTasks();
+      const q = query(collection(db, "tasks"), where("assignedTo", "==", uid));
+      unsubTasks = onSnapshot(q, (snapshot) => {
+        allMyTasks = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        allMyTasks.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        renderTasks();
+      });
+    }
+
+    const STEPS = ["Pending", "Overview", "Processing", "Completed"];
+
+    function renderTasks() {
+      const filtered = activeTaskFilter === "All"
+        ? allMyTasks
+        : allMyTasks.filter((t) => t.status === activeTaskFilter);
+
+      $("taskCountLabel").textContent = `${filtered.length} task${filtered.length === 1 ? "" : "s"}`;
+
+      if (filtered.length === 0) {
+        $("taskGrid").innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">No tasks found in this stage.</div>`;
+        return;
+      }
+
+      $("taskGrid").innerHTML = filtered.map((t) => `
+        <div class="task-card">
+          <div class="task-head">
+            <div class="task-title">${escapeHtml(t.title)}</div>
+            <span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span>
+          </div>
+          ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ""}
+          <div class="task-meta">
+            <span>Status: <strong class="badge badge-${escapeHtml(t.status)}">${escapeHtml(t.status)}</strong></span>
+            ${t.dueDate ? `<span>Due: <strong>${escapeHtml(t.dueDate)}</strong></span>` : ""}
+          </div>
+          <div class="step-bar">
+            ${STEPS.map((st) => `
+              <button class="step-btn ${t.status === st ? "active-" + st : ""}"
+                data-task-id="${t.id}" data-new-status="${st}">
+                ${st}
+              </button>
+            `).join("")}
+          </div>
+          <div class="note-row">
+            <input type="text" id="note-${t.id}" value="${escapeHtml(t.employeeNote || "")}" placeholder="Add short update or Drive link..." />
+            <button class="btn btn-outline btn-sm save-note-btn" data-task-id="${t.id}">Save</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Delegate Task Step & Note clicks
+    $("taskGrid").addEventListener("click", async (e) => {
+      if (e.target.classList.contains("step-btn")) {
+        const taskId = e.target.dataset.taskId;
+        const newStatus = e.target.dataset.newStatus;
+        await updateDoc(doc(db, "tasks", taskId), {
+          status: newStatus,
+          updatedAt: new Date().toISOString()
+        });
+        showToast(`Task moved to ${newStatus}`);
+      } else if (e.target.classList.contains("save-note-btn")) {
+        const taskId = e.target.dataset.taskId;
+        const noteVal = $(`note-${taskId}`).value.trim();
+        await updateDoc(doc(db, "tasks", taskId), {
+          employeeNote: noteVal,
+          updatedAt: new Date().toISOString()
+        });
+        showToast("Task note saved");
+      }
+    });
+
+    // Load My Attendance
+    async function loadMyAttendance(monthStr) {
+      if (!currentUser) return;
+      const q = query(collection(db, "attendance"), where("uid", "==", currentUser.uid));
+      const snap = await getDocs(q);
+      const rows = snap.docs
+        .map((d) => d.data())
+        .filter((r) => !monthStr || r.month === monthStr)
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      // Count current month present days
+      const curMonth = getCurrentMonthStr();
+      const curMonthRows = snap.docs.map((d) => d.data()).filter((r) => r.month === curMonth);
+      const presentCount = curMonthRows.filter((r) => ["Present", "Late", "Half-Day"].includes(r.status)).length;
+      $("monthPresentCount").textContent = `${presentCount} days`;
+
+      if (rows.length === 0) {
+        $("empAttendanceBody").innerHTML = `<tr><td colspan="5" class="empty-state">No attendance records for this month.</td></tr>`;
+        return;
+      }
+
+      $("empAttendanceBody").innerHTML = rows.map((r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.date)}</strong></td>
+          <td>${escapeHtml(r.checkInDisplay || "—")}</td>
+          <td>${escapeHtml(r.checkOutDisplay || "—")}</td>
+          <td>${r.hoursWorked != null ? r.hoursWorked + " hrs" : "—"}</td>
+          <td><span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    $("empMonthFilter").value = getCurrentMonthStr();
+    $("empMonthFilter").addEventListener("change", (e) => loadMyAttendance(e.target.value));
+
+    // Load My Salary History
+    async function loadMySalary(uid) {
+      const q = query(collection(db, "salary_payments"), where("uid", "==", uid));
+      const snap = await getDocs(q);
+      const rows = snap.docs
+        .map((d) => d.data())
+        .sort((a, b) => (b.month || "").localeCompare(a.month || ""));
+
+      if (rows.length === 0) {
+        $("empSalaryBody").innerHTML = `<tr><td colspan="5" class="empty-state">No salary records generated yet.</td></tr>`;
+        return;
+      }
+
+      $("empSalaryBody").innerHTML = rows.map((r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.month)}</strong></td>
+          <td>${r.presentDays || 0} P / ${r.halfDays || 0} H</td>
+          <td><strong>${OFFICE_CONFIG.currencySymbol}${Number(r.netPayable || 0).toLocaleString("en-IN")}</strong></td>
+          <td><span class="badge badge-${escapeHtml(r.status || "Pending")}">${escapeHtml(r.status || "Pending")}</span></td>
+          <td>${r.paidDate ? `${escapeHtml(r.paidDate)} (${escapeHtml(r.paymentMode || "—")})` : "—"}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Auth State Observer
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        employeeProfile = null;
+        $("appView").classList.add("hidden");
+        $("loginView").classList.remove("hidden");
+        $("loginBtn").disabled = false;
+        $("loginBtn").textContent = "Login & Mark Attendance";
+        return;
+      }
+
+      currentUser = user;
+      const empSnap = await getDoc(doc(db, "employees", user.uid));
+      employeeProfile = empSnap.exists()
+        ? empSnap.data()
+        : { name: user.email.split("@")[0], role: "Staff", active: true };
+
+      if (employeeProfile.active === false) {
+        await signOut(auth);
+        $("loginError").textContent = "Your account is marked inactive. Contact Admin.";
+        $("loginError").classList.remove("hidden");
+        return;
+      }
+
+      $("loginView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      $("empGreeting").textContent = `Hi, ${employeeProfile.name}`;
+      $("empRoleText").textContent = `${employeeProfile.role || "Employee"} • ${user.email}`;
+
+      await ensureTodayAttendance(user, employeeProfile);
+      subscribeMyTasks(user.uid);
+      loadMyAttendance($("empMonthFilter").value);
+      loadMySalary(user.uid);
+    });
+  </script>
+</body>
+</html>

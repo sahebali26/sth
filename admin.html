@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Attendance, Tasks & Salary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1e40af;
+      --primary-hover: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+
+    .setup-banner {
+      background: #fef2f2;
+      border-bottom: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 12px 20px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* Login */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    }
+    .login-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    .login-card h1 { font-size: 23px; font-weight: 700; margin-bottom: 6px; }
+    .login-card p.sub { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-danger { background: var(--rose); color: #fff; }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 7px; }
+    .btn-full { width: 100%; padding: 11px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .error-msg {
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      border: 1px solid #fecdd3;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar h2 { font-size: 17px; font-weight: 700; }
+    .topbar .sub { font-size: 12.5px; color: #94a3b8; }
+    .topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar input[type="month"] {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .kpi-card .num { font-size: 26px; font-weight: 700; margin-top: 6px; }
+    .kpi-card .hint { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .card-header h3 { font-size: 16px; font-weight: 700; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+    .num-cell { text-align: right; font-variant-numeric: tabular-nums; }
+    .empty-state { text-align: center; padding: 30px; color: var(--muted); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-Present, .badge-Completed, .badge-Paid, .badge-Active { background: var(--green-soft); color: var(--green); }
+    .badge-Late, .badge-Pending, .badge-Partial, .badge-Half-Day, .badge-Medium { background: var(--amber-soft); color: var(--amber); }
+    .badge-Overview { background: var(--primary-soft); color: var(--primary); }
+    .badge-Processing { background: var(--purple-soft); color: var(--purple); }
+    .badge-Absent, .badge-High, .badge-Inactive { background: var(--rose-soft); color: var(--rose); }
+    .badge-Low, .badge-Leave { background: #f1f5f9; color: #475569; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    .modal h3 { font-size: 18px; margin-bottom: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      z-index: 100;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="setupBanner" class="setup-banner hidden">
+    Firebase config set kora hoyni! <code>firebase-config.js</code> file-e tomar Firebase details ar Admin email paste koro.
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <h1>Admin Dashboard</h1>
+      <p class="sub">Attendance Analytics, Task Assign & Salary Management</p>
+      <div id="loginError" class="error-msg hidden"></div>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label>Admin Email</label>
+          <input type="email" id="adminEmail" placeholder="admin@yourcompany.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="adminPassword" placeholder="••••••••" required />
+        </div>
+        <button type="submit" id="adminLoginBtn" class="btn btn-primary btn-full">Sign In as Admin</button>
+      </form>
+      <div style="margin-top:16px; text-align:center; font-size:13px;">
+        <a href="index.html" style="color:var(--primary); text-decoration:none; font-weight:600;">← Go to Employee Portal</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN APP -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div>
+        <h2 id="companyTitle">Admin Dashboard</h2>
+        <div class="sub" id="adminEmailDisplay"></div>
+      </div>
+      <div class="topbar-controls">
+        <label style="font-size:12.5px; color:#cbd5e1;">Month:</label>
+        <input type="month" id="globalMonthPicker" />
+        <a href="index.html" class="btn btn-outline btn-sm" style="background:#1e293b; color:#fff; border-color:#334155; text-decoration:none;">Employee View</a>
+        <button id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- KPI Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <label>Today's Attendance</label>
+          <div class="num" id="kpiTodayPresent">0 / 0</div>
+          <div class="hint" id="kpiTodayLate">0 Late today</div>
+        </div>
+        <div class="kpi-card">
+          <label>Tasks Overview</label>
+          <div class="num" id="kpiActiveTasks">0</div>
+          <div class="hint" id="kpiTaskBreakdown">0 Pending • 0 Completed</div>
+        </div>
+        <div class="kpi-card">
+          <label>Pending Salary (Month)</label>
+          <div class="num" style="color:var(--rose);" id="kpiPendingSalary">₹0</div>
+          <div class="hint" id="kpiPaidSalary">Paid: ₹0</div>
+        </div>
+        <div class="kpi-card">
+          <label>Active Employees</label>
+          <div class="num" id="kpiTotalEmp">0</div>
+          <div class="hint">Tracked in system</div>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="overviewTab">Analytics & Today</button>
+        <button class="tab-btn" data-tab="tasksTab">Task Manager</button>
+        <button class="tab-btn" data-tab="attendanceTab">Attendance Log</button>
+        <button class="tab-btn" data-tab="salaryTab">Salary & Payments</button>
+        <button class="tab-btn" data-tab="employeesTab">Employees</button>
+      </div>
+
+      <!-- TAB 1: ANALYTICS & TODAY -->
+      <section id="overviewTab">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h3>Monthly Attendance Days (By Employee)</h3></div>
+            <canvas id="attendanceChart" height="220"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Task Stage Breakdown</h3></div>
+            <canvas id="taskChart" height="220"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Today's Live Attendance Feed</h3>
+            <span id="todayDateBadge" class="badge badge-Overview"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Role</th>
+                  <th>Check-In</th>
+                  <th>Check-Out</th>
+                  <th>Hours</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="todayFeedBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TASK MANAGER -->
+      <section id="tasksTab" class="hidden">
+        <div class="card">
+          <div class="card-header"><h3>Assign New Task</h3></div>
+          <form id="assignTaskForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Assign To Employee *</label>
+                <select id="taskEmpSelect" required></select>
+              </div>
+              <div class="form-group">
+                <label>Task Title *</label>
+                <input type="text" id="taskTitleInput" placeholder="e.g. Pack Meesho orders" required />
+              </div>
+              <div class="form-group">
+                <label>Priority</label>
+                <select id="taskPriorityInput">
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" id="taskDueDateInput" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Task Details / Instructions</label>
+              <textarea id="taskDescInput" rows="2" placeholder="Optional details or Google Drive link..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Assign Task</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Live Task Tracker</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="filterTaskEmp" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit;">
+                <option value="All">All Employees</option>
+              </select>
+              <select id="filterTaskStatus" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit;">
+                <option value="All">All Stages</option>
+                <option value="Pending">Pending</option>
+                <option value="Overview">Overview</option>
+                <option value="Processing">Processing</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th>Employee</th>
+                  <th>Priority</th>
+                  <th>Due Date</th>
+                  <th>Stage</th>
+                  <th>Employee Note</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminTasksBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ATTENDANCE LOG -->
+      <section id="attendanceTab" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3>Monthly Attendance Log</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="filterAttEmp" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit;">
+                <option value="All">All Employees</option>
+              </select>
+              <button id="openManualAttBtn" class="btn btn-primary btn-sm">+ Manual Entry</button>
+              <button id="exportAttCsvBtn" class="btn btn-outline btn-sm">Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Employee</th>
+                  <th>Check-In</th>
+                  <th>Check-Out</th>
+                  <th>Hours</th>
+                  <th>Status</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody id="adminAttendanceBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SALARY & PAYMENTS -->
+      <section id="salaryTab" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3>Monthly Salary & Payment Status</h3>
+            <button id="exportSalaryCsvBtn" class="btn btn-outline btn-sm">Export Salary CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Rate / Type</th>
+                  <th>Attendance (P / L / H)</th>
+                  <th class="num-cell">Auto Calc</th>
+                  <th class="num-cell">Adj (Adv/Bonus)</th>
+                  <th class="num-cell">Net Payable</th>
+                  <th>Status</th>
+                  <th>Paid Info</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="salaryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: EMPLOYEES -->
+      <section id="employeesTab" class="hidden">
+        <div class="card">
+          <div class="card-header"><h3>Add New Employee (Creates Login + Profile)</h3></div>
+          <form id="addEmployeeForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="newEmpName" placeholder="e.g. Rahim Ali" required />
+              </div>
+              <div class="form-group">
+                <label>Role / Designation *</label>
+                <input type="text" id="newEmpRole" placeholder="e.g. Warehouse Manager" required />
+              </div>
+              <div class="form-group">
+                <label>Login Email *</label>
+                <input type="email" id="newEmpEmail" placeholder="rahim@company.com" required />
+              </div>
+              <div class="form-group">
+                <label>Initial Password (min 6 chars) *</label>
+                <input type="text" id="newEmpPass" placeholder="e.g. office123" minlength="6" required />
+              </div>
+              <div class="form-group">
+                <label>Salary Type</label>
+                <select id="newEmpSalaryType">
+                  <option value="monthly">Fixed Monthly (÷ 26 days)</option>
+                  <option value="daily">Per-Day Rate</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Salary Amount (₹) *</label>
+                <input type="number" id="newEmpSalary" placeholder="e.g. 12000" min="0" required />
+              </div>
+            </div>
+            <button type="submit" id="addEmpBtn" class="btn btn-primary">Create Employee Account</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>Employee Directory</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Email</th>
+                  <th>Salary</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="employeeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: MANUAL ATTENDANCE -->
+  <div id="manualAttModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Manual Attendance Override</h3>
+      <form id="manualAttForm">
+        <div class="form-group">
+          <label>Employee</label>
+          <select id="manualAttEmp" required></select>
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="manualAttDate" required />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="manualAttStatus">
+            <option value="Present">Present</option>
+            <option value="Late">Late</option>
+            <option value="Half-Day">Half-Day</option>
+            <option value="Absent">Absent</option>
+            <option value="Leave">Leave</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Note / Reason</label>
+          <input type="text" id="manualAttNote" placeholder="e.g. Network issue, marked by Admin" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="closeManualAttBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Attendance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: UPDATE SALARY PAYMENT -->
+  <div id="salaryModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="salaryModalTitle">Update Salary Payment</h3>
+      <form id="salaryUpdateForm">
+        <input type="hidden" id="salUid" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Auto-Calculated (₹)</label>
+            <input type="number" id="salCalculated" readonly style="background:#f1f5f9;" />
+          </div>
+          <div class="form-group">
+            <label>Advance / Deduction (₹)</label>
+            <input type="number" id="salDeduction" value="0" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Bonus / Extra (₹)</label>
+            <input type="number" id="salBonus" value="0" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Net Payable (₹)</label>
+            <input type="number" id="salNetPayable" readonly style="background:#f1f5f9; font-weight:700;" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Payment Status</label>
+            <select id="salStatus">
+              <option value="Pending">Pending</option>
+              <option value="Paid">Paid</option>
+              <option value="Partial">Partial</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Paid Date</label>
+            <input type="date" id="salPaidDate" />
+          </div>
+          <div class="form-group">
+            <label>Payment Mode</label>
+            <select id="salMode">
+              <option value="">— Select —</option>
+              <option value="UPI">UPI</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Note</label>
+          <input type="text" id="salNote" placeholder="e.g. Paid via PhonePe" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="closeSalaryModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-success">Save Payment Status</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, updateDoc, deleteDoc, addDoc,
+      collection, query, where, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      firebaseConfig, OFFICE_CONFIG, isFirebaseConfigured, isAdminEmail,
+      getTodayDateStr, getCurrentMonthStr, escapeHtml
+    } from "./firebase-config.js";
+
+    if (!isFirebaseConfigured()) {
+      document.getElementById("setupBanner").classList.remove("hidden");
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Secondary Firebase app so creating an employee NEVER logs out the Admin!
+    const secondaryApp = initializeApp(firebaseConfig, "SecondaryEmployeeCreator");
+    const secondaryAuth = getAuth(secondaryApp);
+
+    let employees = [];
+    let monthAttendance = [];
+    let allTasks = [];
+    let monthSalaries = {};
+    let selectedMonth = getCurrentMonthStr();
+
+    let unsubEmp = null, unsubAtt = null, unsubTasks = null, unsubSal = null;
+    let attChartInstance = null, taskChartInstance = null;
+
+    const $ = (id) => document.getElementById(id);
+    const CUR = OFFICE_CONFIG.currencySymbol;
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 3200);
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["overviewTab", "tasksTab", "attendanceTab", "salaryTab", "employeesTab"].forEach((id) => $(id).classList.add("hidden"));
+        $(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    // Admin Login
+    $("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginError").classList.add("hidden");
+      const email = $("adminEmail").value.trim();
+      if (!isAdminEmail(email)) {
+        $("loginError").textContent = "This email is not listed in ADMIN_EMAILS inside firebase-config.js.";
+        $("loginError").classList.remove("hidden");
+        return;
+      }
+      $("adminLoginBtn").disabled = true;
+      $("adminLoginBtn").textContent = "Signing in...";
+      try {
+        await signInWithEmailAndPassword(auth, email, $("adminPassword").value);
+      } catch (err) {
+        $("loginError").textContent = "Login failed: " + err.code;
+        $("loginError").classList.remove("hidden");
+        $("adminLoginBtn").disabled = false;
+        $("adminLoginBtn").textContent = "Sign In as Admin";
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      cleanupListeners();
+      await signOut(auth);
+    });
+
+    function cleanupListeners() {
+      [unsubEmp, unsubAtt, unsubTasks, unsubSal].forEach((u) => u && u());
+    }
+
+    $("globalMonthPicker").value = selectedMonth;
+    $("globalMonthPicker").addEventListener("change", (e) => {
+      selectedMonth = e.target.value || getCurrentMonthStr();
+      subscribeMonthData();
+    });
+
+    // Subscribe to Employees & Tasks (global) + Month Attendance & Salary
+    function startAdminListeners() {
+      cleanupListeners();
+
+      unsubEmp = onSnapshot(collection(db, "employees"), (snap) => {
+        employees = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+        employees.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        populateEmployeeDropdowns();
+        renderAll();
+      });
+
+      unsubTasks = onSnapshot(collection(db, "tasks"), (snap) => {
+        allTasks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        allTasks.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        renderAll();
+      });
+
+      subscribeMonthData();
+    }
+
+    function subscribeMonthData() {
+      if (unsubAtt) unsubAtt();
+      if (unsubSal) unsubSal();
+
+      const attQ = query(collection(db, "attendance"), where("month", "==", selectedMonth));
+      unsubAtt = onSnapshot(attQ, (snap) => {
+        monthAttendance = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        monthAttendance.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        renderAll();
+      });
+
+      const salQ = query(collection(db, "salary_payments"), where("month", "==", selectedMonth));
+      unsubSal = onSnapshot(salQ, (snap) => {
+        monthSalaries = {};
+        snap.docs.forEach((d) => {
+          const data = d.data();
+          monthSalaries[data.uid] = { id: d.id, ...data };
+        });
+        renderAll();
+      });
+    }
+
+    function populateEmployeeDropdowns() {
+      const activeEmps = employees.filter((e) => e.active !== false);
+      const opts = activeEmps.map((e) => `<option value="${e.uid}">${escapeHtml(e.name)} (${escapeHtml(e.role)})</option>`).join("");
+      const allOpts = `<option value="All">All Employees</option>` + employees.map((e) => `<option value="${e.uid}">${escapeHtml(e.name)}</option>`).join("");
+
+      $("taskEmpSelect").innerHTML = opts || `<option value="">Add an employee first</option>`;
+      $("manualAttEmp").innerHTML = opts || `<option value="">Add an employee first</option>`;
+      $("filterTaskEmp").innerHTML = allOpts;
+      $("filterAttEmp").innerHTML = allOpts;
+    }
+
+    function computeSalaryRows() {
+      return employees.filter((e) => e.active !== false).map((emp) => {
+        const empAtt = monthAttendance.filter((a) => a.uid === emp.uid);
+        const present = empAtt.filter((a) => a.status === "Present").length;
+        const late = empAtt.filter((a) => a.status === "Late").length;
+        const half = empAtt.filter((a) => a.status === "Half-Day").length;
+        const effectiveDays = present + late + half * 0.5;
+
+        const base = Number(emp.salary || 0);
+        const autoCalc = emp.salaryType === "daily"
+          ? Math.round(effectiveDays * base)
+          : Math.round((base / OFFICE_CONFIG.workingDaysPerMonth) * effectiveDays);
+
+        const saved = monthSalaries[emp.uid] || {};
+        const deduction = Number(saved.deductionOrAdvance || 0);
+        const bonus = Number(saved.bonus || 0);
+        const netPayable = Math.max(0, autoCalc - deduction + bonus);
+
+        return {
+          emp,
+          present,
+          late,
+          half,
+          effectiveDays,
+          autoCalc,
+          deduction,
+          bonus,
+          netPayable,
+          status: saved.status || "Pending",
+          paidDate: saved.paidDate || "",
+          paymentMode: saved.paymentMode || "",
+          note: saved.note || ""
+        };
+      });
+    }
+
+    function renderAll() {
+      const activeEmps = employees.filter((e) => e.active !== false);
+      const today = getTodayDateStr();
+      $("todayDateBadge").textContent = today;
+
+      // KPIs
+      const todayRecords = monthAttendance.filter((a) => a.date === today);
+      const presentToday = todayRecords.filter((a) => ["Present", "Late", "Half-Day"].includes(a.status)).length;
+      const lateToday = todayRecords.filter((a) => a.status === "Late").length;
+      $("kpiTodayPresent").textContent = `${presentToday} / ${activeEmps.length}`;
+      $("kpiTodayLate").textContent = `${lateToday} Late today`;
+
+      const pendingTasks = allTasks.filter((t) => t.status === "Pending").length;
+      const completedTasks = allTasks.filter((t) => t.status === "Completed").length;
+      $("kpiActiveTasks").textContent = `${allTasks.length - completedTasks} Active`;
+      $("kpiTaskBreakdown").textContent = `${pendingTasks} Pending • ${completedTasks} Completed`;
+
+      const salRows = computeSalaryRows();
+      const totalPending = salRows.filter((r) => r.status !== "Paid").reduce((s, r) => s + r.netPayable, 0);
+      const totalPaid = salRows.filter((r) => r.status === "Paid").reduce((s, r) => s + r.netPayable, 0);
+      $("kpiPendingSalary").textContent = `${CUR}${totalPending.toLocaleString("en-IN")}`;
+      $("kpiPaidSalary").textContent = `Paid: ${CUR}${totalPaid.toLocaleString("en-IN")}`;
+      $("kpiTotalEmp").textContent = activeEmps.length;
+
+      renderTodayFeed(activeEmps, todayRecords);
+      renderCharts(salRows);
+      renderTasksTable();
+      renderAttendanceTable();
+      renderSalaryTable(salRows);
+      renderEmployeesTable();
+    }
+
+    function renderTodayFeed(activeEmps, todayRecords) {
+      if (activeEmps.length === 0) {
+        $("todayFeedBody").innerHTML = `<tr><td colspan="6" class="empty-state">No active employees yet. Go to Employees tab to add staff.</td></tr>`;
+        return;
+      }
+      const recMap = {};
+      todayRecords.forEach((r) => (recMap[r.uid] = r));
+
+      $("todayFeedBody").innerHTML = activeEmps.map((emp) => {
+        const r = recMap[emp.uid];
+        const status = r ? r.status : "Absent";
+        return `
+          <tr>
+            <td><strong>${escapeHtml(emp.name)}</strong></td>
+            <td>${escapeHtml(emp.role || "—")}</td>
+            <td>${r ? escapeHtml(r.checkInDisplay || "—") : "—"}</td>
+            <td>${r ? escapeHtml(r.checkOutDisplay || "—") : "—"}</td>
+            <td>${r && r.hoursWorked != null ? r.hoursWorked + " hrs" : "—"}</td>
+            <td><span class="badge badge-${escapeHtml(status)}">${escapeHtml(status)}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderCharts(salRows) {
+      // Attendance Bar Chart
+      const attCtx = $("attendanceChart").getContext("2d");
+      if (attChartInstance) attChartInstance.destroy();
+      attChartInstance = new Chart(attCtx, {
+        type: "bar",
+        data: {
+          labels: salRows.map((r) => r.emp.name),
+          datasets: [{
+            label: "Effective Present Days",
+            data: salRows.map((r) => r.effectiveDays),
+            backgroundColor: "#2563eb",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 2 } } }
+        }
+      });
+
+      // Task Doughnut Chart
+      const stages = ["Pending", "Overview", "Processing", "Completed"];
+      const counts = stages.map((s) => allTasks.filter((t) => t.status === s).length);
+      const taskCtx = $("taskChart").getContext("2d");
+      if (taskChartInstance) taskChartInstance.destroy();
+      taskChartInstance = new Chart(taskCtx, {
+        type: "doughnut",
+        data: {
+          labels: stages,
+          datasets: [{
+            data: counts,
+            backgroundColor: ["#d97706", "#2563eb", "#7c3aed", "#059669"]
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+      });
+    }
+
+    function renderTasksTable() {
+      const empFilter = $("filterTaskEmp").value;
+      const statusFilter = $("filterTaskStatus").value;
+      const filtered = allTasks.filter((t) => {
+        if (empFilter !== "All" && t.assignedTo !== empFilter) return false;
+        if (statusFilter !== "All" && t.status !== statusFilter) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        $("adminTasksBody").innerHTML = `<tr><td colspan="7" class="empty-state">No tasks match the selected filter.</td></tr>`;
+        return;
+      }
+
+      $("adminTasksBody").innerHTML = filtered.map((t) => `
+        <tr>
+          <td>
+            <strong>${escapeHtml(t.title)}</strong>
+            ${t.description ? `<div style="font-size:12px; color:var(--muted);">${escapeHtml(t.description)}</div>` : ""}
+          </td>
+          <td>${escapeHtml(t.assignedToName || "—")}</td>
+          <td><span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span></td>
+          <td>${escapeHtml(t.dueDate || "—")}</td>
+          <td><span class="badge badge-${escapeHtml(t.status)}">${escapeHtml(t.status)}</span></td>
+          <td style="font-size:12.5px; color:#334155;">${escapeHtml(t.employeeNote || "—")}</td>
+          <td>
+            <button class="btn btn-outline btn-sm del-task-btn" data-id="${t.id}" style="color:var(--rose);">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    $("filterTaskEmp").addEventListener("change", renderTasksTable);
+    $("filterTaskStatus").addEventListener("change", renderTasksTable);
+
+    // Assign Task Form
+    $("assignTaskForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const uid = $("taskEmpSelect").value;
+      const emp = employees.find((x) => x.uid === uid);
+      if (!emp) return showToast("Please add an employee first.");
+
+      await addDoc(collection(db, "tasks"), {
+        title: $("taskTitleInput").value.trim(),
+        description: $("taskDescInput").value.trim(),
+        assignedTo: uid,
+        assignedToName: emp.name,
+        priority: $("taskPriorityInput").value,
+        dueDate: $("taskDueDateInput").value,
+        status: "Pending",
+        employeeNote: "",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+
+      $("assignTaskForm").reset();
+      showToast(`Task assigned to ${emp.name}`);
+    });
+
+    // Delete Task
+    $("adminTasksBody").addEventListener("click", async (e) => {
+      if (!e.target.classList.contains("del-task-btn")) return;
+      if (!confirm("Delete this task?")) return;
+      await deleteDoc(doc(db, "tasks", e.target.dataset.id));
+      showToast("Task deleted");
+    });
+
+    // Attendance Log Table
+    function renderAttendanceTable() {
+      const empFilter = $("filterAttEmp").value;
+      const filtered = monthAttendance.filter((a) => empFilter === "All" || a.uid === empFilter);
+
+      if (filtered.length === 0) {
+        $("adminAttendanceBody").innerHTML = `<tr><td colspan="7" class="empty-state">No attendance entries for ${selectedMonth}.</td></tr>`;
+        return;
+      }
+
+      $("adminAttendanceBody").innerHTML = filtered.map((a) => `
+        <tr>
+          <td><strong>${escapeHtml(a.date)}</strong></td>
+          <td>${escapeHtml(a.employeeName || "—")}</td>
+          <td>${escapeHtml(a.checkInDisplay || "—")}</td>
+          <td>${escapeHtml(a.checkOutDisplay || "—")}</td>
+          <td>${a.hoursWorked != null ? a.hoursWorked + " hrs" : "—"}</td>
+          <td><span class="badge badge-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span></td>
+          <td style="font-size:12px; color:var(--muted);">${escapeHtml(a.locationNote || (a.manualOverride ? "Manual" : "—"))}</td>
+        </tr>
+      `).join("");
+    }
+    $("filterAttEmp").addEventListener("change", renderAttendanceTable);
+
+    // Manual Attendance Modal
+    $("openManualAttBtn").addEventListener("click", () => {
+      $("manualAttDate").value = getTodayDateStr();
+      $("manualAttModal").classList.remove("hidden");
+    });
+    $("closeManualAttBtn").addEventListener("click", () => $("manualAttModal").classList.add("hidden"));
+
+    $("manualAttForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const uid = $("manualAttEmp").value;
+      const emp = employees.find((x) => x.uid === uid);
+      const dateStr = $("manualAttDate").value;
+      if (!emp || !dateStr) return;
+
+      await setDoc(doc(db, "attendance", `${uid}_${dateStr}`), {
+        uid,
+        employeeName: emp.name,
+        date: dateStr,
+        month: dateStr.slice(0, 7),
+        checkInTime: null,
+        checkInDisplay: "Manual",
+        checkOutTime: null,
+        checkOutDisplay: "—",
+        hoursWorked: null,
+        status: $("manualAttStatus").value,
+        locationNote: $("manualAttNote").value.trim() || "Marked by Admin",
+        manualOverride: true,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+
+      $("manualAttModal").classList.add("hidden");
+      $("manualAttForm").reset();
+      showToast(`Attendance saved for ${emp.name} (${dateStr})`);
+    });
+
+    // Salary Table
+    function renderSalaryTable(salRows) {
+      if (salRows.length === 0) {
+        $("salaryTableBody").innerHTML = `<tr><td colspan="9" class="empty-state">No active employees found.</td></tr>`;
+        return;
+      }
+      $("salaryTableBody").innerHTML = salRows.map((r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.emp.name)}</strong><div style="font-size:12px; color:var(--muted);">${escapeHtml(r.emp.role)}</div></td>
+          <td>${CUR}${Number(r.emp.salary || 0).toLocaleString("en-IN")} / ${r.emp.salaryType === "daily" ? "day" : "mo"}</td>
+          <td>${r.present}P • ${r.late}L • ${r.half}H</td>
+          <td class="num-cell">${CUR}${r.autoCalc.toLocaleString("en-IN")}</td>
+          <td class="num-cell">-${CUR}${r.deduction} / +${CUR}${r.bonus}</td>
+          <td class="num-cell"><strong>${CUR}${r.netPayable.toLocaleString("en-IN")}</strong></td>
+          <td><span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
+          <td style="font-size:12px;">${r.paidDate ? `${escapeHtml(r.paidDate)} (${escapeHtml(r.paymentMode || "—")})` : "—"}</td>
+          <td>
+            <button class="btn btn-primary btn-sm edit-sal-btn" data-uid="${r.emp.uid}">Update</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // Open Salary Modal
+    $("salaryTableBody").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("edit-sal-btn")) return;
+      const uid = e.target.dataset.uid;
+      const row = computeSalaryRows().find((r) => r.emp.uid === uid);
+      if (!row) return;
+
+      $("salaryModalTitle").textContent = `Salary — ${row.emp.name} (${selectedMonth})`;
+      $("salUid").value = uid;
+      $("salCalculated").value = row.autoCalc;
+      $("salDeduction").value = row.deduction;
+      $("salBonus").value = row.bonus;
+      $("salNetPayable").value = row.netPayable;
+      $("salStatus").value = row.status;
+      $("salPaidDate").value = row.paidDate || getTodayDateStr();
+      $("salMode").value = row.paymentMode || "";
+      $("salNote").value = row.note || "";
+      $("salaryModal").classList.remove("hidden");
+    });
+
+    function recalcModalNet() {
+      const calc = Number($("salCalculated").value || 0);
+      const ded = Number($("salDeduction").value || 0);
+      const bon = Number($("salBonus").value || 0);
+      $("salNetPayable").value = Math.max(0, calc - ded + bon);
+    }
+    $("salDeduction").addEventListener("input", recalcModalNet);
+    $("salBonus").addEventListener("input", recalcModalNet);
+    $("closeSalaryModalBtn").addEventListener("click", () => $("salaryModal").classList.add("hidden"));
+
+    $("salaryUpdateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const uid = $("salUid").value;
+      const row = computeSalaryRows().find((r) => r.emp.uid === uid);
+      if (!row) return;
+
+      const status = $("salStatus").value;
+      await setDoc(doc(db, "salary_payments", `${uid}_${selectedMonth}`), {
+        uid,
+        employeeName: row.emp.name,
+        month: selectedMonth,
+        presentDays: row.present + row.late,
+        lateDays: row.late,
+        halfDays: row.half,
+        baseSalary: Number(row.emp.salary || 0),
+        salaryType: row.emp.salaryType || "monthly",
+        calculatedSalary: row.autoCalc,
+        deductionOrAdvance: Number($("salDeduction").value || 0),
+        bonus: Number($("salBonus").value || 0),
+        netPayable: Number($("salNetPayable").value || 0),
+        status,
+        paidDate: status === "Pending" ? "" : $("salPaidDate").value,
+        paymentMode: status === "Pending" ? "" : $("salMode").value,
+        note: $("salNote").value.trim(),
+        updatedAt: new Date().toISOString()
+      });
+
+      $("salaryModal").classList.add("hidden");
+      showToast(`Salary status updated to ${status}`);
+    });
+
+    // Add Employee (uses Secondary Auth so Admin stays signed in!)
+    $("addEmployeeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("addEmpBtn").disabled = true;
+      $("addEmpBtn").textContent = "Creating...";
+
+      const name = $("newEmpName").value.trim();
+      const role = $("newEmpRole").value.trim();
+      const email = $("newEmpEmail").value.trim();
+      const pass = $("newEmpPass").value;
+      const salaryType = $("newEmpSalaryType").value;
+      const salary = Number($("newEmpSalary").value || 0);
+
+      try {
+        const cred = await createUserWithEmailAndPassword(secondaryAuth, email, pass);
+        const newUid = cred.user.uid;
+        await signOut(secondaryAuth);
+
+        await setDoc(doc(db, "employees", newUid), {
+          name,
+          role,
+          email,
+          salaryType,
+          salary,
+          active: true,
+          joiningDate: getTodayDateStr(),
+          createdAt: new Date().toISOString()
+        });
+
+        $("addEmployeeForm").reset();
+        showToast(`Employee ${name} created successfully!`);
+      } catch (err) {
+        showToast("Error: " + err.message);
+      } finally {
+        $("addEmpBtn").disabled = false;
+        $("addEmpBtn").textContent = "Create Employee Account";
+      }
+    });
+
+    function renderEmployeesTable() {
+      if (employees.length === 0) {
+        $("employeeTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">No employees added yet.</td></tr>`;
+        return;
+      }
+      $("employeeTableBody").innerHTML = employees.map((e) => `
+        <tr>
+          <td><strong>${escapeHtml(e.name)}</strong></td>
+          <td>${escapeHtml(e.role || "—")}</td>
+          <td>${escapeHtml(e.email || "—")}</td>
+          <td>${CUR}${Number(e.salary || 0).toLocaleString("en-IN")} / ${e.salaryType === "daily" ? "day" : "mo"}</td>
+          <td><span class="badge badge-${e.active === false ? "Inactive" : "Active"}">${e.active === false ? "Inactive" : "Active"}</span></td>
+          <td>
+            <button class="btn btn-outline btn-sm toggle-emp-btn" data-uid="${e.uid}" data-active="${e.active !== false}">
+              ${e.active === false ? "Activate" : "Deactivate"}
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    $("employeeTableBody").addEventListener("click", async (e) => {
+      if (!e.target.classList.contains("toggle-emp-btn")) return;
+      const uid = e.target.dataset.uid;
+      const currentlyActive = e.target.dataset.active === "true";
+      await updateDoc(doc(db, "employees", uid), { active: !currentlyActive });
+      showToast(currentlyActive ? "Employee deactivated" : "Employee activated");
+    });
+
+    // CSV Export Helpers
+    function downloadCsv(filename, headers, rows) {
+      const csvLines = [
+        headers.join(","),
+        ...rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
+      ];
+      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+    }
+
+    $("exportAttCsvBtn").addEventListener("click", () => {
+      downloadCsv(
+        `attendance_${selectedMonth}.csv`,
+        ["Date", "Employee", "Check-In", "Check-Out", "Hours", "Status", "Note"],
+        monthAttendance.map((a) => [a.date, a.employeeName, a.checkInDisplay, a.checkOutDisplay, a.hoursWorked, a.status, a.locationNote])
+      );
+    });
+
+    $("exportSalaryCsvBtn").addEventListener("click", () => {
+      const rows = computeSalaryRows();
+      downloadCsv(
+        `salary_${selectedMonth}.csv`,
+        ["Month", "Employee", "Role", "Present", "Late", "Half-Day", "Auto Calculated", "Deduction", "Bonus", "Net Payable", "Status", "Paid Date", "Mode", "Note"],
+        rows.map((r) => [selectedMonth, r.emp.name, r.emp.role, r.present, r.late, r.half, r.autoCalc, r.deduction, r.bonus, r.netPayable, r.status, r.paidDate, r.paymentMode, r.note])
+      );
+    });
+
+    // Auth Observer
+    onAuthStateChanged(auth, async (user) => {
+      if (!user || !isAdminEmail(user.email)) {
+        cleanupListeners();
+        if (user && !isAdminEmail(user.email)) {
+          await signOut(auth);
+          $("loginError").textContent = "Access denied: Only Admin emails can open this dashboard.";
+          $("loginError").classList.remove("hidden");
+        }
+        $("appView").classList.add("hidden");
+        $("loginView").classList.remove("hidden");
+        $("adminLoginBtn").disabled = false;
+        $("adminLoginBtn").textContent = "Sign In as Admin";
+        return;
+      }
+
+      $("loginView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      $("companyTitle").textContent = `${OFFICE_CONFIG.companyName} — Admin`;
+      $("adminEmailDisplay").textContent = `Logged in as ${user.email}`;
+      startAdminListeners();
+    });
+  </script>
+</body>
+</html>
