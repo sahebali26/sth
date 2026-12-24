@@ -95,11 +95,15 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, #193b6b 100%);
+      background:
+        linear-gradient(135deg, rgba(9, 27, 51, 0.35) 0%, rgba(15, 41, 74, 0.25) 50%, rgba(9, 27, 51, 0.35) 100%),
+        url("admin-login-bg.jpg") center center / cover no-repeat fixed,
+        linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, #193b6b 100%);
     }
     .login-card {
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.55);
       border-radius: 18px;
       padding: 32px;
       width: 100%;
