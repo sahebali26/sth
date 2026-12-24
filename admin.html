@@ -208,7 +208,27 @@
     .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
     .card-header h3 { font-size: 16px; font-weight: 700; color: var(--navy); }
 
-    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .chart-box { position: relative; width: 100%; height: 245px; }
+    .chart-box-trend { height: 265px; }
+    .trend-controls { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .trend-select, .trend-date {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+      background: #fff;
+      font-family: inherit;
+      outline: none;
+    }
+    .trend-select:focus, .trend-date:focus { border-color: var(--gold); }
+    .trend-custom-dates { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    @media (max-width: 768px) {
+      .chart-box { height: 215px; }
+      .chart-box-trend { height: 235px; }
+    }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
 
     .search-input {
@@ -357,9 +377,38 @@
 
       <!-- TAB 1: ANALYTICS & TODAY -->
       <section id="overviewTab" class="fade-in">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Growth &amp; Workflow Trend</h3>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Work Flow, Work (Tasks), Employees &amp; Payments (₹)</div>
+            </div>
+            <div class="trend-controls">
+              <select id="trendFilterSelect" class="trend-select" aria-label="Trend Range">
+                <option value="7d" selected>Last 7 Days</option>
+                <option value="30d">Last 1 Month</option>
+                <option value="custom">Custom Date</option>
+              </select>
+              <div id="trendCustomDates" class="trend-custom-dates hidden">
+                <input type="date" id="trendStartDate" class="trend-date" aria-label="Start Date" />
+                <span>to</span>
+                <input type="date" id="trendEndDate" class="trend-date" aria-label="End Date" />
+              </div>
+            </div>
+          </div>
+          <div class="chart-box chart-box-trend">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
         <div class="two-col">
-          <div class="card"><div class="card-header"><h3>Monthly Attendance Days (By Employee)</h3></div><canvas id="attendanceChart" height="220"></canvas></div>
-          <div class="card"><div class="card-header"><h3>Task Stage Breakdown</h3></div><canvas id="taskChart" height="220"></canvas></div>
+          <div class="card">
+            <div class="card-header"><h3>Monthly Attendance Days (By Employee)</h3></div>
+            <div class="chart-box"><canvas id="attendanceChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Task Stage Breakdown</h3></div>
+            <div class="chart-box"><canvas id="taskChart"></canvas></div>
+          </div>
         </div>
         <div class="card">
           <div class="card-header">
@@ -738,20 +787,23 @@
     const secondaryAuth = getAuth(secondaryApp);
 
     let employees = [];
+    let allAttendance = [];
     let monthAttendance = [];
     let allTasks = [];
     let allPinned = [];
     let allMessages = [];
     let allLeaves = [];
+    let allSalaryPayments = [];
     let monthSalaries = {};
     let selectedMonth = getCurrentMonthStr();
+    let trendMode = "7d";
 
     let chatMode = "direct";
     let selectedDirectUid = null;
     let selectedMonitorKey = null;
 
     let unsubEmp = null, unsubAtt = null, unsubTasks = null, unsubSal = null, unsubPin = null, unsubMsgs = null, unsubLeaves = null;
-    let attChartInstance = null, taskChartInstance = null;
+    let trendChartInstance = null, attChartInstance = null, taskChartInstance = null;
 
     function showToast(msg) {
       const t = $("toast");
@@ -809,8 +861,51 @@
     $("globalMonthPicker").value = selectedMonth;
     $("globalMonthPicker").addEventListener("change", (e) => {
       selectedMonth = e.target.value || getCurrentMonthStr();
-      subscribeMonthData();
+      syncSelectedMonthSlices();
+      renderAll();
     });
+
+    function toLocalDateStr(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function shiftDateStr(dateStr, deltaDays) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + deltaDays);
+      return toLocalDateStr(dt);
+    }
+
+    function initTrendDateInputs() {
+      const today = getTodayDateStr();
+      $("trendEndDate").value = today;
+      $("trendStartDate").value = shiftDateStr(today, -6);
+    }
+    initTrendDateInputs();
+
+    $("trendFilterSelect").addEventListener("change", (e) => {
+      trendMode = e.target.value || "7d";
+      if (trendMode === "custom") {
+        $("trendCustomDates").classList.remove("hidden");
+        if (!$("trendStartDate").value || !$("trendEndDate").value) initTrendDateInputs();
+      } else {
+        $("trendCustomDates").classList.add("hidden");
+      }
+      renderTrendChart();
+    });
+
+    $("trendStartDate").addEventListener("change", () => { if (trendMode === "custom") renderTrendChart(); });
+    $("trendEndDate").addEventListener("change", () => { if (trendMode === "custom") renderTrendChart(); });
+
+    function syncSelectedMonthSlices() {
+      monthAttendance = allAttendance
+        .filter((a) => a.month === selectedMonth)
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      monthSalaries = {};
+      allSalaryPayments
+        .filter((s) => s.month === selectedMonth)
+        .forEach((s) => { monthSalaries[s.uid] = s; });
+    }
 
     async function syncChatDirectory(empList) {
       for (const emp of empList) {
@@ -863,15 +958,15 @@
       if (unsubAtt) unsubAtt();
       if (unsubSal) unsubSal();
 
-      unsubAtt = onSnapshot(query(collection(db, "attendance"), where("month", "==", selectedMonth)), (snap) => {
-        monthAttendance = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        monthAttendance.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      unsubAtt = onSnapshot(collection(db, "attendance"), (snap) => {
+        allAttendance = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        syncSelectedMonthSlices();
         renderAll();
       });
 
-      unsubSal = onSnapshot(query(collection(db, "salary_payments"), where("month", "==", selectedMonth)), (snap) => {
-        monthSalaries = {};
-        snap.docs.forEach((d) => { const data = d.data(); monthSalaries[data.uid] = { id: d.id, ...data }; });
+      unsubSal = onSnapshot(collection(db, "salary_payments"), (snap) => {
+        allSalaryPayments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        syncSelectedMonthSlices();
         renderAll();
       });
     }
@@ -990,13 +1085,268 @@
       }).join("");
     }
 
+    const CHART_TOOLTIP_STYLE = {
+      backgroundColor: "rgba(15, 41, 74, 0.95)",
+      titleColor: "#ffffff",
+      bodyColor: "#e2e8f0",
+      borderColor: "#d4af37",
+      borderWidth: 1,
+      padding: 10,
+      cornerRadius: 8
+    };
+
+    function getLastNMonths(endYM, count = 6) {
+      const [yStr, mStr] = (endYM || getCurrentMonthStr()).split("-");
+      let y = Number(yStr), m = Number(mStr);
+      const list = [];
+      for (let i = count - 1; i >= 0; i--) {
+        const d = new Date(y, m - 1 - i, 1);
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        const label = d.toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+        list.push({ ym, label });
+      }
+      return list;
+    }
+
+    function computeMonthPaymentTotal(ym) {
+      const activeEmps = employees.filter((e) => e.active !== false);
+      const attForMonth = allAttendance.filter((a) => a.month === ym);
+      const salMap = {};
+      allSalaryPayments.filter((s) => s.month === ym).forEach((s) => { salMap[s.uid] = s; });
+
+      return activeEmps.reduce((sum, emp) => {
+        const saved = salMap[emp.uid];
+        if (saved && saved.netPayable != null) return sum + Number(saved.netPayable || 0);
+        const empAtt = attForMonth.filter((a) => a.uid === emp.uid);
+        if (empAtt.length === 0) return sum;
+        const present = empAtt.filter((a) => a.status === "Present").length;
+        const late = empAtt.filter((a) => a.status === "Late").length;
+        const half = empAtt.filter((a) => a.status === "Half-Day").length;
+        const effDays = present + late + half * 0.5;
+        const base = Number(emp.salary || 0);
+        const empWorkDays = Number(emp.workingDaysPerMonth || OFFICE_CONFIG.defaultWorkingDaysPerMonth || 26);
+        const autoCalc = emp.salaryType === "daily" ? Math.round(effDays * base) : Math.round((base / empWorkDays) * effDays);
+        return sum + Math.max(0, autoCalc);
+      }, 0);
+    }
+
+    function renderTrendChart() {
+      const ctx = $("trendChart").getContext("2d");
+      if (trendChartInstance) trendChartInstance.destroy();
+
+      const today = getTodayDateStr();
+      let startStr = shiftDateStr(today, -6);
+      let endStr = today;
+
+      if (trendMode === "30d") {
+        startStr = shiftDateStr(today, -29);
+        endStr = today;
+      } else if (trendMode === "custom") {
+        const sVal = $("trendStartDate").value;
+        const eVal = $("trendEndDate").value;
+        if (sVal && eVal) {
+          startStr = sVal <= eVal ? sVal : eVal;
+          endStr = sVal <= eVal ? eVal : sVal;
+        }
+      }
+
+      const [sy, sm, sd] = startStr.split("-").map(Number);
+      const [ey, em, ed] = endStr.split("-").map(Number);
+      const startDt = new Date(sy, sm - 1, sd);
+      const endDt = new Date(ey, em - 1, ed);
+      const maxDays = 180;
+
+      const labels = [];
+      const workflowData = [];
+      const workData = [];
+      const empData = [];
+      const paymentData = [];
+
+      const activeEmps = employees.filter((e) => e.active !== false);
+      let cumWorkflow = 0;
+      let cumWork = 0;
+      let cumPayment = 0;
+
+      const cur = new Date(startDt);
+      let step = 0;
+      while (cur <= endDt && step < maxDays) {
+        const dayStr = toLocalDateStr(cur);
+        labels.push(cur.toLocaleDateString("en-IN", { day: "numeric", month: "short" }));
+
+        const dayAtt = allAttendance.filter((a) => a.date === dayStr && ["Present", "Late", "Half-Day"].includes(a.status));
+        const dayCompleted = allTasks.filter((t) => t.status === "Completed" && (t.completedAt || t.updatedAt || t.createdAt || "").slice(0, 10) === dayStr).length;
+        const dayTasks = allTasks.filter((t) => (t.createdAt || t.dueDate || "").slice(0, 10) === dayStr).length;
+
+        cumWorkflow += dayAtt.length + dayCompleted;
+        cumWork += dayTasks;
+
+        const dayEarn = dayAtt.reduce((s, a) => {
+          const emp = activeEmps.find((e) => e.uid === a.uid);
+          if (!emp) return s;
+          const wt = a.status === "Half-Day" ? 0.5 : 1;
+          const base = Number(emp.salary || 0);
+          const wd = Number(emp.workingDaysPerMonth || OFFICE_CONFIG.defaultWorkingDaysPerMonth || 26);
+          return s + Math.round(emp.salaryType === "daily" ? base * wt : (base / wd) * wt);
+        }, 0);
+        cumPayment += dayEarn;
+
+        const empCount = activeEmps.filter((e) => {
+          const joinDate = (e.joiningDate || e.createdAt || startStr).slice(0, 10);
+          return joinDate <= dayStr;
+        }).length;
+
+        workflowData.push(cumWorkflow);
+        workData.push(cumWork);
+        empData.push(empCount);
+        paymentData.push(cumPayment);
+
+        cur.setDate(cur.getDate() + 1);
+        step++;
+      }
+
+      trendChartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Work Flow",
+              data: workflowData,
+              borderColor: "#059669",
+              backgroundColor: "rgba(5, 150, 105, 0.10)",
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointRadius: trendMode === "30d" ? 2.5 : 3.5,
+              pointHoverRadius: 6,
+              pointHitRadius: 14,
+              yAxisID: "yCount"
+            },
+            {
+              label: "Work (Tasks)",
+              data: workData,
+              borderColor: "#1e3a8a",
+              backgroundColor: "rgba(30, 58, 138, 0.06)",
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: false,
+              pointRadius: trendMode === "30d" ? 2.5 : 3.5,
+              pointHoverRadius: 6,
+              pointHitRadius: 14,
+              yAxisID: "yCount"
+            },
+            {
+              label: "Employees",
+              data: empData,
+              borderColor: "#7c3aed",
+              backgroundColor: "rgba(124, 58, 237, 0.06)",
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: false,
+              pointRadius: trendMode === "30d" ? 2.5 : 3.5,
+              pointHoverRadius: 6,
+              pointHitRadius: 14,
+              yAxisID: "yCount"
+            },
+            {
+              label: `Payments (${CUR})`,
+              data: paymentData,
+              borderColor: "#d4af37",
+              backgroundColor: "rgba(212, 175, 55, 0.12)",
+              borderWidth: 2.5,
+              borderDash: [5, 3],
+              tension: 0.35,
+              fill: false,
+              pointRadius: trendMode === "30d" ? 2.5 : 3.5,
+              pointHoverRadius: 6,
+              pointHitRadius: 14,
+              yAxisID: "yPay"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "nearest", axis: "xy", intersect: false },
+          plugins: {
+            legend: {
+              position: "top",
+              align: "end",
+              labels: { usePointStyle: true, boxWidth: 8, padding: 14, font: { size: 12, weight: "600" }, color: "#0f294a" }
+            },
+            tooltip: {
+              ...CHART_TOOLTIP_STYLE,
+              mode: "nearest",
+              intersect: false,
+              callbacks: {
+                label: (item) => {
+                  const val = item.parsed.y || 0;
+                  if (item.dataset.yAxisID === "yPay") {
+                    return ` ${item.dataset.label}: ${CUR}${val.toLocaleString("en-IN")}`;
+                  }
+                  return ` ${item.dataset.label}: ${val}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: "#64748b", font: { size: 11.5 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 10 }
+            },
+            yCount: {
+              type: "linear",
+              position: "left",
+              beginAtZero: true,
+              title: { display: true, text: "Count (Flow / Work / Staff)", color: "#475569", font: { size: 11, weight: "600" } },
+              ticks: { precision: 0, color: "#64748b", font: { size: 11 } },
+              grid: { color: "rgba(15, 41, 74, 0.06)" }
+            },
+            yPay: {
+              type: "linear",
+              position: "right",
+              beginAtZero: true,
+              title: { display: true, text: `Payments (${CUR})`, color: "#92400e", font: { size: 11, weight: "600" } },
+              ticks: {
+                color: "#92400e",
+                font: { size: 11 },
+                callback: (v) => v >= 1000 ? `${CUR}${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : `${CUR}${v}`
+              },
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+    }
+
     function renderCharts(salRows) {
+      renderTrendChart();
+
       const attCtx = $("attendanceChart").getContext("2d");
       if (attChartInstance) attChartInstance.destroy();
       attChartInstance = new Chart(attCtx, {
         type: "bar",
-        data: { labels: salRows.map((r) => r.emp.name), datasets: [{ label: "Effective Present Days", data: salRows.map((r) => r.effectiveDays), backgroundColor: "#0f294a", borderColor: "#d4af37", borderWidth: 1.5, borderRadius: 6 }] },
-        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 2 } } } }
+        data: {
+          labels: salRows.map((r) => r.emp.name),
+          datasets: [{
+            label: "Effective Present Days",
+            data: salRows.map((r) => r.effectiveDays),
+            backgroundColor: "#0f294a",
+            borderColor: "#d4af37",
+            borderWidth: 1.5,
+            borderRadius: 6,
+            maxBarThickness: 44
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: CHART_TOOLTIP_STYLE },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: "#475569", font: { size: 12 } } },
+            y: { beginAtZero: true, ticks: { precision: 0, color: "#64748b", font: { size: 11.5 } }, grid: { color: "rgba(15, 41, 74, 0.06)" } }
+          }
+        }
       });
 
       const stages = ["Pending", "Overview", "Processing", "Completed"];
@@ -1005,8 +1355,24 @@
       if (taskChartInstance) taskChartInstance.destroy();
       taskChartInstance = new Chart(taskCtx, {
         type: "doughnut",
-        data: { labels: stages, datasets: [{ data: counts, backgroundColor: ["#d4af37", "#1e3a8a", "#6d28d9", "#059669"] }] },
-        options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+        data: {
+          labels: stages,
+          datasets: [{
+            data: counts,
+            backgroundColor: ["#d4af37", "#1e3a8a", "#6d28d9", "#059669"],
+            borderColor: "#ffffff",
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          plugins: {
+            legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 10, padding: 14, font: { size: 12 }, color: "#334155" } },
+            tooltip: CHART_TOOLTIP_STYLE
+          }
+        }
       });
     }
 
