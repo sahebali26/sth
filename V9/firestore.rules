@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // IMPORTANT: Ekhane tomar nijer Admin email-ta bosao (same as firebase-config.js)
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.token.email in ['sahebtrendhouse@gmail.com'];
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // 1. EMPLOYEES: Admin sob manage korte parbe; Employee sudhu nijer profile dekhte parbe
+    match /employees/{uid} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    // 2. ATTENDANCE: Admin sob dekhte o edit korte parbe;
+    //    Employee sudhu nijer attendance read, create (Check-In), ar update (Check-Out) korte parbe
+    match /attendance/{docId} {
+      allow read: if isAdmin() ||
+        (isSignedIn() && (resource == null || resource.data.uid == request.auth.uid));
+      allow create: if isAdmin() ||
+        (isSignedIn() && request.resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() ||
+        (isSignedIn() && resource.data.uid == request.auth.uid &&
+         request.resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // 3. TASKS: Admin sob create/edit/delete korte parbe;
+    //    Employee sudhu nijer assign kora task dekhte ar status/employeeNote update korte parbe
+    match /tasks/{taskId} {
+      allow read: if isAdmin() ||
+        (isSignedIn() && resource.data.assignedTo == request.auth.uid);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() ||
+        (isSignedIn() &&
+         resource.data.assignedTo == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['status', 'employeeNote', 'updatedAt']));
+    }
+
+    // 4. SALARY PAYMENTS: Admin sob manage korte parbe;
+    //    Employee sudhu nijer salary status dekhte parbe (edit korte parbe na)
+    match /salary_payments/{docId} {
+      allow read: if isAdmin() ||
+        (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+  }
+}

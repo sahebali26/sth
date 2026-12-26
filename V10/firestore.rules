@@ -1,0 +1,147 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.token.email in ['sahebtrendhouse@gmail.com'];
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasEmployeeDoc() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/employees/$(request.auth.uid));
+    }
+
+    function myEmp() {
+      return get(/databases/$(database)/documents/employees/$(request.auth.uid)).data;
+    }
+
+    function hasPerm(perm) {
+      return hasEmployeeDoc() &&
+        myEmp().active != false &&
+        myEmp().permissions != null &&
+        myEmp().permissions[perm] == true;
+    }
+
+    function isChatEnabled() {
+      return hasEmployeeDoc() && myEmp().chatDisabled != true;
+    }
+
+    // 1. EMPLOYEES (Private — contains salary, shift/workType, permissions)
+    match /employees/{uid} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    // 2. CHAT DIRECTORY (Lightweight — name, role, active, chatDisabled, lastSeenAt)
+    match /chat_directory/{uid} {
+      allow read: if isAdmin() || isSignedIn();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() ||
+        (isSignedIn() && request.auth.uid == uid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeenAt']));
+    }
+
+    // 3. ATTENDANCE (Shift-based & Work-based panel/manual hours)
+    match /attendance/{docId} {
+      allow read: if isAdmin() ||
+        (isSignedIn() && (resource == null || resource.data.uid == request.auth.uid));
+      allow create: if isAdmin() ||
+        (isSignedIn() && request.resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() ||
+        (isSignedIn() && resource.data.uid == request.auth.uid &&
+         request.resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // 4. DAILY TASK TEMPLATES (Date-to-date recurring tasks)
+    match /daily_task_templates/{tplId} {
+      allow read: if isAdmin() ||
+        hasPerm('canViewAllTasks') ||
+        hasPerm('canAssignTasks') ||
+        (isSignedIn() && resource.data.assignedTo == request.auth.uid);
+      allow create, update: if isAdmin() || hasPerm('canAssignTasks');
+      allow delete: if isAdmin();
+    }
+
+    // 5. TASKS (Includes regular tasks, daily task instances, handover requests, sub-admin access)
+    match /tasks/{taskId} {
+      allow read: if isAdmin() ||
+        hasPerm('canViewAllTasks') ||
+        hasPerm('canAssignTasks') ||
+        (isSignedIn() && resource.data.assignedTo == request.auth.uid);
+
+      allow create: if isAdmin() ||
+        hasPerm('canAssignTasks') ||
+        (isSignedIn() &&
+         request.resource.data.isDailyTask == true &&
+         request.resource.data.assignedTo == request.auth.uid &&
+         request.resource.data.dailyTemplateId is string &&
+         exists(/databases/$(database)/documents/daily_task_templates/$(request.resource.data.dailyTemplateId)) &&
+         get(/databases/$(database)/documents/daily_task_templates/$(request.resource.data.dailyTemplateId)).data.assignedTo == request.auth.uid);
+
+      allow update: if isAdmin() ||
+        hasPerm('canAssignTasks') ||
+        (isSignedIn() &&
+         resource.data.assignedTo == request.auth.uid &&
+         resource.data.archived != true &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly([
+             'status', 'employeeNote', 'updatedAt', 'completedAt',
+             'completedMonth', 'seenByEmployee', 'archived', 'archivedAt',
+             'reassignRequest'
+           ]));
+
+      allow delete: if isAdmin();
+    }
+
+    // 6. SALARY PAYMENTS
+    match /salary_payments/{docId} {
+      allow read: if isAdmin() ||
+        (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // 7. PINNED INFO & LINKS
+    match /pinned_info/{docId} {
+      allow read: if isAdmin() || isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // 8. DIRECT MESSAGES (WhatsApp-style ticks + Admin monitor + Chat mute enforcement)
+    match /messages/{msgId} {
+      allow read: if isAdmin() ||
+        (isSignedIn() && request.auth.uid in resource.data.participants);
+      allow create: if isAdmin() ||
+        (isSignedIn() &&
+         isChatEnabled() &&
+         request.resource.data.senderUid == request.auth.uid &&
+         request.auth.uid in request.resource.data.participants);
+      allow update: if isAdmin() ||
+        (isSignedIn() &&
+         resource.data.receiverUid == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deliveredAt', 'seenAt']));
+      allow delete: if isAdmin();
+    }
+
+    // 9. CHAT CLEAR STATE (Employee soft-delete per chat — never removes from Admin)
+    match /chat_clear_state/{uid} {
+      allow read, write: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+    }
+
+    // 10. LEAVE REQUESTS
+    match /leave_requests/{reqId} {
+      allow read: if isAdmin() ||
+        (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isAdmin() ||
+        (isSignedIn() &&
+         request.resource.data.uid == request.auth.uid &&
+         request.resource.data.status == 'Pending');
+      allow update, delete: if isAdmin();
+    }
+  }
+}

@@ -1,5 +1,5 @@
 // ============================================================================
-// FIREBASE & OFFICE CONFIGURATION — STH EMPLOYEE PORTAL (v5 Shift & Overtime)
+// FIREBASE & OFFICE CONFIGURATION — STH EMPLOYEE PORTAL (v10 Pro)
 // ============================================================================
 
 export const firebaseConfig = {
@@ -72,6 +72,38 @@ export function formatMonthLabel(ym) {
     month: "long",
     year: "numeric"
   });
+}
+
+export function formatMinutesHM(totalMins) {
+  const m = Math.max(0, Math.round(Number(totalMins || 0)));
+  if (m === 0) return "0m";
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  return rem ? `${h}h ${rem}m` : `${h}h`;
+}
+
+export function isUserOnline(lastSeenAt, thresholdMs = 95000) {
+  if (!lastSeenAt) return false;
+  const ts = new Date(lastSeenAt).getTime();
+  if (Number.isNaN(ts)) return false;
+  return (Date.now() - ts) <= thresholdMs;
+}
+
+export function enumerateDateRange(startStr, endStr, maxDays = 366) {
+  if (!startStr || !endStr || startStr > endStr) return [];
+  const [sy, sm, sd] = startStr.split("-").map(Number);
+  const [ey, em, ed] = endStr.split("-").map(Number);
+  const cur = new Date(sy, sm - 1, sd);
+  const end = new Date(ey, em - 1, ed);
+  const out = [];
+  let i = 0;
+  while (cur <= end && i < maxDays) {
+    out.push(getTodayDateStr(cur));
+    cur.setDate(cur.getDate() + 1);
+    i++;
+  }
+  return out;
 }
 
 // Shift & Time Helpers (supports both daytime and overnight shifts)

@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STH Employee Portal — Attendance, Tasks & Chat</title>
+  <link rel="icon" type="image/png" href="https://www.sahebali.site/trendhouse/image/STH-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0f294a;
+      --navy-mid: #1e3a8a;
+      --navy-dark: #091b33;
+      --gold: #d4af37;
+      --gold-bright: #eab308;
+      --gold-soft: #fef9e7;
+      --bg-grad: linear-gradient(135deg, #edf2fa 0%, #f7f9fc 55%, #f6f1e4 100%);
+      --glass: rgba(255, 255, 255, 0.9);
+      --border: rgba(15, 41, 74, 0.11);
+      --text: #0f172a;
+      --muted: #5b6b82;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --radius: 14px;
+      --shadow: 0 6px 22px rgba(15, 41, 74, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+
+    /* Pure CSS Micro-Animations & Button Spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeUp 0.22s ease-out; }
+
+    .btn-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      display: inline-block;
+      animation: spin 0.65s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 41, 74, 0.14); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-primary { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 100%); color: var(--navy-dark); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-outline { background: rgba(255,255,255,0.92); color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--gold); background: var(--gold-soft); }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+    .btn-full { width: 100%; padding: 12px; }
+
+    /* Login View */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        linear-gradient(135deg, rgba(9, 27, 51, 0.30) 0%, rgba(15, 41, 74, 0.20) 50%, rgba(9, 27, 51, 0.30) 100%),
+        url("employee-login-bg.jpg") center center / cover no-repeat fixed,
+        linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, #193b6b 100%);
+    }
+    .login-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 18px;
+      padding: 32px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.32);
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .brand-logo { height: 46px; width: auto; object-fit: contain; border-radius: 8px; border: 1px solid rgba(212,175,55,0.4); padding: 2px; background: #fff; }
+    .brand-badge {
+      background: var(--gold-soft);
+      color: var(--navy);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .login-card h1 { font-size: 23px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+    .login-card p.sub { font-size: 13.5px; color: var(--muted); margin-bottom: 22px; }
+
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: var(--navy); }
+    .pw-wrap { position: relative; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--gold); }
+    .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 12px; color: var(--navy-mid); cursor: pointer; font-weight: 600; }
+
+    .error-msg { background: var(--rose-soft); color: var(--rose); font-size: 13px; padding: 10px 12px; border-radius: 9px; margin-bottom: 14px; border: 1px solid #fecdd3; }
+    .login-footer { margin-top: 20px; text-align: center; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
+    .login-footer a { color: var(--navy-mid); text-decoration: none; font-weight: 700; }
+
+    /* Royal Navy-Gold Topbar */
+    .topbar {
+      background: linear-gradient(90deg, var(--navy-dark) 0%, var(--navy) 60%, #173766 100%);
+      color: #fff;
+      border-bottom: 2px solid var(--gold);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 18px rgba(9, 27, 51, 0.2);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-logo { height: 40px; width: auto; object-fit: contain; border-radius: 8px; background: #fff; padding: 2px 5px; border: 1px solid var(--gold); }
+    .topbar-left h2 { font-size: 16.5px; font-weight: 700; color: #fff; }
+    .topbar-left span { font-size: 12px; color: #cbd5e1; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; position: relative; }
+
+    .notif-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 9px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #fff;
+      transition: background 0.15s;
+    }
+    .notif-btn:hover { background: rgba(212, 175, 55, 0.22); }
+    .notif-dot { background: var(--rose); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
+    .notif-dropdown {
+      position: absolute;
+      right: 0;
+      top: 46px;
+      width: 320px;
+      max-height: 380px;
+      overflow-y: auto;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 12px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2);
+      padding: 12px;
+      z-index: 45;
+    }
+    .notif-item { padding: 10px; border-radius: 8px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .notif-item.unread { background: var(--gold-soft); }
+    .notif-item:last-child { border-bottom: none; }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 20px 20px 96px; }
+
+    .live-alert {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold);
+      color: var(--navy);
+      padding: 12px 16px;
+      border-radius: 11px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Glass Cards */
+    .glass-card, .card {
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .att-banner {
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .att-stat label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .att-stat .val { font-size: 17px; font-weight: 700; color: var(--navy); }
+
+    /* Pinned Info */
+    .pinned-section {
+      background: linear-gradient(135deg, rgba(15, 41, 74, 0.05) 0%, rgba(212, 175, 55, 0.1) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .pinned-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .pinned-header h3 { font-size: 14.5px; font-weight: 700; color: var(--navy); }
+    .pinned-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; }
+    .pin-card { background: rgba(255,255,255,0.92); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 10px; padding: 13px 15px; display: flex; flex-direction: column; gap: 6px; }
+    .pin-card-title { font-size: 14px; font-weight: 700; color: var(--navy); }
+    .pin-card-body { font-size: 13px; color: #475569; white-space: pre-wrap; }
+    .pin-card-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12.5px; font-weight: 700; color: var(--navy-mid); text-decoration: none; }
+
+    /* Badges */
+    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .badge-Present, .badge-Completed, .badge-Paid, .badge-Approved { background: var(--green-soft); color: var(--green); }
+    .badge-Late, .badge-Pending, .badge-Partial, .badge-Half-Day, .badge-Medium { background: var(--amber-soft); color: var(--amber); }
+    .badge-Overview { background: #e0ebff; color: var(--navy-mid); }
+    .badge-Processing { background: var(--purple-soft); color: var(--purple); }
+    .badge-Absent, .badge-High, .badge-New, .badge-Rejected { background: var(--rose-soft); color: var(--rose); }
+    .badge-Low, .badge-Leave, .badge-Archived { background: #e2e8f0; color: #334155; }
+
+    /* Tabs with Gold Active Accent */
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; overflow-x: auto; }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--navy); background: rgba(15, 41, 74, 0.05); }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--gold); box-shadow: 0 3px 10px rgba(15, 41, 74, 0.16); }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; justify-content: space-between; }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.88);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .pill.active { background: var(--navy); color: #fff; border-color: var(--gold); }
+    .search-input {
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+      min-width: 210px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--gold); }
+
+    /* Task Cards (Dropdown + Save) */
+    .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+    .task-card {
+      background: var(--glass);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .task-card:hover { transform: translateY(-2px); border-color: rgba(212, 175, 55, 0.55); }
+    .task-card.is-new { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25); }
+    .task-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .task-title { font-size: 15.5px; font-weight: 700; color: var(--navy); }
+    .task-desc { font-size: 13.5px; color: #475569; white-space: pre-wrap; }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); align-items: center; }
+
+    .task-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .task-controls-row { display: flex; gap: 8px; align-items: center; }
+    .task-controls select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      background: #fff;
+      color: var(--navy);
+    }
+    .task-controls input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    /* Month-Wise Archived Section */
+    .month-group { background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; box-shadow: var(--shadow); }
+    .month-group-head { background: rgba(15, 41, 74, 0.05); padding: 13px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .month-group-head h4 { font-size: 14.5px; font-weight: 700; color: var(--navy); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--navy); background: rgba(15, 41, 74, 0.04); }
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
+
+    /* FLOATING TEAM CHAT BUTTON & POPUP */
+    .chat-fab {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      border: 2px solid var(--gold);
+      color: #fff;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(15, 41, 74, 0.35);
+      z-index: 60;
+      transition: transform 0.16s ease;
+    }
+    .chat-fab:hover { transform: scale(1.06); }
+    .chat-fab-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--rose);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+    }
+
+    .chat-popup {
+      position: fixed;
+      bottom: 90px;
+      right: 22px;
+      width: 460px;
+      max-width: calc(100vw - 28px);
+      height: 500px;
+      max-height: calc(100vh - 120px);
+      background: #fff;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(9, 27, 51, 0.28);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-popup-head {
+      background: linear-gradient(90deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+    }
+    .chat-popup-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 155px 1fr;
+      overflow: hidden;
+    }
+    .chat-sidebar { border-right: 1px solid var(--border); background: #f8fafc; overflow-y: auto; }
+    .chat-contact { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .chat-contact:hover { background: var(--gold-soft); }
+    .chat-contact.active { background: #dbeafe; }
+    .chat-contact-name { font-size: 13px; font-weight: 600; color: var(--navy); }
+    .chat-contact-role { font-size: 11px; color: var(--muted); }
+    .chat-main { display: flex; flex-direction: column; overflow: hidden; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; }
+    .msg-bubble { max-width: 82%; padding: 8px 12px; border-radius: 11px; font-size: 13px; line-height: 1.4; word-wrap: break-word; }
+    .msg-mine { align-self: flex-end; background: var(--navy); color: #fff; border-bottom-right-radius: 3px; }
+    .msg-other { align-self: flex-start; background: #fff; border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 3px; }
+    .msg-meta { font-size: 10.5px; opacity: 0.72; margin-top: 3px; }
+    .chat-input-bar { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--border); background: #fff; }
+    .chat-input-bar input { flex: 1; padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; outline: none; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(9, 27, 51, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 70; }
+    .modal { background: #fff; border-radius: 14px; padding: 24px; width: 100%; max-width: 440px; border: 1px solid rgba(212,175,55,0.4); box-shadow: 0 20px 45px rgba(0,0,0,0.28); }
+    .modal h3 { font-size: 17px; color: var(--navy); margin-bottom: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      background: var(--navy-dark);
+      color: #fff;
+      border: 1px solid var(--gold);
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 100;
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 11px 14px; flex-wrap: wrap; }
+      .container { padding: 14px 14px 96px; }
+      .task-grid { grid-template-columns: 1fr; }
+      .chat-popup-body { grid-template-columns: 120px 1fr; }
+    }
+
+    /* v10: WhatsApp Chat Enhancements, Daily Tasks, Handover & Sub-Admin */
+    .online-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-right: 5px; box-shadow: 0 0 0 2px rgba(16,185,129,0.22); vertical-align: middle; }
+    .offline-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; margin-right: 5px; vertical-align: middle; }
+    .chat-contact.has-unread { background: rgba(212, 175, 55, 0.16); border-left: 3px solid var(--gold); }
+    .chat-contact.has-unread .chat-contact-name { font-weight: 700; color: var(--navy); }
+    .chat-contact-unread { background: var(--rose); color: #fff; font-size: 10.5px; font-weight: 700; min-width: 19px; height: 19px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; }
+    .msg-ticks { font-size: 11.5px; margin-left: 4px; font-weight: 700; letter-spacing: -1.5px; }
+    .ticks-sent { color: rgba(255,255,255,0.62); }
+    .ticks-delivered { color: rgba(255,255,255,0.82); }
+    .ticks-seen { color: #38bdf8; }
+    .chat-disabled-bar { padding: 10px 12px; background: #fef2f2; color: #b91c1c; font-size: 12px; font-weight: 600; text-align: center; border-top: 1px solid #fecaca; }
+    .badge-Daily { background: #e0f2fe; color: #0369a1; }
+    .badge-Handover { background: #fef3c7; color: #92400e; }
+    .badge-WorkBased { background: #ede9fe; color: #6d28d9; }
+    .subadmin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .subadmin-kpi { background: var(--glass); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 12px; padding: 14px; }
+    .subadmin-kpi label { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .subadmin-kpi .num { font-size: 22px; font-weight: 700; color: var(--navy); margin-top: 4px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card fade-in">
+      <div class="brand-row">
+        <img id="loginLogo" class="brand-logo" alt="STH Logo" />
+        <div class="brand-badge" id="loginCompanyName">STH Employee Portal</div>
+      </div>
+      <h1>Employee Login</h1>
+      <p class="sub">Login korlei ajker attendance automatic mark hoye jabe ar tomar task panel khulbe.</p>
+
+      <div id="loginError" class="error-msg hidden"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="emailInput">Email Address</label>
+          <input type="email" id="emailInput" placeholder="employee@company.com" required />
+        </div>
+        <div class="form-group">
+          <label for="passwordInput">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="passwordInput" placeholder="••••••••" required style="padding-right:58px;" />
+            <button type="button" id="togglePwBtn" class="pw-toggle">Show</button>
+          </div>
+        </div>
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-full" data-loading-text="Signing in...">Login & Mark Attendance</button>
+      </form>
+
+      <div class="login-footer">
+        <div style="margin-bottom:8px;">
+          New employee? <!-- Paste your Google Sheet link inside href="" below -->
+          <a href="" target="_blank" rel="noopener">Register yourself</a>
+        </div>
+        Are you an Admin? <a href="admin.html">Open Admin Dashboard →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN EMPLOYEE DASHBOARD -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <img id="topbarLogo" class="topbar-logo" alt="STH Logo" />
+        <div>
+          <h2 id="empGreeting">Welcome</h2>
+          <span id="empRoleText">Loading profile...</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="notifBellBtn" class="notif-btn" title="Task Notifications">
+          🔔 <span id="notifCountBadge" class="notif-dot hidden">0</span>
+        </button>
+        <div id="notifDropdown" class="notif-dropdown hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--border); margin-bottom:6px;">
+            <strong style="font-size:13px; color:var(--navy);">Task Notifications</strong>
+            <button id="enableDesktopNotifBtn" class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:11px;">Enable Alerts</button>
+          </div>
+          <div id="notifList"></div>
+        </div>
+        <button id="checkOutBtn" class="btn btn-gold btn-sm hidden" data-loading-text="Checking out...">Check-Out Now</button>
+        <button id="logoutBtn" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.28);">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="liveTaskAlert" class="live-alert hidden fade-in">
+        <span id="liveTaskAlertText">New task assigned by Admin!</span>
+        <button id="dismissLiveAlertBtn" class="btn btn-outline btn-sm">Got it</button>
+      </div>
+
+      <!-- Today's Attendance Summary -->
+      <section class="att-banner fade-in">
+        <div class="att-stat"><label>Today's Date</label><div class="val" id="todayDateDisplay">—</div></div>
+        <div class="att-stat"><label>Check-In Time</label><div class="val" id="checkInDisplay">—</div></div>
+        <div class="att-stat"><label>Check-Out Time</label><div class="val" id="checkOutDisplay">Not yet</div></div>
+        <div class="att-stat">
+          <label id="shiftOrModeLabel">My Shift</label>
+          <div class="val" style="font-size:14px;" id="myShiftDisplay">—</div>
+          <button type="button" id="openManualWorkBtn" class="btn btn-outline btn-sm hidden" style="margin-top:6px; padding:3px 9px; font-size:11.5px;">+ Add Work Time</button>
+        </div>
+        <div class="att-stat"><label id="statusOrPanelLabel">Status / Late / OT</label><div class="val" id="todayStatusDisplay">—</div></div>
+        <div class="att-stat"><label>This Month Present</label><div class="val" id="monthPresentCount">0 days</div></div>
+      </section>
+
+      <!-- Pinned Info -->
+      <section id="pinnedSection" class="pinned-section hidden fade-in">
+        <div class="pinned-header">
+          <h3>Pinned Information & Important Links</h3>
+          <span class="badge badge-Overview" id="pinnedCountBadge">0 pinned</span>
+        </div>
+        <div id="pinnedGrid" class="pinned-grid"></div>
+      </section>
+
+      <!-- Main Tabs (Chat is Floating!) -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tasksTab">My Tasks <span id="activeTaskBadge" class="badge badge-Overview" style="background:rgba(212,175,55,0.22); color:#fff;">0</span></button>
+        <button class="tab-btn" data-tab="attendanceTab">My Attendance & Leave</button>
+        <button class="tab-btn" data-tab="salaryTab">My Salary Status</button>
+        <button class="tab-btn hidden" id="subAdminTabBtn" data-tab="subAdminTab">Team Tasks (Manager) <span id="subAdminHandoverBadge" class="badge badge-High hidden">0</span></button>
+      </div>
+
+      <!-- TAB 1: TASKS + INTEGRATED COMPLETED & ARCHIVED (MONTH-WISE) -->
+      <section id="tasksTab" class="fade-in">
+        <div class="filter-bar">
+          <div class="pill-group" id="taskFilterPills">
+            <button class="pill active" data-status="All">All Active</button>
+            <button class="pill" data-status="Pending">Pending</button>
+            <button class="pill" data-status="Overview">Overview</button>
+            <button class="pill" data-status="Processing">Processing</button>
+            <button class="pill" data-status="Completed">Completed</button>
+            <button class="pill" data-status="Archived">Archived (Month-Wise)</button>
+            <button class="pill" data-status="CompletedDaily">Completed Daily Tasks</button>
+          </div>
+          <input type="text" id="empTaskSearch" class="search-input" placeholder="Search tasks..." />
+        </div>
+
+        <div id="taskGrid" class="task-grid"></div>
+
+        <!-- Archived Month-Wise Container (shown only when Archived filter is active) -->
+        <div id="archivedContainer" class="hidden">
+          <div class="filter-bar" style="margin-bottom:12px;">
+            <span style="font-size:13px; color:var(--muted);">Archived tasks are locked (read-only) and organized by month.</span>
+            <select id="archivedMonthFilter" style="padding:6px 11px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;">
+              <option value="ALL">All Months</option>
+            </select>
+          </div>
+          <div id="archivedGroups"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MY ATTENDANCE & LEAVE REQUESTS -->
+      <section id="attendanceTab" class="hidden fade-in">
+        <div class="card" style="margin-bottom:18px;">
+          <div class="filter-bar">
+            <h3 style="font-size:16px; color:var(--navy);">Monthly Attendance Record</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="month" id="empMonthFilter" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;" />
+              <button id="openLeaveModalBtn" class="btn btn-primary btn-sm">+ Request Leave</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Check-In</th><th>Check-Out</th><th>Hours</th><th>Late / OT</th><th>Status</th></tr></thead>
+              <tbody id="empAttendanceBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15.5px; color:var(--navy); margin-bottom:12px;">My Leave Requests</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Leave Date</th><th>Type</th><th>Reason</th><th>Status</th></tr></thead>
+              <tbody id="empLeaveBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MY SALARY -->
+      <section id="salaryTab" class="hidden fade-in">
+        <div class="card">
+          <h3 style="font-size:16px; color:var(--navy); margin-bottom:14px;">Salary & Payment History</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Month</th><th>Present / Half</th><th>Net Payable</th><th>Status</th><th>Paid Date & Mode</th></tr></thead>
+              <tbody id="empSalaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SUB-ADMIN / MANAGER TEAM TASKS -->
+      <section id="subAdminTab" class="hidden fade-in">
+        <div class="subadmin-grid">
+          <div class="subadmin-kpi"><label>Team Active Tasks</label><div class="num" id="mgrActiveCount">0</div></div>
+          <div class="subadmin-kpi"><label>Pending Tasks</label><div class="num" style="color:#b45309;" id="mgrPendingCount">0</div></div>
+          <div class="subadmin-kpi"><label>Completed Tasks</label><div class="num" style="color:var(--emerald);" id="mgrCompletedCount">0</div></div>
+          <div class="subadmin-kpi"><label>Handover Requests</label><div class="num" style="color:var(--rose);" id="mgrHandoverCount">0</div></div>
+        </div>
+
+        <div id="mgrAssignSection" class="hidden">
+          <div class="card" style="margin-bottom:16px;">
+            <h3 style="font-size:15.5px; color:var(--navy); margin-bottom:12px;">Assign Task to Employee</h3>
+            <form id="mgrAssignTaskForm">
+              <div class="form-grid">
+                <div class="form-group"><label>Assign To *</label><select id="mgrTaskEmpSelect" required></select></div>
+                <div class="form-group"><label>Task Title *</label><input type="text" id="mgrTaskTitle" placeholder="Task title..." required /></div>
+                <div class="form-group"><label>Priority</label><select id="mgrTaskPriority"><option value="Medium">Medium</option><option value="High">High</option><option value="Low">Low</option></select></div>
+                <div class="form-group"><label>Due Date</label><input type="date" id="mgrTaskDue" /></div>
+              </div>
+              <div class="form-group"><label>Details</label><textarea id="mgrTaskDesc" rows="2" placeholder="Optional details..."></textarea></div>
+              <button type="submit" id="mgrAssignTaskBtn" class="btn btn-primary btn-sm" data-loading-text="Assigning...">Assign Task</button>
+            </form>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <h3 style="font-size:15.5px; color:var(--navy); margin-bottom:12px;">Assign Daily Recurring Task (Date to Date)</h3>
+            <form id="mgrDailyTaskForm">
+              <div class="form-grid">
+                <div class="form-group"><label>Assign To *</label><select id="mgrDailyEmpSelect" required></select></div>
+                <div class="form-group"><label>Daily Task Title *</label><input type="text" id="mgrDailyTitle" placeholder="e.g. Daily Dispatch Check" required /></div>
+                <div class="form-group"><label>Start Date *</label><input type="date" id="mgrDailyStart" required /></div>
+                <div class="form-group"><label>End Date *</label><input type="date" id="mgrDailyEnd" required /></div>
+                <div class="form-group"><label>Priority</label><select id="mgrDailyPriority"><option value="Medium">Medium</option><option value="High">High</option><option value="Low">Low</option></select></div>
+              </div>
+              <div class="form-group"><label>Details</label><textarea id="mgrDailyDesc" rows="2" placeholder="Optional daily instructions..."></textarea></div>
+              <button type="submit" id="mgrDailyAssignBtn" class="btn btn-gold btn-sm" data-loading-text="Creating...">Create Daily Task</button>
+            </form>
+          </div>
+
+          <div id="mgrHandoverCard" class="card hidden" style="margin-bottom:16px; border-left:4px solid var(--gold);">
+            <h3 style="font-size:15.5px; color:var(--navy); margin-bottom:10px;">Pending Task Handover Requests</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Task</th><th>From</th><th>Requested Transfer To</th><th>Reason</th><th>Action</th></tr></thead>
+                <tbody id="mgrHandoverBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="filter-bar">
+            <h3 style="font-size:15.5px; color:var(--navy);">All Employees' Tasks Overview</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="mgrTaskSearch" class="search-input" placeholder="Search employee or task..." />
+              <select id="mgrStatusFilter" style="padding:6px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Overview">Overview</option>
+                <option value="Processing">Processing</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Employee</th><th>Task</th><th>Priority</th><th>Stage</th><th>Due / Type</th><th>Employee Note</th></tr></thead>
+              <tbody id="mgrAllTasksBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FLOATING TEAM CHAT BUTTON & POPUP -->
+    <button id="chatFabBtn" class="chat-fab" title="Team Chat">
+      💬
+      <span id="chatUnreadBadge" class="chat-fab-badge hidden">0</span>
+    </button>
+
+    <div id="chatPopup" class="chat-popup hidden fade-in">
+      <div class="chat-popup-head">
+        <div>
+          <div style="font-weight:700; font-size:14.5px;">STH Team Chat</div>
+          <div style="font-size:11.5px; color:#cbd5e1;" id="chatPopupSub">Select Admin or teammate</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button id="clearMyChatBtn" class="btn btn-sm hidden" title="Clear chat from your screen only" style="background:rgba(255,255,255,0.14); color:#fff; padding:4px 8px; font-size:11px;">Clear</button>
+          <button id="closeChatPopupBtn" class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#fff; padding:4px 9px;">✕</button>
+        </div>
+      </div>
+      <div class="chat-popup-body">
+        <div class="chat-sidebar" id="chatContactList"></div>
+        <div class="chat-main">
+          <div class="chat-messages" id="chatMessagesBox">
+            <div class="empty-state" style="font-size:12.5px;">Pick a contact on the left to chat.</div>
+          </div>
+          <div id="chatDisabledBar" class="chat-disabled-bar hidden">Chat has been turned off for your account by Admin.</div>
+          <form id="chatSendForm" class="chat-input-bar">
+            <input type="text" id="chatMsgInput" placeholder="Message..." disabled autocomplete="off" />
+            <button type="submit" id="chatSendBtn" class="btn btn-primary btn-sm" disabled data-loading-text="...">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REQUEST LEAVE -->
+  <div id="leaveModal" class="modal-backdrop hidden">
+    <div class="modal fade-in">
+      <h3>Submit Leave Request</h3>
+      <form id="leaveRequestForm">
+        <div class="form-group">
+          <label>Leave Date *</label>
+          <input type="date" id="leaveDateInput" required />
+        </div>
+        <div class="form-group">
+          <label>Leave Type</label>
+          <select id="leaveTypeInput">
+            <option value="Casual Leave">Casual Leave</option>
+            <option value="Sick Leave">Sick Leave</option>
+            <option value="Emergency Leave">Emergency Leave</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Reason *</label>
+          <textarea id="leaveReasonInput" rows="3" placeholder="Short reason for leave..." required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="closeLeaveModalBtn">Cancel</button>
+          <button type="submit" id="submitLeaveBtn" class="btn btn-primary" data-loading-text="Submitting...">Submit Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD MANUAL WORK TIME (WORK-BASED EMPLOYEES) -->
+  <div id="manualWorkModal" class="modal-backdrop hidden">
+    <div class="modal fade-in">
+      <h3>Add / Update Work Time (Today)</h3>
+      <form id="manualWorkForm">
+        <div class="form-group">
+          <label>Work Hours to Add (e.g. 2.5) *</label>
+          <input type="number" step="0.25" min="0.25" max="24" id="manualWorkHoursInput" placeholder="e.g. 2.5" required />
+        </div>
+        <div class="form-group">
+          <label>Work Summary / Note</label>
+          <textarea id="manualWorkNoteInput" rows="2" placeholder="What work was completed during this time?"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="closeManualWorkModalBtn">Cancel</button>
+          <button type="submit" id="saveManualWorkBtn" class="btn btn-primary" data-loading-text="Saving...">Save Work Time</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: REQUEST TASK HANDOVER / REASSIGN -->
+  <div id="handoverModal" class="modal-backdrop hidden">
+    <div class="modal fade-in">
+      <h3>Request Task Handover</h3>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">Admin will review and transfer this Pending task to the selected colleague.</p>
+      <form id="handoverForm">
+        <input type="hidden" id="handoverTaskId" />
+        <div class="form-group">
+          <label>Task</label>
+          <input type="text" id="handoverTaskTitle" disabled />
+        </div>
+        <div class="form-group">
+          <label>Suggest Colleague *</label>
+          <select id="handoverTargetSelect" required></select>
+        </div>
+        <div class="form-group">
+          <label>Reason for Handover *</label>
+          <textarea id="handoverReasonInput" rows="3" placeholder="Why should this task be transferred?" required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="closeHandoverModalBtn">Cancel</button>
+          <button type="submit" id="submitHandoverBtn" class="btn btn-primary" data-loading-text="Sending...">Send Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, getDocs, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      firebaseConfig, OFFICE_CONFIG, getTodayDateStr, getCurrentMonthStr, formatMonthLabel,
+      formatTime12h, formatMinutesHM, isUserOnline, computeShiftHours, formatShiftRange,
+      computeLateMinutes, formatLateDuration, calculateDistanceMeters, escapeHtml, safeUrl, withButtonLoading
+    } from "./firebase-config.js";
+
+    const $ = (id) => document.getElementById(id);
+
+    $("loginCompanyName").textContent = OFFICE_CONFIG.companyName;
+    if (OFFICE_CONFIG.logoUrl) {
+      $("loginLogo").src = OFFICE_CONFIG.logoUrl;
+      $("topbarLogo").src = OFFICE_CONFIG.logoUrl;
+    }
+
+    $("togglePwBtn").addEventListener("click", () => {
+      const inp = $("passwordInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+      $("togglePwBtn").textContent = inp.type === "password" ? "Show" : "Hide";
+    });
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let employeeProfile = null;
+    let todayAttRecord = null;
+    let allMyTasks = [];
+    let allTeamTasks = [];
+    let myDailyTemplates = [];
+    let knownTaskIds = new Set();
+    let initialTaskLoadDone = false;
+    let activeTaskFilter = "All";
+
+    let chatContacts = [];
+    let allMyMessages = [];
+    let myClearState = {};
+    let selectedChatPeer = null;
+    let chatPopupOpen = false;
+    let knownMsgIds = new Set();
+    let initialMsgLoadDone = false;
+
+    let unsubProfile = null, unsubTasks = null, unsubDailyTpl = null, unsubPinned = null,
+        unsubDir = null, unsubMsgs = null, unsubClear = null, unsubLeaves = null, unsubTeamTasks = null;
+    let presenceTimer = null, panelActiveTimer = null;
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 3400);
+    }
+
+    function playPingSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.11, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.32);
+      } catch (_) {}
+    }
+
+    function sendBrowserNotification(title, body) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body, icon: OFFICE_CONFIG.logoUrl });
+      }
+    }
+
+    $("enableDesktopNotifBtn").addEventListener("click", async () => {
+      if (!("Notification" in window)) return showToast("Browser notifications not supported.");
+      const perm = await Notification.requestPermission();
+      showToast(perm === "granted" ? "Desktop notifications enabled!" : "Permission not granted.");
+    });
+
+    $("notifBellBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      $("notifDropdown").classList.toggle("hidden");
+    });
+    document.addEventListener("click", (e) => {
+      if (!$("notifDropdown").contains(e.target) && e.target !== $("notifBellBtn")) {
+        $("notifDropdown").classList.add("hidden");
+      }
+    });
+    $("dismissLiveAlertBtn").addEventListener("click", () => $("liveTaskAlert").classList.add("hidden"));
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["tasksTab", "attendanceTab", "salaryTab", "subAdminTab"].forEach((id) => $(id).classList.add("hidden"));
+        $(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    $("taskFilterPills").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("pill")) return;
+      document.querySelectorAll("#taskFilterPills .pill").forEach((p) => p.classList.remove("active"));
+      e.target.classList.add("active");
+      activeTaskFilter = e.target.dataset.status;
+      renderTasksView();
+    });
+    $("empTaskSearch").addEventListener("input", renderTasksView);
+    $("archivedMonthFilter").addEventListener("change", renderTasksView);
+
+    function cleanupAll() {
+      [unsubProfile, unsubTasks, unsubDailyTpl, unsubPinned, unsubDir, unsubMsgs, unsubClear, unsubLeaves, unsubTeamTasks]
+        .forEach((u) => u && u());
+      if (presenceTimer) clearInterval(presenceTimer);
+      if (panelActiveTimer) clearInterval(panelActiveTimer);
+      presenceTimer = null;
+      panelActiveTimer = null;
+    }
+
+    // Login Form with Button Spinner
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginError").classList.add("hidden");
+      await withButtonLoading($("loginBtn"), async () => {
+        try {
+          await signInWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passwordInput").value.trim());
+        } catch (err) {
+          $("loginError").textContent = "Email ba Password bhul ache. (" + err.code + ")";
+          $("loginError").classList.remove("hidden");
+        }
+      });
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      cleanupAll();
+      await signOut(auth);
+    });
+
+    function verifyOfficeLocation() {
+      return new Promise((resolve) => {
+        if (!OFFICE_CONFIG.enableGpsCheck) return resolve({ ok: true, note: "GPS check off" });
+        if (!navigator.geolocation) return resolve({ ok: false, note: "Browser does not support GPS." });
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const dist = calculateDistanceMeters(pos.coords.latitude, pos.coords.longitude, OFFICE_CONFIG.officeLat, OFFICE_CONFIG.officeLng);
+            resolve(dist <= OFFICE_CONFIG.allowedRadiusMeters ? { ok: true, note: `Verified (${dist}m)` } : { ok: false, note: `Outside office (${dist}m away).` });
+          },
+          () => resolve({ ok: false, note: "Location permission denied." }),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    }
+
+    // ==================== ATTENDANCE (SHIFT-BASED & WORK-BASED) ====================
+    function isWorkBased(profile) {
+      return (profile?.workType || "shift") === "work_based";
+    }
+
+    async function ensureTodayAttendance(user, profile) {
+      const today = getTodayDateStr();
+      const month = getCurrentMonthStr();
+      const workBased = isWorkBased(profile);
+
+      $("todayDateDisplay").textContent = today;
+      const attRef = doc(db, "attendance", `${user.uid}_${today}`);
+      const snap = await getDoc(attRef);
+      if (snap.exists()) {
+        todayAttRecord = snap.data();
+        updateTodayBanner(todayAttRecord);
+        startPanelActiveTracker(user.uid);
+        return;
+      }
+
+      const gps = workBased ? { ok: true, note: "Flexible / Remote" } : await verifyOfficeLocation();
+      if (!gps.ok) {
+        $("checkInDisplay").textContent = "Not Marked";
+        $("todayStatusDisplay").innerHTML = `<span class="badge badge-Absent">Location Required</span>`;
+        return showToast(gps.note);
+      }
+
+      const now = new Date();
+      let record;
+      if (workBased) {
+        record = {
+          uid: user.uid, employeeName: profile.name || user.email, date: today, month,
+          workType: "work_based", shiftLabel: "Flexible (Work-Based)",
+          checkInTime: now.toISOString(), checkInDisplay: formatTime12h(now),
+          checkOutTime: null, checkOutDisplay: null, hoursWorked: null,
+          panelActiveMinutes: 1, manualWorkHours: 0, manualWorkNote: "",
+          lateMinutes: 0, overtimeHours: 0, shortHours: 0,
+          status: "Present", locationNote: gps.note, manualOverride: false, updatedAt: now.toISOString()
+        };
+      } else {
+        const shiftStart = profile.shiftStart || OFFICE_CONFIG.defaultShiftStart;
+        const shiftEnd = profile.shiftEnd || OFFICE_CONFIG.defaultShiftEnd;
+        const graceMins = profile.graceMinutes != null ? Number(profile.graceMinutes) : OFFICE_CONFIG.defaultGraceMinutes;
+        const shiftHours = computeShiftHours(shiftStart, shiftEnd);
+        const shiftLabel = formatShiftRange(shiftStart, shiftEnd);
+        const lateMins = computeLateMinutes(now, shiftStart);
+        const isLate = lateMins > graceMins;
+        const status = isLate ? "Late" : "Present";
+        record = {
+          uid: user.uid, employeeName: profile.name || user.email, date: today, month,
+          workType: "shift", shiftStart, shiftEnd, shiftHours, shiftLabel,
+          checkInTime: now.toISOString(), checkInDisplay: formatTime12h(now),
+          checkOutTime: null, checkOutDisplay: null, hoursWorked: null,
+          panelActiveMinutes: 1,
+          lateMinutes: isLate ? lateMins : 0,
+          overtimeHours: 0, shortHours: 0,
+          status, locationNote: gps.note, manualOverride: false, updatedAt: now.toISOString()
+        };
+      }
+      await setDoc(attRef, record);
+      todayAttRecord = record;
+      updateTodayBanner(record);
+      startPanelActiveTracker(user.uid);
+      showToast(workBased ? "Work-Based session started!" : `Attendance marked: ${record.status}${record.lateMinutes > 0 ? " (" + formatLateDuration(record.lateMinutes) + ")" : ""}`);
+    }
+
+    function updateTodayBanner(data) {
+      const workBased = isWorkBased(employeeProfile) || data.workType === "work_based";
+      $("checkInDisplay").textContent = data.checkInDisplay || "—";
+      $("checkOutDisplay").textContent = data.checkOutDisplay || "Not yet";
+
+      if (workBased) {
+        $("shiftOrModeLabel").textContent = "Work Mode / Panel Time";
+        $("statusOrPanelLabel").textContent = "Status / Logged Work";
+        const pMins = Number(data.panelActiveMinutes || 0);
+        const mHrs = Number(data.manualWorkHours || 0);
+        $("myShiftDisplay").innerHTML = `<span class="badge badge-WorkBased">Work-Based</span> <span style="font-size:12.5px; color:var(--navy); margin-left:4px;">Panel: ${formatMinutesHM(pMins)}</span>`;
+        $("openManualWorkBtn").classList.remove("hidden");
+        let extra = "";
+        if (mHrs > 0) extra += ` <span class="badge badge-Overview">+${mHrs}h Added</span>`;
+        if (data.hoursWorked != null) extra += ` <span class="badge badge-Present">${data.hoursWorked}h Total</span>`;
+        $("todayStatusDisplay").innerHTML = `<span class="badge badge-${escapeHtml(data.status)}">${escapeHtml(data.status)}</span>${extra}`;
+      } else {
+        $("shiftOrModeLabel").textContent = "My Shift";
+        $("statusOrPanelLabel").textContent = "Status / Late / OT";
+        const shiftLabel = formatShiftRange(employeeProfile?.shiftStart, employeeProfile?.shiftEnd);
+        $("myShiftDisplay").textContent = shiftLabel;
+        $("openManualWorkBtn").classList.add("hidden");
+        let extra = "";
+        if (data.lateMinutes > 0) extra += ` <span class="badge badge-Late">${escapeHtml(formatLateDuration(data.lateMinutes))}</span>`;
+        if (data.overtimeHours > 0) extra += ` <span class="badge badge-Present">+${data.overtimeHours}h OT</span>`;
+        $("todayStatusDisplay").innerHTML = `<span class="badge badge-${escapeHtml(data.status)}">${escapeHtml(data.status)}</span>${extra}`;
+      }
+
+      if (!data.checkOutTime && !data.manualOverride) $("checkOutBtn").classList.remove("hidden");
+      else $("checkOutBtn").classList.add("hidden");
+    }
+
+    function startPanelActiveTracker(uid) {
+      if (panelActiveTimer) clearInterval(panelActiveTimer);
+      panelActiveTimer = setInterval(async () => {
+        if (!currentUser || document.visibilityState !== "visible") return;
+        const today = getTodayDateStr();
+        const attRef = doc(db, "attendance", `${uid}_${today}`);
+        try {
+          const nextMins = Number(todayAttRecord?.panelActiveMinutes || 0) + 1;
+          await updateDoc(attRef, { panelActiveMinutes: nextMins, updatedAt: new Date().toISOString() });
+          if (todayAttRecord) {
+            todayAttRecord.panelActiveMinutes = nextMins;
+            if (isWorkBased(employeeProfile)) updateTodayBanner(todayAttRecord);
+          }
+        } catch (_) {}
+      }, 60000);
+    }
+
+    $("openManualWorkBtn").addEventListener("click", () => {
+      $("manualWorkHoursInput").value = todayAttRecord?.manualWorkHours || "";
+      $("manualWorkNoteInput").value = todayAttRecord?.manualWorkNote || "";
+      $("manualWorkModal").classList.remove("hidden");
+    });
+    $("closeManualWorkModalBtn").addEventListener("click", () => $("manualWorkModal").classList.add("hidden"));
+
+    $("manualWorkForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const hrs = Number($("manualWorkHoursInput").value || 0);
+      const note = $("manualWorkNoteInput").value.trim();
+      await withButtonLoading($("saveManualWorkBtn"), async () => {
+        const today = getTodayDateStr();
+        const attRef = doc(db, "attendance", `${currentUser.uid}_${today}`);
+        const updates = { manualWorkHours: hrs, manualWorkNote: note, updatedAt: new Date().toISOString() };
+        if (todayAttRecord?.checkOutTime) {
+          const sessionHrs = Number(((new Date(todayAttRecord.checkOutTime) - new Date(todayAttRecord.checkInTime)) / 3600000).toFixed(2));
+          updates.hoursWorked = Number((sessionHrs + hrs).toFixed(2));
+        }
+        await updateDoc(attRef, updates);
+        todayAttRecord = { ...(todayAttRecord || {}), ...updates };
+        updateTodayBanner(todayAttRecord);
+        $("manualWorkModal").classList.add("hidden");
+        showToast(`Saved ${hrs}h manual work time!`);
+        loadMyAttendance($("empMonthFilter").value);
+      });
+    });
+
+    $("checkOutBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      await withButtonLoading($("checkOutBtn"), async () => {
+        const today = getTodayDateStr();
+        const attRef = doc(db, "attendance", `${currentUser.uid}_${today}`);
+        const snap = await getDoc(attRef);
+        if (!snap.exists()) return;
+        const data = snap.data();
+        const now = new Date();
+        const workBased = isWorkBased(employeeProfile) || data.workType === "work_based";
+        const sessionHrs = Number(((now - new Date(data.checkInTime)) / (1000 * 60 * 60)).toFixed(2));
+
+        let updates;
+        if (workBased) {
+          const addedHrs = Number(data.manualWorkHours || 0);
+          const totalWorked = Number((sessionHrs + addedHrs).toFixed(2));
+          updates = {
+            checkOutTime: now.toISOString(),
+            checkOutDisplay: formatTime12h(now),
+            hoursWorked: totalWorked,
+            overtimeHours: 0,
+            shortHours: 0,
+            status: "Present",
+            updatedAt: now.toISOString()
+          };
+          showToast(`Checked out! Total work time: ${totalWorked}h`);
+        } else {
+          const expected = Number(data.shiftHours || computeShiftHours(employeeProfile?.shiftStart, employeeProfile?.shiftEnd));
+          const overtimeHours = sessionHrs > expected ? Number((sessionHrs - expected).toFixed(2)) : 0;
+          const shortHours = sessionHrs < expected ? Number((expected - sessionHrs).toFixed(2)) : 0;
+          const newStatus = sessionHrs < (expected / 2) ? "Half-Day" : data.status;
+          updates = {
+            checkOutTime: now.toISOString(),
+            checkOutDisplay: formatTime12h(now),
+            hoursWorked: sessionHrs,
+            overtimeHours,
+            shortHours,
+            status: newStatus,
+            updatedAt: now.toISOString()
+          };
+          showToast(`Checked out (${sessionHrs}h${overtimeHours > 0 ? ", +" + overtimeHours + "h OT" : ""})`);
+        }
+
+        await updateDoc(attRef, updates);
+        todayAttRecord = { ...data, ...updates };
+        updateTodayBanner(todayAttRecord);
+        loadMyAttendance($("empMonthFilter").value);
+      });
+    });
+
+    // ==================== PINNED INFO ====================
+    function subscribePinnedInfo(uid) {
+      if (unsubPinned) unsubPinned();
+      unsubPinned = onSnapshot(collection(db, "pinned_info"), (snap) => {
+        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          .filter((item) => item.targetUid === "ALL" || item.targetUid === uid)
+          .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        if (items.length === 0) return $("pinnedSection").classList.add("hidden");
+        $("pinnedSection").classList.remove("hidden");
+        $("pinnedCountBadge").textContent = `${items.length} pinned`;
+        $("pinnedGrid").innerHTML = items.map((p) => `
+          <div class="pin-card">
+            <div class="pin-card-title">${escapeHtml(p.title)}</div>
+            ${p.details ? `<div class="pin-card-body">${escapeHtml(p.details)}</div>` : ""}
+            ${p.linkUrl ? `<a class="pin-card-link" href="${escapeHtml(safeUrl(p.linkUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.linkLabel || "Open Link")} ↗</a>` : ""}
+          </div>
+        `).join("");
+      }, () => $("pinnedSection").classList.add("hidden"));
+    }
+
+    // ==================== DAILY RECURRING TASKS (AUTO-MATERIALIZE TODAY) ====================
+    function subscribeMyDailyTemplates(uid) {
+      if (unsubDailyTpl) unsubDailyTpl();
+      const q = query(collection(db, "daily_task_templates"), where("assignedTo", "==", uid));
+      unsubDailyTpl = onSnapshot(q, async (snap) => {
+        myDailyTemplates = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        await ensureTodayDailyTasks(uid);
+      }, () => {});
+    }
+
+    async function ensureTodayDailyTasks(uid) {
+      const today = getTodayDateStr();
+      const activeToday = myDailyTemplates.filter((tpl) =>
+        tpl.active !== false && tpl.startDate && tpl.endDate && today >= tpl.startDate && today <= tpl.endDate
+      );
+      for (const tpl of activeToday) {
+        const docId = `daily_${tpl.id}_${today}`;
+        if (allMyTasks.some((t) => t.id === docId)) continue;
+        try {
+          const ref = doc(db, "tasks", docId);
+          const existing = await getDoc(ref);
+          if (!existing.exists()) {
+            await setDoc(ref, {
+              title: tpl.title,
+              description: tpl.description || "",
+              assignedTo: uid,
+              assignedToName: tpl.assignedToName || employeeProfile?.name || "",
+              priority: tpl.priority || "Medium",
+              dueDate: today,
+              status: "Pending",
+              archived: false,
+              isDailyTask: true,
+              dailyTemplateId: tpl.id,
+              dailyDate: today,
+              seenByEmployee: false,
+              employeeNote: "",
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            });
+          }
+        } catch (_) {}
+      }
+    }
+
+    // ==================== TASKS + HANDOVER + COMPLETED DAILY ARCHIVE ====================
+    function subscribeMyTasks(uid) {
+      if (unsubTasks) unsubTasks();
+      initialTaskLoadDone = false;
+      knownTaskIds = new Set();
+
+      const q = query(collection(db, "tasks"), where("assignedTo", "==", uid));
+      unsubTasks = onSnapshot(q, (snapshot) => {
+        const incoming = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        incoming.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+
+        if (initialTaskLoadDone) {
+          const newlyAdded = incoming.filter((t) => !knownTaskIds.has(t.id));
+          if (newlyAdded.length > 0) {
+            const latest = newlyAdded[0];
+            playPingSound();
+            $("liveTaskAlertText").textContent = `${latest.isDailyTask ? "Daily Task" : "New Task"} Assigned: "${latest.title}" (${latest.priority || "Medium"})`;
+            $("liveTaskAlert").classList.remove("hidden");
+            showToast(`New Task: ${latest.title}`);
+            sendBrowserNotification("New Task Assigned — STH Portal", latest.title);
+          }
+        }
+        incoming.forEach((t) => knownTaskIds.add(t.id));
+        initialTaskLoadDone = true;
+
+        allMyTasks = incoming;
+        renderNotifications();
+        renderTasksView();
+      });
+    }
+
+    function renderNotifications() {
+      const unseen = allMyTasks.filter((t) => t.seenByEmployee === false && !t.archived);
+      if (unseen.length > 0) {
+        $("notifCountBadge").textContent = unseen.length;
+        $("notifCountBadge").classList.remove("hidden");
+      } else {
+        $("notifCountBadge").classList.add("hidden");
+      }
+
+      const recent = allMyTasks.slice(0, 8);
+      if (recent.length === 0) {
+        $("notifList").innerHTML = `<div style="padding:12px; text-align:center; color:var(--muted); font-size:13px;">No task notifications yet.</div>`;
+        return;
+      }
+      $("notifList").innerHTML = recent.map((t) => `
+        <div class="notif-item ${t.seenByEmployee === false ? "unread" : ""}">
+          <div style="font-weight:600;">${escapeHtml(t.title)} ${t.isDailyTask ? '<span class="badge badge-Daily" style="font-size:10px; padding:1px 6px;">DAILY</span>' : ""} ${t.seenByEmployee === false ? '<span class="badge badge-New" style="font-size:10px; padding:1px 6px;">NEW</span>' : ""}</div>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Stage: ${escapeHtml(t.status)} • Due: ${escapeHtml(t.dueDate || "No due date")}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderTasksView() {
+      const search = ($("empTaskSearch").value || "").toLowerCase().trim();
+      const nonArchived = allMyTasks.filter((t) => !t.archived);
+      const activeCount = nonArchived.filter((t) => t.status !== "Completed").length;
+      $("activeTaskBadge").textContent = activeCount;
+
+      if (activeTaskFilter === "Archived" || activeTaskFilter === "CompletedDaily") {
+        $("taskGrid").classList.add("hidden");
+        $("archivedContainer").classList.remove("hidden");
+        renderArchivedTasks(search, activeTaskFilter === "CompletedDaily");
+        return;
+      }
+
+      $("archivedContainer").classList.add("hidden");
+      $("taskGrid").classList.remove("hidden");
+
+      const filtered = nonArchived.filter((t) => {
+        if (activeTaskFilter === "All" && t.status === "Completed") return false;
+        if (activeTaskFilter !== "All" && t.status !== activeTaskFilter) return false;
+        if (search) {
+          const hay = `${t.title || ""} ${t.description || ""} ${t.employeeNote || ""}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        $("taskGrid").innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">No tasks found in this view.</div>`;
+        return;
+      }
+
+      $("taskGrid").innerHTML = filtered.map((t) => {
+        const req = t.reassignRequest && t.reassignRequest.status === "Pending" ? t.reassignRequest : null;
+        return `
+        <div class="task-card ${t.seenByEmployee === false ? "is-new" : ""}">
+          <div class="task-head">
+            <div class="task-title">
+              ${escapeHtml(t.title)}
+              ${t.isDailyTask ? `<span class="badge badge-Daily" style="margin-left:5px;">Daily • ${escapeHtml(t.dailyDate || "")}</span>` : ""}
+              ${t.seenByEmployee === false ? `<span class="badge badge-New" style="margin-left:5px;">NEW</span>` : ""}
+            </div>
+            <span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span>
+          </div>
+          ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ""}
+          ${req ? `<div style="margin-bottom:8px;"><span class="badge badge-Handover">Handover Requested → ${escapeHtml(req.toName)} (Pending Admin)</span></div>` : ""}
+          <div class="task-meta">
+            <span>Stage: <strong class="badge badge-${escapeHtml(t.status)}">${escapeHtml(t.status)}</strong></span>
+            ${t.dueDate ? `<span>Due: <strong>${escapeHtml(t.dueDate)}</strong></span>` : ""}
+          </div>
+          <div class="task-controls">
+            <div class="task-controls-row">
+              <select id="status-${t.id}" aria-label="Task status">
+                <option value="Pending" ${t.status === "Pending" ? "selected" : ""}>Pending</option>
+                <option value="Overview" ${t.status === "Overview" ? "selected" : ""}>Overview</option>
+                <option value="Processing" ${t.status === "Processing" ? "selected" : ""}>Processing</option>
+                <option value="Completed" ${t.status === "Completed" ? "selected" : ""}>Completed</option>
+              </select>
+              <input type="text" id="note-${t.id}" value="${escapeHtml(t.employeeNote || "")}" placeholder="Optional note or link..." />
+            </div>
+            <div class="task-controls-row" style="justify-content:space-between; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm save-task-btn" data-task-id="${t.id}" data-loading-text="Saving...">Save Update</button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${t.status === "Pending" && !req ? `<button class="btn btn-outline btn-sm handover-task-btn" data-task-id="${t.id}">Handover</button>` : ""}
+                ${t.status === "Completed" ? `<button class="btn btn-outline btn-sm archive-task-btn" data-task-id="${t.id}" data-loading-text="Archiving...">Archive & Lock</button>` : ""}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      }).join("");
+    }
+
+    function renderArchivedTasks(search, onlyDaily = false) {
+      const archived = allMyTasks.filter((t) => {
+        if (!t.archived) return false;
+        if (onlyDaily && !t.isDailyTask) return false;
+        if (!onlyDaily && t.isDailyTask) return false;
+        if (search) {
+          const hay = `${t.title || ""} ${t.description || ""} ${t.employeeNote || ""}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      const monthGroups = {};
+      archived.forEach((t) => {
+        const ym = t.completedMonth || (t.dailyDate || t.archivedAt || t.updatedAt || getTodayDateStr()).slice(0, 7);
+        if (!monthGroups[ym]) monthGroups[ym] = [];
+        monthGroups[ym].push(t);
+      });
+
+      const months = Object.keys(monthGroups).sort((a, b) => b.localeCompare(a));
+      const prevVal = $("archivedMonthFilter").value;
+      $("archivedMonthFilter").innerHTML = `<option value="ALL">All Months (${archived.length})</option>` +
+        months.map((m) => `<option value="${m}">${formatMonthLabel(m)} (${monthGroups[m].length})</option>`).join("");
+      if (months.includes(prevVal)) $("archivedMonthFilter").value = prevVal;
+
+      const selected = $("archivedMonthFilter").value;
+      const visibleMonths = selected === "ALL" ? months : months.filter((m) => m === selected);
+
+      if (visibleMonths.length === 0) {
+        $("archivedGroups").innerHTML = `<div class="card empty-state">${onlyDaily ? "No completed & archived daily tasks yet." : "No archived tasks yet. Complete a task and click Archive & Lock to store it here."}</div>`;
+        return;
+      }
+
+      $("archivedGroups").innerHTML = visibleMonths.map((ym) => `
+        <div class="month-group">
+          <div class="month-group-head">
+            <h4>${onlyDaily ? "Completed Daily Tasks — " : ""}${formatMonthLabel(ym)}</h4>
+            <span class="badge badge-Archived">🔒 ${monthGroups[ym].length} Locked</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Task</th><th>Priority</th><th>${onlyDaily ? "Task Date" : "Completed Date"}</th><th>Saved Note</th></tr></thead>
+              <tbody>
+                ${monthGroups[ym].map((t) => `
+                  <tr>
+                    <td><strong>${escapeHtml(t.title)}</strong>${t.description ? `<div style="font-size:12px; color:var(--muted);">${escapeHtml(t.description)}</div>` : ""}</td>
+                    <td><span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span></td>
+                    <td>${escapeHtml(onlyDaily ? (t.dailyDate || (t.completedAt || "").slice(0, 10)) : ((t.completedAt || t.archivedAt || t.updatedAt || "").slice(0, 10) || "—"))}</td>
+                    <td style="font-size:12.5px;">${escapeHtml(t.employeeNote || "—")}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    $("taskGrid").addEventListener("click", async (e) => {
+      const saveBtn = e.target.closest(".save-task-btn");
+      const archiveBtn = e.target.closest(".archive-task-btn");
+      const handoverBtn = e.target.closest(".handover-task-btn");
+
+      if (saveBtn) {
+        const taskId = saveBtn.dataset.taskId;
+        const newStatus = $(`status-${taskId}`).value;
+        const noteVal = $(`note-${taskId}`).value.trim();
+        await withButtonLoading(saveBtn, async () => {
+          const now = new Date();
+          const payload = { status: newStatus, employeeNote: noteVal, seenByEmployee: true, updatedAt: now.toISOString() };
+          if (newStatus === "Completed") {
+            payload.completedAt = now.toISOString();
+            payload.completedMonth = getCurrentMonthStr(now);
+          }
+          await updateDoc(doc(db, "tasks", taskId), payload);
+          showToast(`Task updated (${newStatus})`);
+        });
+      } else if (archiveBtn) {
+        const taskId = archiveBtn.dataset.taskId;
+        if (!confirm("Archive this completed task? Once archived, it will be locked (read-only).")) return;
+        await withButtonLoading(archiveBtn, async () => {
+          const now = new Date();
+          await updateDoc(doc(db, "tasks", taskId), {
+            archived: true,
+            archivedAt: now.toISOString(),
+            completedMonth: getCurrentMonthStr(now),
+            updatedAt: now.toISOString()
+          });
+          showToast("Task archived & locked!");
+        });
+      } else if (handoverBtn) {
+        const taskId = handoverBtn.dataset.taskId;
+        const task = allMyTasks.find((t) => t.id === taskId);
+        if (!task) return;
+        const colleagues = chatContacts.filter((c) => c.uid !== "ADMIN" && c.uid !== currentUser.uid);
+        if (colleagues.length === 0) return showToast("No other colleagues available for handover.");
+        $("handoverTaskId").value = task.id;
+        $("handoverTaskTitle").value = task.title;
+        $("handoverTargetSelect").innerHTML = colleagues.map((c) => `<option value="${c.uid}">${escapeHtml(c.name)} (${escapeHtml(c.role || "Staff")})</option>`).join("");
+        $("handoverReasonInput").value = "";
+        $("handoverModal").classList.remove("hidden");
+      }
+    });
+
+    $("closeHandoverModalBtn").addEventListener("click", () => $("handoverModal").classList.add("hidden"));
+    $("handoverForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const taskId = $("handoverTaskId").value;
+      const toUid = $("handoverTargetSelect").value;
+      const target = chatContacts.find((c) => c.uid === toUid);
+      const reason = $("handoverReasonInput").value.trim();
+      await withButtonLoading($("submitHandoverBtn"), async () => {
+        await updateDoc(doc(db, "tasks", taskId), {
+          reassignRequest: {
+            fromUid: currentUser.uid,
+            fromName: employeeProfile?.name || currentUser.email,
+            toUid,
+            toName: target?.name || "Colleague",
+            reason,
+            status: "Pending",
+            requestedAt: new Date().toISOString()
+          },
+          updatedAt: new Date().toISOString()
+        });
+        $("handoverModal").classList.add("hidden");
+        showToast("Handover request sent to Admin!");
+      });
+    });
+
+    // ==================== WHATSAPP-STYLE FLOATING CHAT ====================
+    function getChatKey(uidA, uidB) { return [uidA, uidB].sort().join("__"); }
+
+    function getVisibleMessagesForPeer(peerUid) {
+      if (!currentUser) return [];
+      const key = getChatKey(currentUser.uid, peerUid);
+      const clearedAt = myClearState[key] || "";
+      return allMyMessages.filter((m) => m.chatKey === key && (m.createdAt || "") > clearedAt);
+    }
+
+    function getUnreadCountForPeer(peerUid) {
+      return getVisibleMessagesForPeer(peerUid).filter((m) => m.receiverUid === currentUser?.uid && !m.seenAt).length;
+    }
+
+    function updateUnreadChatBadge() {
+      if (!currentUser) return;
+      let totalUnread = 0;
+      chatContacts.forEach((c) => { totalUnread += getUnreadCountForPeer(c.uid); });
+      if (totalUnread > 0) {
+        $("chatUnreadBadge").textContent = totalUnread > 99 ? "99+" : totalUnread;
+        $("chatUnreadBadge").classList.remove("hidden");
+      } else {
+        $("chatUnreadBadge").classList.add("hidden");
+      }
+    }
+
+    async function markIncomingDelivered() {
+      if (!currentUser) return;
+      const undelivered = allMyMessages.filter((m) => m.receiverUid === currentUser.uid && !m.deliveredAt);
+      const nowIso = new Date().toISOString();
+      for (const m of undelivered) {
+        try { await updateDoc(doc(db, "messages", m.id), { deliveredAt: nowIso }); } catch (_) {}
+      }
+    }
+
+    async function markThreadSeen(peerUid) {
+      if (!currentUser || !chatPopupOpen || !peerUid) return;
+      const unseen = getVisibleMessagesForPeer(peerUid).filter((m) => m.receiverUid === currentUser.uid && !m.seenAt);
+      const nowIso = new Date().toISOString();
+      for (const m of unseen) {
+        try {
+          await updateDoc(doc(db, "messages", m.id), { deliveredAt: m.deliveredAt || nowIso, seenAt: nowIso });
+        } catch (_) {}
+      }
+    }
+
+    function startPresenceHeartbeat(uid) {
+      const ping = async () => {
+        try { await updateDoc(doc(db, "chat_directory", uid), { lastSeenAt: new Date().toISOString() }); } catch (_) {}
+      };
+      ping();
+      if (presenceTimer) clearInterval(presenceTimer);
+      presenceTimer = setInterval(ping, 45000);
+    }
+
+    $("chatFabBtn").addEventListener("click", () => {
+      chatPopupOpen = !chatPopupOpen;
+      $("chatPopup").classList.toggle("hidden", !chatPopupOpen);
+      if (chatPopupOpen) {
+        renderChatContacts();
+        if (selectedChatPeer) {
+          markThreadSeen(selectedChatPeer.uid);
+          renderChatThread();
+        }
+      }
+    });
+    $("closeChatPopupBtn").addEventListener("click", () => {
+      chatPopupOpen = false;
+      $("chatPopup").classList.add("hidden");
+    });
+
+    $("clearMyChatBtn").addEventListener("click", async () => {
+      if (!selectedChatPeer || !currentUser) return;
+      if (!confirm(`Clear chat history with ${selectedChatPeer.name} from your screen? (Admin records remain untouched)`)) return;
+      const key = getChatKey(currentUser.uid, selectedChatPeer.uid);
+      await setDoc(doc(db, "chat_clear_state", currentUser.uid), { [key]: new Date().toISOString() }, { merge: true });
+      showToast("Chat cleared from your view.");
+    });
+
+    function applyChatDisabledUI() {
+      const disabled = employeeProfile?.chatDisabled === true;
+      $("chatDisabledBar").classList.toggle("hidden", !disabled);
+      $("chatSendForm").classList.toggle("hidden", disabled);
+    }
+
+    function subscribeChat(uid) {
+      if (unsubDir) unsubDir();
+      if (unsubMsgs) unsubMsgs();
+      if (unsubClear) unsubClear();
+      initialMsgLoadDone = false;
+      knownMsgIds = new Set();
+
+      unsubClear = onSnapshot(doc(db, "chat_clear_state", uid), (snap) => {
+        myClearState = snap.exists() ? snap.data() : {};
+        renderChatContacts();
+        renderChatThread();
+        updateUnreadChatBadge();
+      }, () => {});
+
+      unsubDir = onSnapshot(collection(db, "chat_directory"), (snap) => {
+        const docs = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+        const adminDoc = docs.find((d) => d.uid === "ADMIN");
+        const others = docs
+          .filter((e) => e.uid !== uid && e.uid !== "ADMIN" && e.active !== false)
+          .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        chatContacts = [
+          { uid: "ADMIN", name: "Admin", role: "Management", lastSeenAt: adminDoc?.lastSeenAt || "" },
+          ...others
+        ];
+        renderChatContacts();
+        populateManagerEmployeeSelects();
+      }, () => {
+        chatContacts = [{ uid: "ADMIN", name: "Admin", role: "Management" }];
+        renderChatContacts();
+      });
+
+      const q = query(collection(db, "messages"), where("participants", "array-contains", uid));
+      unsubMsgs = onSnapshot(q, (snap) => {
+        const incoming = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+
+        if (initialMsgLoadDone) {
+          const newIncoming = incoming.filter((m) => !knownMsgIds.has(m.id) && m.receiverUid === uid);
+          if (newIncoming.length > 0) {
+            const latest = newIncoming[newIncoming.length - 1];
+            if (!chatPopupOpen || selectedChatPeer?.uid !== latest.senderUid) {
+              playPingSound();
+              showToast(`New message from ${latest.senderName}`);
+              sendBrowserNotification(`Message from ${latest.senderName}`, latest.text);
+            }
+          }
+        }
+        incoming.forEach((m) => knownMsgIds.add(m.id));
+        initialMsgLoadDone = true;
+
+        allMyMessages = incoming;
+        markIncomingDelivered();
+        if (chatPopupOpen && selectedChatPeer) markThreadSeen(selectedChatPeer.uid);
+        renderChatContacts();
+        renderChatThread();
+        updateUnreadChatBadge();
+      }, () => {});
+    }
+
+    function renderChatContacts() {
+      const sorted = [...chatContacts].sort((a, b) => {
+        const ua = getUnreadCountForPeer(a.uid);
+        const ub = getUnreadCountForPeer(b.uid);
+        if (ub !== ua) return ub - ua;
+        if (a.uid === "ADMIN") return -1;
+        if (b.uid === "ADMIN") return 1;
+        return (a.name || "").localeCompare(b.name || "");
+      });
+
+      $("chatContactList").innerHTML = sorted.map((c) => {
+        const unread = getUnreadCountForPeer(c.uid);
+        const online = isUserOnline(c.lastSeenAt);
+        return `
+        <div class="chat-contact ${selectedChatPeer && selectedChatPeer.uid === c.uid ? "active" : ""} ${unread > 0 ? "has-unread" : ""}" data-uid="${c.uid}">
+          <div style="min-width:0;">
+            <div class="chat-contact-name"><span class="${online ? "online-dot" : "offline-dot"}" title="${online ? "Online" : "Offline"}"></span>${escapeHtml(c.name)}</div>
+            <div class="chat-contact-role">${escapeHtml(c.role || "Staff")}</div>
+          </div>
+          ${unread > 0 ? `<span class="chat-contact-unread">${unread}</span>` : ""}
+        </div>
+      `;
+      }).join("");
+    }
+
+    $("chatContactList").addEventListener("click", (e) => {
+      const row = e.target.closest(".chat-contact");
+      if (!row) return;
+      selectedChatPeer = chatContacts.find((c) => c.uid === row.dataset.uid);
+      const online = isUserOnline(selectedChatPeer?.lastSeenAt);
+      $("chatPopupSub").textContent = `${selectedChatPeer.name} • ${online ? "Online" : "Offline"}`;
+      $("clearMyChatBtn").classList.remove("hidden");
+      $("chatMsgInput").disabled = false;
+      $("chatSendBtn").disabled = false;
+      markThreadSeen(selectedChatPeer.uid);
+      renderChatContacts();
+      renderChatThread();
+    });
+
+    function renderTicks(m, peerOnline) {
+      if (m.seenAt) return `<span class="msg-ticks ticks-seen" title="Seen">✓✓</span>`;
+      if (m.deliveredAt || peerOnline) return `<span class="msg-ticks ticks-delivered" title="Delivered">✓✓</span>`;
+      return `<span class="msg-ticks ticks-sent" title="Sent">✓</span>`;
+    }
+
+    function renderChatThread() {
+      if (!selectedChatPeer || !currentUser) return;
+      const peerObj = chatContacts.find((c) => c.uid === selectedChatPeer.uid) || selectedChatPeer;
+      const peerOnline = isUserOnline(peerObj.lastSeenAt);
+      $("chatPopupSub").textContent = `${peerObj.name} • ${peerOnline ? "Online" : "Offline"}`;
+
+      const thread = getVisibleMessagesForPeer(selectedChatPeer.uid);
+      const box = $("chatMessagesBox");
+      if (thread.length === 0) {
+        box.innerHTML = `<div class="empty-state" style="font-size:12.5px;">No messages with ${escapeHtml(selectedChatPeer.name)} yet.</div>`;
+        return;
+      }
+      box.innerHTML = thread.map((m) => {
+        const isMine = m.senderUid === currentUser.uid;
+        return `
+          <div class="msg-bubble ${isMine ? "msg-mine" : "msg-other"}">
+            <div>${escapeHtml(m.text)}</div>
+            <div class="msg-meta">${isMine ? "You" : escapeHtml(m.senderName)} • ${m.createdAt ? formatTime12h(new Date(m.createdAt)) : ""}${isMine ? renderTicks(m, peerOnline) : ""}</div>
+          </div>
+        `;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    $("chatSendForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!selectedChatPeer || !currentUser || employeeProfile?.chatDisabled === true) return;
+      const text = $("chatMsgInput").value.trim();
+      if (!text) return;
+      await withButtonLoading($("chatSendBtn"), async () => {
+        $("chatMsgInput").value = "";
+        const peerObj = chatContacts.find((c) => c.uid === selectedChatPeer.uid);
+        const nowIso = new Date().toISOString();
+        await addDoc(collection(db, "messages"), {
+          chatKey: getChatKey(currentUser.uid, selectedChatPeer.uid),
+          senderUid: currentUser.uid,
+          senderName: employeeProfile.name || currentUser.email,
+          receiverUid: selectedChatPeer.uid,
+          receiverName: selectedChatPeer.name,
+          participants: [currentUser.uid, selectedChatPeer.uid],
+          text,
+          createdAt: nowIso,
+          deliveredAt: isUserOnline(peerObj?.lastSeenAt) ? nowIso : null,
+          seenAt: null
+        });
+      });
+    });
+
+    // ==================== SUB-ADMIN / MANAGER TAB ====================
+    function setupSubAdminUI() {
+      const perms = employeeProfile?.permissions || {};
+      const canAssign = perms.canAssignTasks === true;
+      const canView = perms.canViewAllTasks === true || canAssign;
+
+      if (!canView) {
+        $("subAdminTabBtn").classList.add("hidden");
+        if (unsubTeamTasks) { unsubTeamTasks(); unsubTeamTasks = null; }
+        return;
+      }
+
+      $("subAdminTabBtn").classList.remove("hidden");
+      $("mgrAssignSection").classList.toggle("hidden", !canAssign);
+      populateManagerEmployeeSelects();
+
+      if (!unsubTeamTasks) {
+        unsubTeamTasks = onSnapshot(collection(db, "tasks"), (snap) => {
+          allTeamTasks = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+          renderManagerTasks();
+        }, () => {});
+      }
+    }
+
+    function populateManagerEmployeeSelects() {
+      const staff = chatContacts.filter((c) => c.uid !== "ADMIN");
+      const allStaff = employeeProfile ? [{ uid: currentUser?.uid, name: employeeProfile.name, role: employeeProfile.role }, ...staff] : staff;
+      const opts = allStaff.filter((e) => e.uid).map((e) => `<option value="${e.uid}">${escapeHtml(e.name)} (${escapeHtml(e.role || "Staff")})</option>`).join("");
+      if ($("mgrTaskEmpSelect")) $("mgrTaskEmpSelect").innerHTML = opts || `<option value="">No employees</option>`;
+      if ($("mgrDailyEmpSelect")) $("mgrDailyEmpSelect").innerHTML = opts || `<option value="">No employees</option>`;
+    }
+
+    function renderManagerTasks() {
+      const active = allTeamTasks.filter((t) => !t.archived && t.status !== "Completed").length;
+      const pending = allTeamTasks.filter((t) => !t.archived && t.status === "Pending").length;
+      const completed = allTeamTasks.filter((t) => t.status === "Completed").length;
+      const handovers = allTeamTasks.filter((t) => t.reassignRequest && t.reassignRequest.status === "Pending");
+
+      $("mgrActiveCount").textContent = active;
+      $("mgrPendingCount").textContent = pending;
+      $("mgrCompletedCount").textContent = completed;
+      $("mgrHandoverCount").textContent = handovers.length;
+
+      if (handovers.length > 0 && employeeProfile?.permissions?.canAssignTasks) {
+        $("subAdminHandoverBadge").textContent = handovers.length;
+        $("subAdminHandoverBadge").classList.remove("hidden");
+        $("mgrHandoverCard").classList.remove("hidden");
+        $("mgrHandoverBody").innerHTML = handovers.map((t) => `
+          <tr>
+            <td><strong>${escapeHtml(t.title)}</strong></td>
+            <td>${escapeHtml(t.reassignRequest.fromName || t.assignedToName)}</td>
+            <td><strong>${escapeHtml(t.reassignRequest.toName)}</strong></td>
+            <td style="font-size:12.5px;">${escapeHtml(t.reassignRequest.reason || "—")}</td>
+            <td>
+              <button class="btn btn-primary btn-sm mgr-approve-handover" data-id="${t.id}" data-loading-text="...">Transfer</button>
+              <button class="btn btn-outline btn-sm mgr-reject-handover" data-id="${t.id}" data-loading-text="...">Reject</button>
+            </td>
+          </tr>
+        `).join("");
+      } else {
+        $("subAdminHandoverBadge").classList.add("hidden");
+        $("mgrHandoverCard").classList.add("hidden");
+      }
+
+      const search = ($("mgrTaskSearch").value || "").toLowerCase().trim();
+      const st = $("mgrStatusFilter").value;
+      const filtered = allTeamTasks.filter((t) => {
+        if (st !== "All" && t.status !== st) return false;
+        if (search) {
+          const hay = `${t.assignedToName || ""} ${t.title || ""} ${t.employeeNote || ""}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        $("mgrAllTasksBody").innerHTML = `<tr><td colspan="6" class="empty-state">No matching team tasks.</td></tr>`;
+        return;
+      }
+
+      $("mgrAllTasksBody").innerHTML = filtered.map((t) => `
+        <tr>
+          <td><strong>${escapeHtml(t.assignedToName || "—")}</strong></td>
+          <td>
+            <strong>${escapeHtml(t.title)}</strong>
+            ${t.isDailyTask ? `<span class="badge badge-Daily" style="margin-left:4px;">Daily</span>` : ""}
+            ${t.archived ? `<span class="badge badge-Archived" style="margin-left:4px;">🔒</span>` : ""}
+          </td>
+          <td><span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span></td>
+          <td><span class="badge badge-${escapeHtml(t.status)}">${escapeHtml(t.status)}</span></td>
+          <td style="font-size:12.5px;">${escapeHtml(t.dueDate || "—")}</td>
+          <td style="font-size:12.5px; color:var(--muted);">${escapeHtml(t.employeeNote || "—")}</td>
+        </tr>
+      `).join("");
+    }
+
+    $("mgrTaskSearch").addEventListener("input", renderManagerTasks);
+    $("mgrStatusFilter").addEventListener("change", renderManagerTasks);
+
+    $("mgrAssignTaskForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const toUid = $("mgrTaskEmpSelect").value;
+      const toName = $("mgrTaskEmpSelect").options[$("mgrTaskEmpSelect").selectedIndex]?.text.split(" (")[0] || "Staff";
+      await withButtonLoading($("mgrAssignTaskBtn"), async () => {
+        await addDoc(collection(db, "tasks"), {
+          title: $("mgrTaskTitle").value.trim(),
+          description: $("mgrTaskDesc").value.trim(),
+          assignedTo: toUid,
+          assignedToName: toName,
+          priority: $("mgrTaskPriority").value,
+          dueDate: $("mgrTaskDue").value || "",
+          status: "Pending",
+          archived: false,
+          seenByEmployee: false,
+          employeeNote: "",
+          assignedBy: currentUser.uid,
+          assignedByName: employeeProfile.name || currentUser.email,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        });
+        $("mgrAssignTaskForm").reset();
+        showToast(`Task assigned to ${toName}!`);
+      });
+    });
+
+    $("mgrDailyTaskForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const toUid = $("mgrDailyEmpSelect").value;
+      const toName = $("mgrDailyEmpSelect").options[$("mgrDailyEmpSelect").selectedIndex]?.text.split(" (")[0] || "Staff";
+      const startDate = $("mgrDailyStart").value;
+      const endDate = $("mgrDailyEnd").value;
+      if (startDate > endDate) return showToast("End Date must be after Start Date.");
+      await withButtonLoading($("mgrDailyAssignBtn"), async () => {
+        const ref = await addDoc(collection(db, "daily_task_templates"), {
+          title: $("mgrDailyTitle").value.trim(),
+          description: $("mgrDailyDesc").value.trim(),
+          assignedTo: toUid,
+          assignedToName: toName,
+          priority: $("mgrDailyPriority").value,
+          startDate,
+          endDate,
+          active: true,
+          createdBy: currentUser.uid,
+          createdByName: employeeProfile.name || currentUser.email,
+          createdAt: new Date().toISOString()
+        });
+        const today = getTodayDateStr();
+        if (today >= startDate && today <= endDate) {
+          await setDoc(doc(db, "tasks", `daily_${ref.id}_${today}`), {
+            title: $("mgrDailyTitle").value.trim(),
+            description: $("mgrDailyDesc").value.trim(),
+            assignedTo: toUid,
+            assignedToName: toName,
+            priority: $("mgrDailyPriority").value,
+            dueDate: today,
+            status: "Pending",
+            archived: false,
+            isDailyTask: true,
+            dailyTemplateId: ref.id,
+            dailyDate: today,
+            seenByEmployee: false,
+            employeeNote: "",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          });
+        }
+        $("mgrDailyTaskForm").reset();
+        showToast(`Daily task created for ${toName}!`);
+      });
+    });
+
+    $("mgrHandoverBody").addEventListener("click", async (e) => {
+      const appBtn = e.target.closest(".mgr-approve-handover");
+      const rejBtn = e.target.closest(".mgr-reject-handover");
+      if (appBtn) {
+        const t = allTeamTasks.find((x) => x.id === appBtn.dataset.id);
+        if (!t || !t.reassignRequest) return;
+        await withButtonLoading(appBtn, async () => {
+          await updateDoc(doc(db, "tasks", t.id), {
+            assignedTo: t.reassignRequest.toUid,
+            assignedToName: t.reassignRequest.toName,
+            seenByEmployee: false,
+            reassignRequest: null,
+            updatedAt: new Date().toISOString()
+          });
+          showToast(`Transferred task to ${t.reassignRequest.toName}`);
+        });
+      } else if (rejBtn) {
+        await withButtonLoading(rejBtn, async () => {
+          await updateDoc(doc(db, "tasks", rejBtn.dataset.id), {
+            reassignRequest: null,
+            updatedAt: new Date().toISOString()
+          });
+          showToast("Handover request rejected.");
+        });
+      }
+    });
+
+    // ==================== LEAVE REQUESTS ====================
+    $("openLeaveModalBtn").addEventListener("click", () => {
+      $("leaveDateInput").value = getTodayDateStr();
+      $("leaveModal").classList.remove("hidden");
+    });
+    $("closeLeaveModalBtn").addEventListener("click", () => $("leaveModal").classList.add("hidden"));
+
+    $("leaveRequestForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      await withButtonLoading($("submitLeaveBtn"), async () => {
+        await addDoc(collection(db, "leave_requests"), {
+          uid: currentUser.uid,
+          employeeName: employeeProfile.name || currentUser.email,
+          date: $("leaveDateInput").value,
+          leaveType: $("leaveTypeInput").value,
+          reason: $("leaveReasonInput").value.trim(),
+          status: "Pending",
+          createdAt: new Date().toISOString()
+        });
+        $("leaveRequestForm").reset();
+        $("leaveModal").classList.add("hidden");
+        showToast("Leave request submitted to Admin!");
+      });
+    });
+
+    function subscribeMyLeaves(uid) {
+      if (unsubLeaves) unsubLeaves();
+      const q = query(collection(db, "leave_requests"), where("uid", "==", uid));
+      unsubLeaves = onSnapshot(q, (snap) => {
+        const rows = snap.docs.map((d) => d.data()).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        if (rows.length === 0) {
+          $("empLeaveBody").innerHTML = `<tr><td colspan="4" class="empty-state">No leave requests submitted yet.</td></tr>`;
+          return;
+        }
+        $("empLeaveBody").innerHTML = rows.map((r) => `
+          <tr>
+            <td><strong>${escapeHtml(r.date)}</strong></td>
+            <td>${escapeHtml(r.leaveType || "Leave")}</td>
+            <td style="font-size:13px;">${escapeHtml(r.reason || "—")}</td>
+            <td><span class="badge badge-${escapeHtml(r.status || "Pending")}">${escapeHtml(r.status || "Pending")}</span></td>
+          </tr>
+        `).join("");
+      }, () => {});
+    }
+
+    // ==================== ATTENDANCE & SALARY ====================
+    async function loadMyAttendance(monthStr) {
+      if (!currentUser) return;
+      const q = query(collection(db, "attendance"), where("uid", "==", currentUser.uid));
+      const snap = await getDocs(q);
+      const rows = snap.docs.map((d) => d.data())
+        .filter((r) => !monthStr || r.month === monthStr)
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      const curMonth = getCurrentMonthStr();
+      const presentCount = snap.docs.map((d) => d.data())
+        .filter((r) => r.month === curMonth && ["Present", "Late", "Half-Day"].includes(r.status)).length;
+      $("monthPresentCount").textContent = `${presentCount} days`;
+
+      if (rows.length === 0) {
+        $("empAttendanceBody").innerHTML = `<tr><td colspan="6" class="empty-state">No attendance records for this month.</td></tr>`;
+        return;
+      }
+      $("empAttendanceBody").innerHTML = rows.map((r) => {
+        let col5;
+        if (r.workType === "work_based") {
+          const pTxt = `Panel: ${formatMinutesHM(r.panelActiveMinutes || 0)}`;
+          const aTxt = r.manualWorkHours > 0 ? ` • +${r.manualWorkHours}h Added` : "";
+          col5 = `<span class="badge badge-WorkBased">${pTxt}${aTxt}</span>`;
+        } else {
+          const lateTxt = r.lateMinutes > 0 ? `<span class="badge badge-Late">${escapeHtml(formatLateDuration(r.lateMinutes))}</span>` : "";
+          const otTxt = r.overtimeHours > 0 ? `<span class="badge badge-Present">+${r.overtimeHours}h OT</span>` : "";
+          col5 = lateTxt || otTxt ? `${lateTxt} ${otTxt}` : `<span style="color:var(--muted); font-size:12px;">On Time</span>`;
+        }
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.date)}</strong></td>
+            <td>${escapeHtml(r.checkInDisplay || "—")}</td>
+            <td>${escapeHtml(r.checkOutDisplay || "—")}</td>
+            <td>${r.hoursWorked != null ? r.hoursWorked + "h" : "—"}</td>
+            <td>${col5}</td>
+            <td><span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+    $("empMonthFilter").value = getCurrentMonthStr();
+    $("empMonthFilter").addEventListener("change", (e) => loadMyAttendance(e.target.value));
+
+    async function loadMySalary(uid) {
+      const q = query(collection(db, "salary_payments"), where("uid", "==", uid));
+      const snap = await getDocs(q);
+      const rows = snap.docs.map((d) => d.data()).sort((a, b) => (b.month || "").localeCompare(a.month || ""));
+      if (rows.length === 0) {
+        $("empSalaryBody").innerHTML = `<tr><td colspan="5" class="empty-state">No salary records generated yet.</td></tr>`;
+        return;
+      }
+      $("empSalaryBody").innerHTML = rows.map((r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.month)}</strong></td>
+          <td>${r.presentDays || 0} P / ${r.halfDays || 0} H</td>
+          <td><strong>${OFFICE_CONFIG.currencySymbol}${Number(r.netPayable || 0).toLocaleString("en-IN")}</strong></td>
+          <td><span class="badge badge-${escapeHtml(r.status || "Pending")}">${escapeHtml(r.status || "Pending")}</span></td>
+          <td>${r.paidDate ? `${escapeHtml(r.paidDate)} (${escapeHtml(r.paymentMode || "—")})` : "—"}</td>
+        </tr>
+      `).join("");
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      cleanupAll();
+      if (!user) {
+        currentUser = null;
+        employeeProfile = null;
+        $("appView").classList.add("hidden");
+        $("loginView").classList.remove("hidden");
+        return;
+      }
+
+      currentUser = user;
+      const empSnap = await getDoc(doc(db, "employees", user.uid));
+      employeeProfile = empSnap.exists() ? empSnap.data() : { name: user.email.split("@")[0], role: "Staff", active: true };
+
+      if (employeeProfile.active === false) {
+        await signOut(auth);
+        $("loginError").textContent = "Your account is marked inactive. Contact Admin.";
+        $("loginError").classList.remove("hidden");
+        return;
+      }
+
+      $("loginView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      $("empGreeting").textContent = `Hi, ${employeeProfile.name}`;
+      $("empRoleText").textContent = `${employeeProfile.role || "Employee"} • ${user.email}`;
+
+      applyChatDisabledUI();
+      setupSubAdminUI();
+      startPresenceHeartbeat(user.uid);
+
+      // Live profile listener (reflects permission / workType / chatDisabled updates in real time)
+      unsubProfile = onSnapshot(doc(db, "employees", user.uid), (snap) => {
+        if (!snap.exists()) return;
+        employeeProfile = snap.data();
+        applyChatDisabledUI();
+        setupSubAdminUI();
+        if (todayAttRecord) updateTodayBanner(todayAttRecord);
+      }, () => {});
+
+      await ensureTodayAttendance(user, employeeProfile);
+      subscribePinnedInfo(user.uid);
+      subscribeMyTasks(user.uid);
+      subscribeMyDailyTemplates(user.uid);
+      subscribeChat(user.uid);
+      subscribeMyLeaves(user.uid);
+      loadMyAttendance($("empMonthFilter").value);
+      loadMySalary(user.uid);
+    });
+  </script>
+</body>
+</html>
