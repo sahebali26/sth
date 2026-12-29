@@ -180,25 +180,91 @@
     .kpi-card .num { font-size: 25px; font-weight: 700; color: var(--navy); margin-top: 6px; }
     .kpi-card .hint { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 
-    /* Tabs */
-    .tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; overflow-x: auto; }
+    /* Left Accordion Collapsible Sidebar Shell */
+    .admin-shell { display: flex; min-height: calc(100vh - 64px); position: relative; }
+    .admin-sidebar {
+      width: 248px; flex-shrink: 0;
+      background: #ffffff;
+      border-right: 1px solid var(--border);
+      padding: 16px 12px 24px;
+      display: flex; flex-direction: column; gap: 4px;
+      position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto;
+      z-index: 30; transition: transform 0.2s ease;
+    }
+    .admin-main { flex: 1; min-width: 0; max-width: 1260px; margin: 0 auto; padding: 20px 22px 44px; }
+    .sidebar-section-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 8px 10px 4px; }
     .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.14s;
+      width: 100%; background: transparent; border: 1px solid transparent;
+      padding: 9px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+      color: #334155; cursor: pointer; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: all 0.14s; font-family: inherit;
     }
     .tab-btn:hover { color: var(--navy); background: rgba(15, 41, 74, 0.05); }
     .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--gold); box-shadow: 0 3px 10px rgba(15, 41, 74, 0.16); }
+    .nav-accordion-btn {
+      width: 100%; background: rgba(15, 41, 74, 0.04); border: 1px solid var(--border);
+      padding: 9px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+      color: var(--navy); cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      margin-top: 6px; font-family: inherit; transition: background 0.14s;
+    }
+    .nav-accordion-btn:hover { background: rgba(15, 41, 74, 0.08); }
+    .nav-accordion-btn .chev { transition: transform 0.18s ease; font-size: 12px; }
+    .nav-accordion-btn:not(.open) .chev { transform: rotate(-90deg); }
+    .nav-accordion-children {
+      margin: 4px 0 4px 14px; padding-left: 10px;
+      border-left: 2px solid #cbd5e1;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .nav-accordion-children.collapsed { display: none; }
+    .nav-accordion-children .tab-btn { font-size: 13px; padding: 7px 10px; }
+    .mobile-menu-btn {
+      display: none; background: rgba(255,255,255,0.12); color: #fff;
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 8px;
+      padding: 6px 10px; font-size: 16px; cursor: pointer; line-height: 1;
+    }
+    .sidebar-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 25; }
+    @media (max-width: 960px) {
+      .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+      .admin-sidebar {
+        position: fixed; left: 0; top: 64px; bottom: 0; height: calc(100vh - 64px);
+        transform: translateX(-105%); box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+      }
+      .admin-sidebar.open { transform: translateX(0); }
+      .admin-main { padding: 16px 12px 36px; }
+    }
+    .badge-Missed { background: #ffe4e6; color: #be123c; border: 1px solid #fecdd3; }
+    .date-group-row td {
+      background: #f1f5f9 !important; color: var(--navy); font-weight: 700;
+      font-size: 12px; letter-spacing: 0.03em; text-transform: uppercase;
+      padding: 7px 12px !important; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1;
+    }
+    .task-link-btn {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;
+      padding: 3px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
+      background: #eff6ff; color: var(--navy-mid); border: 1px solid #bfdbfe;
+      text-decoration: none;
+    }
+    .task-link-btn:hover { background: #dbeafe; }
+    .msg-bubble { position: relative; padding-right: 28px; }
+    .msg-menu-wrap { position: absolute; top: 5px; right: 5px; }
+    .msg-menu-btn {
+      background: transparent; border: none; color: inherit; opacity: 0.65;
+      cursor: pointer; font-size: 14px; padding: 2px 5px; border-radius: 6px; line-height: 1;
+    }
+    .msg-menu-btn:hover { opacity: 1; background: rgba(0,0,0,0.08); }
+    .msg-menu-pop {
+      position: absolute; top: 22px; right: 0; z-index: 20;
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16); padding: 4px; min-width: 132px;
+    }
+    .msg-del-single-btn {
+      width: 100%; background: transparent; border: none; color: #be123c;
+      font-size: 12px; font-weight: 700; padding: 6px 8px; border-radius: 6px;
+      cursor: pointer; text-align: left; font-family: inherit;
+    }
+    .msg-del-single-btn:hover { background: #fff1f2; }
+    .range-filter-bar { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .card {
       background: var(--glass);
@@ -359,6 +425,7 @@
   <div id="appView" class="hidden">
     <header class="topbar">
       <div class="topbar-left">
+        <button type="button" id="sidebarToggleBtn" class="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
         <img id="topbarLogo" class="topbar-logo" alt="STH Logo" />
         <div>
           <h2 id="companyTitle">STH Employee Portal — Admin</h2>
@@ -384,7 +451,27 @@
       </div>
     </header>
 
-    <main class="container">
+    <div class="admin-shell">
+      <aside id="adminSidebar" class="admin-sidebar">
+        <div class="sidebar-section-label">Workspace</div>
+        <button class="tab-btn active" data-tab="overviewTab"><span>📊 Analytics &amp; Today</span></button>
+        <button class="tab-btn" data-tab="tasksTab"><span>✅ Tasks &amp; Archive</span><span id="handoverTabBadge" class="badge badge-High hidden">0</span></button>
+        <button class="tab-btn" data-tab="chatTab"><span>💬 Team Chat &amp; Monitor</span><span id="adminChatTabBadge" class="badge badge-High hidden">0</span></button>
+        <button class="tab-btn" data-tab="pinnedTab"><span>📌 Pinned Info &amp; Links</span></button>
+
+        <div class="sidebar-section-label" style="margin-top:6px;">People &amp; HR</div>
+        <button type="button" id="empAccordionBtn" class="nav-accordion-btn open">
+          <span>👥 Employees</span><span class="chev">▾</span>
+        </button>
+        <div id="empAccordionChildren" class="nav-accordion-children">
+          <button class="tab-btn" data-tab="employeesTab"><span>Directory &amp; Roles</span></button>
+          <button class="tab-btn" data-tab="attendanceTab"><span>Attendance &amp; Leaves</span><span id="leaveTabBadge" class="badge badge-High hidden">0</span></button>
+          <button class="tab-btn" data-tab="salaryTab"><span>Salary &amp; Payments</span></button>
+          <button class="tab-btn" data-tab="performanceTab"><span>Employee Performance</span></button>
+        </div>
+      </aside>
+      <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+      <main class="admin-main">
       <!-- KPI Cards -->
       <section class="kpi-grid fade-in">
         <div class="kpi-card">
@@ -409,16 +496,7 @@
         </div>
       </section>
 
-      <!-- Navigation Tabs -->
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="overviewTab">Analytics & Today</button>
-        <button class="tab-btn" data-tab="tasksTab">Tasks & Archive <span id="handoverTabBadge" class="badge badge-High hidden">0</span></button>
-        <button class="tab-btn" data-tab="attendanceTab">Attendance & Leaves <span id="leaveTabBadge" class="badge badge-High hidden">0</span></button>
-        <button class="tab-btn" data-tab="salaryTab">Salary & Payments</button>
-        <button class="tab-btn" data-tab="chatTab">Team Chat & Monitor <span id="adminChatTabBadge" class="badge badge-High hidden">0</span></button>
-        <button class="tab-btn" data-tab="pinnedTab">Pinned Info & Links</button>
-        <button class="tab-btn" data-tab="employeesTab">Employees</button>
-      </div>
+
 
       <!-- TAB 1: ANALYTICS & TODAY -->
       <section id="overviewTab" class="fade-in">
@@ -492,8 +570,11 @@
               <div class="form-group"><label>Task Title *</label><input type="text" id="taskTitleInput" placeholder="e.g. Pack Meesho orders" required /></div>
               <div class="form-group"><label>Priority</label><select id="taskPriorityInput"><option value="Medium">Medium</option><option value="High">High</option><option value="Low">Low</option></select></div>
               <div class="form-group"><label>Due Date</label><input type="date" id="taskDueDateInput" /></div>
+              <div class="form-group"><label>Due Time (Optional)</label><input type="time" id="taskDueTimeInput" /></div>
+              <div class="form-group"><label>Link URL (Optional)</label><input type="url" id="taskLinkUrlInput" placeholder="https://..." /></div>
+              <div class="form-group"><label>Link Button Name</label><input type="text" id="taskLinkLabelInput" placeholder="e.g. Open Sheet" /></div>
             </div>
-            <div class="form-group"><label>Task Details</label><textarea id="taskDescInput" rows="2" placeholder="Optional details or Drive link..."></textarea></div>
+            <div class="form-group"><label>Task Details</label><textarea id="taskDescInput" rows="2" placeholder="Optional details or instructions..."></textarea></div>
             <button type="submit" id="assignTaskBtn" class="btn btn-primary" data-loading-text="Assigning...">Assign Task & Notify</button>
           </form>
         </div>
@@ -512,6 +593,9 @@
               <div class="form-group"><label>Start Date *</label><input type="date" id="dailyTaskStartInput" required /></div>
               <div class="form-group"><label>End Date *</label><input type="date" id="dailyTaskEndInput" required /></div>
               <div class="form-group"><label>Priority</label><select id="dailyTaskPriorityInput"><option value="Medium">Medium</option><option value="High">High</option><option value="Low">Low</option></select></div>
+              <div class="form-group"><label>Due Time (Optional)</label><input type="time" id="dailyTaskDueTimeInput" /></div>
+              <div class="form-group"><label>Link URL (Optional)</label><input type="url" id="dailyTaskLinkUrlInput" placeholder="https://..." /></div>
+              <div class="form-group"><label>Link Button Name</label><input type="text" id="dailyTaskLinkLabelInput" placeholder="e.g. Open Sheet" /></div>
             </div>
             <div class="form-group"><label>Details</label><textarea id="dailyTaskDescInput" rows="2" placeholder="Optional daily checklist instructions..."></textarea></div>
             <button type="submit" id="assignDailyTaskBtn" class="btn btn-gold" data-loading-text="Scheduling...">Create Daily Recurring Task</button>
@@ -531,12 +615,26 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <input type="text" id="adminTaskSearch" class="search-input" placeholder="Search title, employee, note..." />
               <select id="filterTaskEmp" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;"></select>
+              <div class="range-filter-bar">
+                <select id="adminTaskRangeFilter" class="trend-select" aria-label="Task Date Range">
+                  <option value="all" selected>All Dates</option>
+                  <option value="month">This Month</option>
+                  <option value="7d">Last 7 Days</option>
+                  <option value="30d">Last 1 Month</option>
+                  <option value="custom">Custom Date</option>
+                </select>
+                <span id="adminTaskCustomDates" class="hidden" style="display:inline-flex; gap:4px; align-items:center;">
+                  <input type="date" id="adminTaskCustomStart" class="trend-date" />
+                  <input type="date" id="adminTaskCustomEnd" class="trend-date" />
+                </span>
+              </div>
               <select id="filterTaskStatus" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;">
                 <option value="Active">Active (Not Archived)</option>
                 <option value="Pending">Pending</option>
                 <option value="Overview">Overview</option>
                 <option value="Processing">Processing</option>
                 <option value="Completed">Completed (Not Archived)</option>
+                <option value="Missed">Missed (Daily Locked)</option>
                 <option value="Archived">Archived (Month-Wise)</option>
                 <option value="CompletedDaily">Completed Daily Tasks</option>
               </select>
@@ -572,6 +670,18 @@
             <h3>Monthly Attendance Log</h3>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <input type="text" id="adminAttSearch" class="search-input" placeholder="Search employee, date, status..." />
+              <div class="range-filter-bar">
+                <select id="adminAttRangeFilter" class="trend-select" aria-label="Attendance Range">
+                  <option value="month" selected>Selected Month</option>
+                  <option value="7d">Last 7 Days</option>
+                  <option value="30d">Last 1 Month</option>
+                  <option value="custom">Custom Date</option>
+                </select>
+                <span id="adminAttCustomDates" class="hidden" style="display:inline-flex; gap:4px; align-items:center;">
+                  <input type="date" id="adminAttCustomStart" class="trend-date" />
+                  <input type="date" id="adminAttCustomEnd" class="trend-date" />
+                </span>
+              </div>
               <select id="filterAttEmp" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;"></select>
               <button id="openManualAttBtn" class="btn btn-primary btn-sm">+ Add / Override</button>
               <button id="exportAttCsvBtn" class="btn btn-outline btn-sm">Export CSV</button>
@@ -710,7 +820,89 @@
           </div>
         </div>
       </section>
-    </main>
+      <!-- TAB 8: EMPLOYEE PERFORMANCE & AUTO/MANUAL SALARY CALCULATOR -->
+      <section id="performanceTab" class="hidden fade-in">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Employee Performance &amp; Overtime Salary Calculator</h3>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Inspect attendance, hours, late/overtime, completed vs missed tasks &amp; calculate final pay.</div>
+            </div>
+            <div class="range-filter-bar">
+              <select id="perfEmpSelect" class="trend-select" aria-label="Select Employee"></select>
+              <select id="perfRangeSelect" class="trend-select" aria-label="Performance Range">
+                <option value="month" selected>Selected Month</option>
+                <option value="7d">Last 7 Days</option>
+                <option value="30d">Last 1 Month</option>
+                <option value="custom">Custom Date</option>
+              </select>
+              <span id="perfCustomDates" class="hidden" style="display:inline-flex; gap:4px; align-items:center;">
+                <input type="date" id="perfCustomStart" class="trend-date" />
+                <input type="date" id="perfCustomEnd" class="trend-date" />
+              </span>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="margin-bottom:16px;">
+            <div class="kpi-card">
+              <label>Days Worked / Late</label>
+              <div class="num" id="perfKpiDays">0d</div>
+              <div class="hint" id="perfKpiLateHint">0 Late (0m) • 0 Half-Day</div>
+            </div>
+            <div class="kpi-card">
+              <label>Hours &amp; Overtime</label>
+              <div class="num" id="perfKpiHours">0h</div>
+              <div class="hint" id="perfKpiOtHint">+0h Overtime / Extra</div>
+            </div>
+            <div class="kpi-card">
+              <label>Tasks Completed</label>
+              <div class="num" id="perfKpiTasks">0</div>
+              <div class="hint" id="perfKpiTaskHint">0 Pending • 0 Missed Daily</div>
+            </div>
+            <div class="kpi-card">
+              <label>Auto Estimated Pay</label>
+              <div class="num" style="color:var(--green);" id="perfKpiAutoPay">₹0</div>
+              <div class="hint" id="perfKpiPayHint">Base ₹0 + OT ₹0</div>
+            </div>
+          </div>
+
+          <div class="two-col" style="margin-bottom:18px;">
+            <div class="card" style="margin-bottom:0; padding:16px;">
+              <h3 style="font-size:14.5px; color:var(--navy); margin-bottom:10px;">Daily Hours &amp; Overtime</h3>
+              <div class="chart-box"><canvas id="perfHoursChart"></canvas></div>
+            </div>
+            <div class="card" style="margin-bottom:0; padding:16px;">
+              <h3 style="font-size:14.5px; color:var(--navy); margin-bottom:10px;">Task Completion Breakdown</h3>
+              <div class="chart-box"><canvas id="perfTasksChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0; background:#f8fafc;">
+            <div class="card-header" style="margin-bottom:12px;">
+              <div>
+                <h3 style="font-size:15px;">Auto + Manual Final Salary Payment (<span id="perfCalcMonthLabel"></span>)</h3>
+                <div style="font-size:12px; color:var(--muted);">Auto-computed from attendance &amp; overtime rate; you can manually adjust any field before saving.</div>
+              </div>
+            </div>
+            <form id="perfSalaryForm">
+              <div class="form-grid">
+                <div class="form-group"><label>Auto Base Pay (₹)</label><input type="number" id="perfBasePay" readonly style="background:#eef2f6;" /></div>
+                <div class="form-group"><label>Overtime / Extra Pay (₹)</label><input type="number" id="perfOtPay" min="0" step="1" value="0" /></div>
+                <div class="form-group"><label>Bonus (₹)</label><input type="number" id="perfBonus" min="0" step="1" value="0" /></div>
+                <div class="form-group"><label>Deduction / Advance (₹)</label><input type="number" id="perfDeduction" min="0" step="1" value="0" /></div>
+                <div class="form-group"><label>Final Net Payable (₹) *</label><input type="number" id="perfNetPay" min="0" step="1" required style="font-weight:700; color:var(--navy);" /></div>
+                <div class="form-group"><label>Payment Status</label><select id="perfPayStatus"><option value="Pending">Pending</option><option value="Paid">Paid</option></select></div>
+                <div class="form-group"><label>Paid Date</label><input type="date" id="perfPaidDate" /></div>
+                <div class="form-group"><label>Mode (UPI / Cash / Bank)</label><input type="text" id="perfPayMode" placeholder="e.g. UPI" /></div>
+              </div>
+              <div class="form-group"><label>Payment Note</label><input type="text" id="perfPayNote" placeholder="Optional note on OT / manual adjustment..." /></div>
+              <button type="submit" id="savePerfSalaryBtn" class="btn btn-primary" data-loading-text="Saving...">Save Final Salary Payment</button>
+            </form>
+          </div>
+        </div>
+      </section>
+      </main>
+    </div>
   </div>
 
   <!-- MODAL: EDIT EMPLOYEE + DIRECT PASSWORD CHANGE -->
@@ -809,12 +1001,17 @@
         <div class="form-group"><label>Task Title</label><input type="text" id="editTaskTitle" required /></div>
         <div class="form-grid">
           <div class="form-group"><label>Assigned Employee</label><select id="editTaskEmp" required></select></div>
-          <div class="form-group"><label>Stage</label><select id="editTaskStatus"><option value="Pending">Pending</option><option value="Overview">Overview</option><option value="Processing">Processing</option><option value="Completed">Completed</option></select></div>
+          <div class="form-group"><label>Stage</label><select id="editTaskStatus"><option value="Pending">Pending</option><option value="Overview">Overview</option><option value="Processing">Processing</option><option value="Completed">Completed</option><option value="Missed">Missed (Daily Locked)</option></select></div>
         </div>
         <div class="form-grid">
           <div class="form-group"><label>Priority</label><select id="editTaskPriority"><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select></div>
           <div class="form-group"><label>Due Date</label><input type="date" id="editTaskDue" /></div>
+          <div class="form-group"><label>Due Time</label><input type="time" id="editTaskDueTime" /></div>
           <div class="form-group"><label>Archive Lock</label><select id="editTaskArchived"><option value="false">Unlocked</option><option value="true">Archived (Locked)</option></select></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label>Link URL (Optional)</label><input type="url" id="editTaskLinkUrl" placeholder="https://..." /></div>
+          <div class="form-group"><label>Link Button Name</label><input type="text" id="editTaskLinkLabel" placeholder="e.g. Open Sheet" /></div>
         </div>
         <div class="form-group"><label>Description</label><textarea id="editTaskDesc" rows="2"></textarea></div>
         <div class="form-group"><label>Employee Note</label><input type="text" id="editTaskNote" /></div>
@@ -899,7 +1096,8 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
       firebaseConfig, OFFICE_CONFIG, isAdminEmail, getTodayDateStr, getCurrentMonthStr,
-      formatMonthLabel, formatTime12h, formatMinutesHM, isUserOnline, enumerateDateRange,
+      getDateRangeBounds, getFriendlyDateLabel, isDailyTaskMissed,
+      formatMonthLabel, formatTime12h, formatHHMM12h, formatMinutesHM, isUserOnline, enumerateDateRange,
       computeShiftHours, formatShiftRange, formatLateDuration,
       escapeHtml, safeUrl, withButtonLoading
     } from "./firebase-config.js";
@@ -945,6 +1143,8 @@
 
     let unsubEmp = null, unsubAtt = null, unsubTasks = null, unsubSal = null, unsubPin = null, unsubMsgs = null, unsubLeaves = null;
     let trendChartInstance = null, attChartInstance = null, taskChartInstance = null;
+    let perfHoursChartInstance = null, perfTasksChartInstance = null;
+    const BASE_ADMIN_TITLE = document.title || "STH Employee Portal — Admin";
 
     function showToast(msg) {
       const t = $("toast");
@@ -960,13 +1160,37 @@
       return employees.find((e) => e.uid === uid)?.name || uid.slice(0, 6);
     }
 
-    // Tabs
+    // Sidebar Navigation & Accordion
+    const ALL_ADMIN_TABS = ["overviewTab", "tasksTab", "attendanceTab", "salaryTab", "chatTab", "pinnedTab", "employeesTab", "performanceTab"];
+    const EMP_SUB_TABS = ["employeesTab", "attendanceTab", "salaryTab", "performanceTab"];
+
+    function closeMobileSidebar() {
+      $("adminSidebar").classList.remove("open");
+      $("sidebarBackdrop").classList.add("hidden");
+    }
+    $("sidebarToggleBtn").addEventListener("click", () => {
+      const opening = !$("adminSidebar").classList.contains("open");
+      $("adminSidebar").classList.toggle("open", opening);
+      $("sidebarBackdrop").classList.toggle("hidden", !opening);
+    });
+    $("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
+    $("empAccordionBtn").addEventListener("click", () => {
+      $("empAccordionBtn").classList.toggle("open");
+      $("empAccordionChildren").classList.toggle("collapsed");
+    });
+
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        ["overviewTab", "tasksTab", "attendanceTab", "salaryTab", "chatTab", "pinnedTab", "employeesTab"].forEach((id) => $(id).classList.add("hidden"));
+        ALL_ADMIN_TABS.forEach((id) => $(id).classList.add("hidden"));
         $(btn.dataset.tab).classList.remove("hidden");
+        if (EMP_SUB_TABS.includes(btn.dataset.tab)) {
+          $("empAccordionBtn").classList.add("open");
+          $("empAccordionChildren").classList.remove("collapsed");
+        }
+        if (btn.dataset.tab === "performanceTab") renderPerformanceTab();
+        closeMobileSidebar();
       });
     });
 
@@ -1057,26 +1281,49 @@
       }
     }
 
+    let adminAudioCtx = null;
+    function unlockAdminAudio() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!adminAudioCtx) adminAudioCtx = new AC();
+        if (adminAudioCtx.state === "suspended") adminAudioCtx.resume().catch(() => {});
+      } catch (_) {}
+    }
+    document.addEventListener("click", unlockAdminAudio, { passive: true });
+    document.addEventListener("keydown", unlockAdminAudio, { passive: true });
+
     function playAdminPing() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        unlockAdminAudio();
+        if (!adminAudioCtx) return;
+        const osc = adminAudioCtx.createOscillator();
+        const gain = adminAudioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(840, ctx.currentTime);
-        gain.gain.setValueAtTime(0.11, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.30);
+        osc.frequency.setValueAtTime(840, adminAudioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, adminAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, adminAudioCtx.currentTime + 0.30);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(adminAudioCtx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.30);
+        osc.stop(adminAudioCtx.currentTime + 0.30);
       } catch (_) {}
     }
 
-    function sendAdminDesktopNotif(title, body) {
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification(title, { body, icon: OFFICE_CONFIG.logoUrl });
-      }
+    function sendAdminDesktopNotif(title, body, tag = "sth-admin-alert") {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        const n = new Notification(title, {
+          body: String(body || "").slice(0, 140),
+          icon: OFFICE_CONFIG.logoUrl,
+          tag,
+          renotify: true
+        });
+        n.onclick = () => {
+          try { window.focus(); } catch (_) {}
+          n.close();
+        };
+      } catch (_) {}
     }
 
     $("adminEnableAlertsBtn").addEventListener("click", async () => {
@@ -1116,8 +1363,10 @@
       if (total > 0) {
         $("adminNotifBadge").textContent = total > 99 ? "99+" : total;
         $("adminNotifBadge").classList.remove("hidden");
+        document.title = `(${total}) ${BASE_ADMIN_TITLE}`;
       } else {
         $("adminNotifBadge").classList.add("hidden");
+        document.title = BASE_ADMIN_TITLE;
       }
 
       if (unreadMsgs.length > 0) {
@@ -1186,6 +1435,13 @@
       unsubTasks = onSnapshot(collection(db, "tasks"), (snap) => {
         allTasks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         allTasks.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        const todayStr = getTodayDateStr();
+        const nowIso = new Date().toISOString();
+        allTasks.forEach((t) => {
+          if (isDailyTaskMissed(t, todayStr) && (t.status !== "Missed" || !t.locked)) {
+            updateDoc(doc(db, "tasks", t.id), { status: "Missed", locked: true, updatedAt: nowIso }).catch(() => {});
+          }
+        });
         const pendingH = allTasks.filter((t) => t.reassignRequest && t.reassignRequest.status === "Pending");
         if (initialHandoverDone) {
           const fresh = pendingH.filter((t) => !knownHandoverKeys.has(`${t.id}_${t.reassignRequest.requestedAt}`));
@@ -1215,10 +1471,10 @@
           if (fresh.length > 0) {
             const last = fresh[fresh.length - 1];
             const chatTabActive = !$("chatTab").classList.contains("hidden");
-            if (!chatTabActive || selectedDirectUid !== last.senderUid) {
+            if (document.hidden || !chatTabActive || selectedDirectUid !== last.senderUid) {
               playAdminPing();
               showToast(`Message from ${last.senderName || getEmployeeName(last.senderUid)}`);
-              sendAdminDesktopNotif(`Chat: ${last.senderName || "Employee"}`, last.text);
+              sendAdminDesktopNotif(`Chat: ${last.senderName || "Employee"}`, last.text, `chat-${last.senderUid}`);
             }
           }
         }
@@ -1287,6 +1543,9 @@
       $("filterAttEmp").innerHTML = filterOpts;
       $("pinTargetEmp").innerHTML = pinOpts;
       $("editPinTarget").innerHTML = pinOpts;
+      const prevPerf = $("perfEmpSelect").value;
+      $("perfEmpSelect").innerHTML = allEmpOpts || `<option value="">Add an employee first</option>`;
+      if (prevPerf && employees.some((e) => e.uid === prevPerf)) $("perfEmpSelect").value = prevPerf;
     }
 
     function computeSalaryRows() {
@@ -1308,7 +1567,10 @@
         const saved = monthSalaries[emp.uid] || {};
         const deduction = Number(saved.deductionOrAdvance || 0);
         const bonus = Number(saved.bonus || 0);
-        const netPayable = Math.max(0, autoCalc - deduction + bonus);
+        const otPay = Number(saved.overtimePay || 0);
+        const netPayable = saved.manualNetOverride != null
+          ? Math.max(0, Number(saved.manualNetOverride))
+          : Math.max(0, autoCalc + otPay - deduction + bonus);
 
         return {
           emp, empWorkDays, present, late, half, totalLateMins, totalOtHours, effectiveDays, autoCalc, deduction, bonus, netPayable,
@@ -1328,9 +1590,11 @@
       $("kpiTodayPresent").textContent = `${presentToday} / ${activeEmps.length}`;
       $("kpiTodayLate").textContent = `${lateToday} Late today`;
 
-      const pendingTasks = allTasks.filter((t) => t.status === "Pending" && !t.archived).length;
+      const isMissed = (t) => t.status === "Missed" || isDailyTaskMissed(t, today);
+      const pendingTasks = allTasks.filter((t) => t.status === "Pending" && !t.archived && !isMissed(t)).length;
       const completedTasks = allTasks.filter((t) => t.status === "Completed").length;
-      $("kpiActiveTasks").textContent = `${allTasks.filter((t) => t.status !== "Completed" && !t.archived).length} Active`;
+      const activeNonMissed = allTasks.filter((t) => t.status !== "Completed" && !t.archived && !isMissed(t)).length;
+      $("kpiActiveTasks").textContent = `${activeNonMissed} Active`;
       $("kpiTaskBreakdown").textContent = `${pendingTasks} Pending • ${completedTasks} Completed`;
 
       const salRows = computeSalaryRows();
@@ -1360,6 +1624,7 @@
       renderAdminChatSidebar();
       renderHandoverRequests();
       renderDailyTaskTemplates();
+      if (!$("performanceTab").classList.contains("hidden")) renderPerformanceTab();
       renderAdminNotifications();
     }
 
@@ -1683,15 +1948,64 @@
       });
     }
 
-    // ==================== TASKS & MONTH-WISE ARCHIVE (WITH SEARCH) ====================
+    // ==================== TASKS & DATE-WISE TRACKER (WITH MISSED DAILY LOCK & LINKS) ====================
+    function getTaskRefDate(t) {
+      return t.dailyDate || t.dueDate || (t.createdAt || "").slice(0, 10) || getTodayDateStr();
+    }
+
+    function renderAdminTaskRowHtml(t, today) {
+      const missed = t.status === "Missed" || isDailyTaskMissed(t, today);
+      const dispStatus = missed ? "Missed" : (t.status || "Pending");
+      const dueTimeTxt = t.dueTime ? ` • ${formatHHMM12h(t.dueTime)}` : "";
+      const linkHtml = t.linkUrl
+        ? `<div><a class="task-link-btn" href="${escapeHtml(safeUrl(t.linkUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.linkLabel || "Open Link")} ↗</a></div>`
+        : "";
+      const dailyBadge = t.isDailyTask ? ` <span class="badge badge-WorkBased" style="font-size:10px;">Daily</span>` : "";
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHtml(t.title)}</strong>${dailyBadge}
+            ${t.description ? `<div style="font-size:12px; color:var(--muted);">${escapeHtml(t.description)}</div>` : ""}
+            ${linkHtml}
+          </td>
+          <td>${escapeHtml(t.assignedToName || "—")}</td>
+          <td><span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span></td>
+          <td>${escapeHtml(t.dueDate || t.dailyDate || "—")}${escapeHtml(dueTimeTxt)}</td>
+          <td><span class="badge badge-${escapeHtml(dispStatus)}">${missed ? "🔒 Missed" : escapeHtml(dispStatus)}</span></td>
+          <td style="font-size:12.5px;">${escapeHtml(t.employeeNote || "—")}</td>
+          <td>
+            <div class="action-group">
+              <button class="btn btn-outline btn-sm edit-task-btn" data-id="${t.id}">Edit</button>
+              <button class="btn btn-outline btn-sm del-task-btn" data-id="${t.id}" style="color:var(--rose);">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
     function renderTasksTable() {
       const empFilter = $("filterTaskEmp").value;
       const statusFilter = $("filterTaskStatus").value;
+      const rangeMode = $("adminTaskRangeFilter").value;
       const search = ($("adminTaskSearch").value || "").toLowerCase().trim();
+      const today = getTodayDateStr();
 
-      const matchesSearch = (t) => {
-        if (!search) return true;
-        return `${t.title || ""} ${t.description || ""} ${t.assignedToName || ""} ${t.employeeNote || ""}`.toLowerCase().includes(search);
+      let rangeBounds = null;
+      if (rangeMode !== "all") {
+        rangeBounds = getDateRangeBounds(rangeMode, $("adminTaskCustomStart").value, $("adminTaskCustomEnd").value, selectedMonth);
+      }
+
+      const matchesCommon = (t) => {
+        if (empFilter && empFilter !== "All" && t.assignedTo !== empFilter) return false;
+        if (rangeBounds) {
+          const d = getTaskRefDate(t);
+          if (d < rangeBounds.start || d > rangeBounds.end) return false;
+        }
+        if (search) {
+          const hay = `${t.title || ""} ${t.description || ""} ${t.assignedToName || ""} ${t.employeeNote || ""}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
       };
 
       if (statusFilter === "Archived" || statusFilter === "CompletedDaily") {
@@ -1701,12 +2015,11 @@
         const archived = allTasks.filter((t) =>
           t.archived &&
           (onlyDaily ? t.isDailyTask === true : t.isDailyTask !== true) &&
-          (empFilter === "All" || !empFilter || t.assignedTo === empFilter) &&
-          matchesSearch(t)
+          matchesCommon(t)
         );
         const groups = {};
         archived.forEach((t) => {
-          const ym = t.completedMonth || (t.archivedAt || t.updatedAt || getTodayDateStr()).slice(0, 7);
+          const ym = t.completedMonth || (t.archivedAt || t.updatedAt || today).slice(0, 7);
           if (!groups[ym]) groups[ym] = [];
           groups[ym].push(t);
         });
@@ -1727,7 +2040,11 @@
                 <tbody>
                   ${groups[ym].map((t) => `
                     <tr>
-                      <td><strong>${escapeHtml(t.title)}</strong>${t.description ? `<div style="font-size:12px; color:var(--muted);">${escapeHtml(t.description)}</div>` : ""}</td>
+                      <td>
+                        <strong>${escapeHtml(t.title)}</strong>
+                        ${t.description ? `<div style="font-size:12px; color:var(--muted);">${escapeHtml(t.description)}</div>` : ""}
+                        ${t.linkUrl ? `<div><a class="task-link-btn" href="${escapeHtml(safeUrl(t.linkUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.linkLabel || "Open Link")} ↗</a></div>` : ""}
+                      </td>
                       <td>${escapeHtml(t.assignedToName || "—")}</td>
                       <td><span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span></td>
                       <td>${escapeHtml((t.completedAt || t.archivedAt || "").slice(0, 10) || "—")}</td>
@@ -1746,11 +2063,14 @@
       $("adminArchivedContainer").classList.add("hidden");
       $("adminTaskTableWrap").classList.remove("hidden");
 
+      const isMissed = (t) => t.status === "Missed" || isDailyTaskMissed(t, today);
       const filtered = allTasks.filter((t) => {
         if (t.archived) return false;
-        if (empFilter && empFilter !== "All" && t.assignedTo !== empFilter) return false;
+        if (!matchesCommon(t)) return false;
+        if (statusFilter === "Missed") return isMissed(t);
+        if (isMissed(t)) return false; // Never crowd Active/Pending with missed daily tasks
         if (statusFilter !== "Active" && t.status !== statusFilter) return false;
-        return matchesSearch(t);
+        return true;
       });
 
       if (filtered.length === 0) {
@@ -1758,26 +2078,52 @@
         return;
       }
 
-      $("adminTasksBody").innerHTML = filtered.map((t) => `
-        <tr>
-          <td><strong>${escapeHtml(t.title)}</strong>${t.description ? `<div style="font-size:12px; color:var(--muted);">${escapeHtml(t.description)}</div>` : ""}</td>
-          <td>${escapeHtml(t.assignedToName || "—")}</td>
-          <td><span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span></td>
-          <td>${escapeHtml(t.dueDate || "—")}</td>
-          <td><span class="badge badge-${escapeHtml(t.status)}">${escapeHtml(t.status)}</span></td>
-          <td style="font-size:12.5px;">${escapeHtml(t.employeeNote || "—")}</td>
-          <td>
-            <div class="action-group">
-              <button class="btn btn-outline btn-sm edit-task-btn" data-id="${t.id}">Edit</button>
-              <button class="btn btn-outline btn-sm del-task-btn" data-id="${t.id}" style="color:var(--rose);">Delete</button>
-            </div>
-          </td>
-        </tr>
-      `).join("");
+      const rowsHtml = [];
+      const pushDateGrouped = (list, prefixLabel) => {
+        const byDate = {};
+        list.forEach((t) => {
+          const d = getTaskRefDate(t);
+          if (!byDate[d]) byDate[d] = [];
+          byDate[d].push(t);
+        });
+        Object.keys(byDate).sort((a, b) => b.localeCompare(a)).forEach((d) => {
+          const label = prefixLabel ? `${prefixLabel} — ${getFriendlyDateLabel(d, today)}` : getFriendlyDateLabel(d, today);
+          rowsHtml.push(`<tr class="date-group-row"><td colspan="7">${escapeHtml(label)} (${byDate[d].length})</td></tr>`);
+          byDate[d].forEach((t) => rowsHtml.push(renderAdminTaskRowHtml(t, today)));
+        });
+      };
+
+      if (statusFilter === "Active") {
+        const todayList = filtered.filter((t) => getTaskRefDate(t) === today && t.status !== "Completed");
+        const prevPending = filtered.filter((t) => getTaskRefDate(t) !== today && t.status !== "Completed");
+        const completedList = filtered.filter((t) => t.status === "Completed");
+        if (todayList.length) {
+          rowsHtml.push(`<tr class="date-group-row"><td colspan="7">📌 Today's Tasks — ${escapeHtml(today)} (${todayList.length})</td></tr>`);
+          todayList.forEach((t) => rowsHtml.push(renderAdminTaskRowHtml(t, today)));
+        }
+        if (prevPending.length) pushDateGrouped(prevPending, "⏳ Pending");
+        if (completedList.length) pushDateGrouped(completedList, "✅ Completed");
+      } else {
+        pushDateGrouped(filtered, statusFilter === "Missed" ? "🔒 Missed Daily" : "");
+      }
+
+      $("adminTasksBody").innerHTML = rowsHtml.join("");
     }
     $("filterTaskEmp").addEventListener("change", renderTasksTable);
     $("filterTaskStatus").addEventListener("change", renderTasksTable);
     $("adminTaskSearch").addEventListener("input", renderTasksTable);
+    $("adminTaskRangeFilter").addEventListener("change", () => {
+      const isCust = $("adminTaskRangeFilter").value === "custom";
+      $("adminTaskCustomDates").classList.toggle("hidden", !isCust);
+      if (isCust && !$("adminTaskCustomStart").value) {
+        const b = getDateRangeBounds("7d");
+        $("adminTaskCustomStart").value = b.start;
+        $("adminTaskCustomEnd").value = b.end;
+      }
+      renderTasksTable();
+    });
+    $("adminTaskCustomStart").addEventListener("change", renderTasksTable);
+    $("adminTaskCustomEnd").addEventListener("change", renderTasksTable);
 
     $("assignTaskForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1792,8 +2138,12 @@
           assignedToName: emp.name,
           priority: $("taskPriorityInput").value,
           dueDate: $("taskDueDateInput").value,
+          dueTime: $("taskDueTimeInput").value || "",
+          linkUrl: $("taskLinkUrlInput").value.trim(),
+          linkLabel: $("taskLinkLabelInput").value.trim(),
           status: "Pending",
           archived: false,
+          locked: false,
           seenByEmployee: false,
           employeeNote: "",
           createdAt: new Date().toISOString(),
@@ -1815,6 +2165,9 @@
         $("editTaskStatus").value = t.status || "Pending";
         $("editTaskPriority").value = t.priority || "Medium";
         $("editTaskDue").value = t.dueDate || "";
+        $("editTaskDueTime").value = t.dueTime || "";
+        $("editTaskLinkUrl").value = t.linkUrl || "";
+        $("editTaskLinkLabel").value = t.linkLabel || "";
         $("editTaskArchived").value = t.archived ? "true" : "false";
         $("editTaskDesc").value = t.description || "";
         $("editTaskNote").value = t.employeeNote || "";
@@ -1845,8 +2198,12 @@
           assignedTo: uid,
           assignedToName: emp ? emp.name : "",
           status: newStatus,
+          locked: newStatus === "Missed",
           priority: $("editTaskPriority").value,
           dueDate: $("editTaskDue").value,
+          dueTime: $("editTaskDueTime").value || "",
+          linkUrl: $("editTaskLinkUrl").value.trim(),
+          linkLabel: $("editTaskLinkLabel").value.trim(),
           archived: isArch,
           description: $("editTaskDesc").value.trim(),
           employeeNote: $("editTaskNote").value.trim(),
@@ -1987,11 +2344,14 @@
         const title = $("dailyTaskTitleInput").value.trim();
         const description = $("dailyTaskDescInput").value.trim();
         const priority = $("dailyTaskPriorityInput").value;
+        const dueTime = $("dailyTaskDueTimeInput").value || "";
+        const linkUrl = $("dailyTaskLinkUrlInput").value.trim();
+        const linkLabel = $("dailyTaskLinkLabelInput").value.trim();
         const ref = await addDoc(collection(db, "daily_task_templates"), {
           title, description,
           assignedTo: uid,
           assignedToName: emp?.name || "",
-          priority, startDate, endDate, active: true,
+          priority, dueTime, linkUrl, linkLabel, startDate, endDate, active: true,
           createdBy: "ADMIN", createdByName: "Admin",
           createdAt: new Date().toISOString()
         });
@@ -2001,7 +2361,8 @@
             title, description,
             assignedTo: uid,
             assignedToName: emp?.name || "",
-            priority, dueDate: today, status: "Pending", archived: false,
+            priority, dueDate: today, dueTime, linkUrl, linkLabel,
+            status: "Pending", archived: false, locked: false,
             isDailyTask: true, dailyTemplateId: ref.id, dailyDate: today,
             seenByEmployee: false, employeeNote: "",
             createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
@@ -2089,11 +2450,17 @@
     });
     $("closeDailyReportBtn").addEventListener("click", () => $("dailyReportModal").classList.add("hidden"));
 
-    // ==================== ATTENDANCE (WITH SEARCH) ====================
+    // ==================== ATTENDANCE (DATE-WISE + RANGE FILTER) ====================
     function renderAttendanceTable() {
       const empFilter = $("filterAttEmp").value;
+      const rangeMode = $("adminAttRangeFilter").value;
       const search = ($("adminAttSearch").value || "").toLowerCase().trim();
-      const filtered = monthAttendance.filter((a) => {
+      const today = getTodayDateStr();
+      const bounds = getDateRangeBounds(rangeMode, $("adminAttCustomStart").value, $("adminAttCustomEnd").value, selectedMonth);
+
+      const sourceList = rangeMode === "month" ? monthAttendance : allAttendance;
+      const filtered = sourceList.filter((a) => {
+        if (a.date < bounds.start || a.date > bounds.end) return false;
         if (empFilter && empFilter !== "All" && a.uid !== empFilter) return false;
         if (search) {
           const hay = `${a.date || ""} ${a.employeeName || ""} ${a.status || ""} ${a.locationNote || ""}`.toLowerCase();
@@ -2102,31 +2469,53 @@
         return true;
       });
       if (filtered.length === 0) {
-        $("adminAttendanceBody").innerHTML = `<tr><td colspan="9" class="empty-state">No attendance entries found for ${selectedMonth}.</td></tr>`;
+        $("adminAttendanceBody").innerHTML = `<tr><td colspan="9" class="empty-state">No attendance entries found for selected range.</td></tr>`;
         return;
       }
-      $("adminAttendanceBody").innerHTML = filtered.map((a) => {
-        const isWB = a.workType === "work_based";
-        const lateB = !isWB && a.lateMinutes > 0 ? `<span class="badge badge-Late">${escapeHtml(formatLateDuration(a.lateMinutes))}</span>` : "";
-        const otB = !isWB && a.overtimeHours > 0 ? `<span class="badge badge-Present">+${a.overtimeHours}h OT</span>` : "";
-        const wbB = isWB ? `<span class="badge badge-WorkBased">Panel: ${formatMinutesHM(a.panelActiveMinutes || 0)}${a.manualWorkHours > 0 ? ` • +${a.manualWorkHours}h` : ""}</span>` : "";
-        return `
-          <tr>
-            <td><strong>${escapeHtml(a.date)}</strong></td>
-            <td>${escapeHtml(a.employeeName || "—")}</td>
-            <td>${escapeHtml(a.checkInDisplay || "—")}</td>
-            <td>${escapeHtml(a.checkOutDisplay || "—")}</td>
-            <td>${a.hoursWorked != null ? a.hoursWorked + "h" : "—"}</td>
-            <td>${wbB || (lateB || otB ? `${lateB} ${otB}` : "—")}</td>
-            <td><span class="badge badge-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span></td>
-            <td style="font-size:12px; color:var(--muted);">${escapeHtml(a.locationNote || "—")}</td>
-            <td><div class="action-group"><button class="btn btn-outline btn-sm edit-att-btn" data-id="${a.id}">Edit</button><button class="btn btn-outline btn-sm del-att-btn" data-id="${a.id}" style="color:var(--rose);">Delete</button></div></td>
-          </tr>
-        `;
-      }).join("");
+      const byDate = {};
+      filtered.forEach((a) => {
+        if (!byDate[a.date]) byDate[a.date] = [];
+        byDate[a.date].push(a);
+      });
+      const rowsHtml = [];
+      Object.keys(byDate).sort((a, b) => b.localeCompare(a)).forEach((d) => {
+        rowsHtml.push(`<tr class="date-group-row"><td colspan="9">📅 ${escapeHtml(getFriendlyDateLabel(d, today))} (${byDate[d].length})</td></tr>`);
+        byDate[d].forEach((a) => {
+          const isWB = a.workType === "work_based";
+          const lateB = !isWB && a.lateMinutes > 0 ? `<span class="badge badge-Late">${escapeHtml(formatLateDuration(a.lateMinutes))}</span>` : "";
+          const otB = !isWB && a.overtimeHours > 0 ? `<span class="badge badge-Present">+${a.overtimeHours}h OT</span>` : "";
+          const wbB = isWB ? `<span class="badge badge-WorkBased">Panel: ${formatMinutesHM(a.panelActiveMinutes || 0)}${a.manualWorkHours > 0 ? ` • +${a.manualWorkHours}h` : ""}</span>` : "";
+          rowsHtml.push(`
+            <tr>
+              <td><strong>${escapeHtml(a.date)}</strong></td>
+              <td>${escapeHtml(a.employeeName || "—")}</td>
+              <td>${escapeHtml(a.checkInDisplay || "—")}</td>
+              <td>${escapeHtml(a.checkOutDisplay || "—")}</td>
+              <td>${a.hoursWorked != null ? a.hoursWorked + "h" : "—"}</td>
+              <td>${wbB || (lateB || otB ? `${lateB} ${otB}` : "—")}</td>
+              <td><span class="badge badge-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span></td>
+              <td style="font-size:12px; color:var(--muted);">${escapeHtml(a.locationNote || "—")}</td>
+              <td><div class="action-group"><button class="btn btn-outline btn-sm edit-att-btn" data-id="${a.id}">Edit</button><button class="btn btn-outline btn-sm del-att-btn" data-id="${a.id}" style="color:var(--rose);">Delete</button></div></td>
+            </tr>
+          `);
+        });
+      });
+      $("adminAttendanceBody").innerHTML = rowsHtml.join("");
     }
     $("filterAttEmp").addEventListener("change", renderAttendanceTable);
     $("adminAttSearch").addEventListener("input", renderAttendanceTable);
+    $("adminAttRangeFilter").addEventListener("change", () => {
+      const isCust = $("adminAttRangeFilter").value === "custom";
+      $("adminAttCustomDates").classList.toggle("hidden", !isCust);
+      if (isCust && !$("adminAttCustomStart").value) {
+        const b = getDateRangeBounds("7d");
+        $("adminAttCustomStart").value = b.start;
+        $("adminAttCustomEnd").value = b.end;
+      }
+      renderAttendanceTable();
+    });
+    $("adminAttCustomStart").addEventListener("change", renderAttendanceTable);
+    $("adminAttCustomEnd").addEventListener("change", renderAttendanceTable);
 
     $("openManualAttBtn").addEventListener("click", () => {
       $("attModalTitle").textContent = "Add / Override Attendance";
@@ -2140,7 +2529,7 @@
     $("adminAttendanceBody").addEventListener("click", async (e) => {
       const id = e.target.dataset.id;
       if (e.target.classList.contains("edit-att-btn")) {
-        const a = monthAttendance.find((x) => x.id === id);
+        const a = allAttendance.find((x) => x.id === id);
         if (!a) return;
         $("attModalTitle").textContent = `Edit Attendance — ${a.employeeName}`;
         $("manualAttEmp").value = a.uid;
@@ -2190,7 +2579,8 @@
         $("salaryTableBody").innerHTML = `<tr><td colspan="9" class="empty-state">No active employees found.</td></tr>`;
         return;
       }
-      $("salaryTableBody").innerHTML = salRows.map((r) => `
+      const headerRow = `<tr class="date-group-row"><td colspan="9">💰 ${escapeHtml(formatMonthLabel(selectedMonth))} — ${salRows.length} Employees</td></tr>`;
+      $("salaryTableBody").innerHTML = headerRow + salRows.map((r) => `
         <tr>
           <td><strong>${escapeHtml(r.emp.name)}</strong><div style="font-size:12px; color:var(--muted);">${escapeHtml(r.emp.role)}</div></td>
           <td>${CUR}${Number(r.emp.salary || 0).toLocaleString("en-IN")} / ${r.emp.salaryType === "daily" ? "day" : `${r.empWorkDays}d mo`}</td>
@@ -2421,6 +2811,12 @@
         const isMine = chatMode === "direct" && m.senderUid === "ADMIN";
         return `
           <div class="msg-bubble ${isMine ? "msg-mine" : "msg-other"}">
+            <div class="msg-menu-wrap">
+              <button type="button" class="msg-menu-btn" title="Message options" aria-label="Message options">⋮</button>
+              <div class="msg-menu-pop hidden">
+                <button type="button" class="msg-del-single-btn" data-msg-id="${m.id}">🗑 Delete Message</button>
+              </div>
+            </div>
             <div>${escapeHtml(m.text)}</div>
             <div class="msg-meta"><strong>${escapeHtml(m.senderName || getEmployeeName(m.senderUid))}</strong> → ${escapeHtml(m.receiverName || getEmployeeName(m.receiverUid))} • ${m.createdAt ? formatTime12h(new Date(m.createdAt)) : ""}${isMine ? renderAdminTicks(m, empOnline) : ""}</div>
           </div>
@@ -2428,6 +2824,33 @@
       }).join("");
       box.scrollTop = box.scrollHeight;
     }
+
+    $("adminChatBox").addEventListener("click", async (e) => {
+      const menuBtn = e.target.closest(".msg-menu-btn");
+      if (menuBtn) {
+        e.stopPropagation();
+        const pop = menuBtn.nextElementSibling;
+        const wasHidden = pop.classList.contains("hidden");
+        $("adminChatBox").querySelectorAll(".msg-menu-pop").forEach((p) => p.classList.add("hidden"));
+        if (wasHidden) pop.classList.remove("hidden");
+        return;
+      }
+      const delBtn = e.target.closest(".msg-del-single-btn");
+      if (delBtn) {
+        e.stopPropagation();
+        const msgId = delBtn.dataset.msgId;
+        if (!msgId || !confirm("Permanently delete this message?")) return;
+        try {
+          await deleteDoc(doc(db, "messages", msgId));
+          showToast("Message deleted");
+        } catch (err) {
+          showToast("Delete failed: " + err.message);
+        }
+      }
+    });
+    document.addEventListener("click", () => {
+      $("adminChatBox")?.querySelectorAll(".msg-menu-pop").forEach((p) => p.classList.add("hidden"));
+    });
 
     $("adminChatSendForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -2730,6 +3153,172 @@
           showToast("Employee details updated!");
         }
         $("editEmpModal").classList.add("hidden");
+      });
+    });
+
+    // ==================== EMPLOYEE PERFORMANCE & AUTO/MANUAL SALARY ====================
+    function renderPerformanceTab() {
+      const uid = $("perfEmpSelect").value || employees[0]?.uid;
+      if (!uid) return;
+      if ($("perfEmpSelect").value !== uid) $("perfEmpSelect").value = uid;
+      const emp = employees.find((e) => e.uid === uid);
+      if (!emp) return;
+
+      const rangeMode = $("perfRangeSelect").value;
+      const bounds = getDateRangeBounds(rangeMode, $("perfCustomStart").value, $("perfCustomEnd").value, selectedMonth);
+      const today = getTodayDateStr();
+
+      const empAtt = allAttendance
+        .filter((a) => a.uid === uid && a.date >= bounds.start && a.date <= bounds.end)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      const present = empAtt.filter((a) => a.status === "Present").length;
+      const late = empAtt.filter((a) => a.status === "Late").length;
+      const half = empAtt.filter((a) => a.status === "Half-Day").length;
+      const effDays = present + late + half * 0.5;
+      const totalLateMins = empAtt.reduce((s, a) => s + Number(a.lateMinutes || 0), 0);
+      const totalHours = Number(empAtt.reduce((s, a) => s + Number(a.hoursWorked || 0), 0).toFixed(2));
+      const totalOt = Number(empAtt.reduce((s, a) => s + Number(a.overtimeHours || 0), 0).toFixed(2));
+
+      const empTasks = allTasks.filter((t) => {
+        if (t.assignedTo !== uid) return false;
+        const d = getTaskRefDate(t);
+        return d >= bounds.start && d <= bounds.end;
+      });
+      const tComp = empTasks.filter((t) => t.status === "Completed").length;
+      const tMissed = empTasks.filter((t) => t.status === "Missed" || isDailyTaskMissed(t, today)).length;
+      const tPend = empTasks.filter((t) => t.status !== "Completed" && t.status !== "Missed" && !isDailyTaskMissed(t, today)).length;
+
+      const base = Number(emp.salary || 0);
+      const empWorkDays = Number(emp.workingDaysPerMonth || OFFICE_CONFIG.defaultWorkingDaysPerMonth || 26);
+      const dailyRate = emp.salaryType === "daily" ? base : (base / Math.max(1, empWorkDays));
+      const shiftHrs = Number(emp.shiftHours || computeShiftHours(emp.shiftStart || OFFICE_CONFIG.defaultShiftStart, emp.shiftEnd || OFFICE_CONFIG.defaultShiftEnd) || 8);
+      const hourlyRate = dailyRate / Math.max(1, shiftHrs);
+
+      // Monthly salary calculator always anchors to selectedMonth for saving to salary_payments
+      const moAtt = monthAttendance.filter((a) => a.uid === uid);
+      const moEffDays = moAtt.filter((a) => a.status === "Present" || a.status === "Late").length + moAtt.filter((a) => a.status === "Half-Day").length * 0.5;
+      const moOt = Number(moAtt.reduce((s, a) => s + Number(a.overtimeHours || 0), 0).toFixed(2));
+      const moAutoBase = Math.round(dailyRate * moEffDays);
+      const moAutoOtPay = Math.round(hourlyRate * moOt);
+
+      const rangeBasePay = Math.round(dailyRate * effDays);
+      const rangeOtPay = Math.round(hourlyRate * totalOt);
+
+      $("perfKpiDays").textContent = `${effDays}d`;
+      $("perfKpiLateHint").textContent = `${late} Late (${totalLateMins}m) • ${half} Half-Day`;
+      $("perfKpiHours").textContent = `${totalHours}h`;
+      $("perfKpiOtHint").textContent = `+${totalOt}h Overtime / Extra`;
+      $("perfKpiTasks").textContent = tComp;
+      $("perfKpiTaskHint").textContent = `${tPend} Pending • ${tMissed} Missed Daily`;
+      $("perfKpiAutoPay").textContent = `${CUR}${(rangeBasePay + rangeOtPay).toLocaleString("en-IN")}`;
+      $("perfKpiPayHint").textContent = `Base ${CUR}${rangeBasePay.toLocaleString("en-IN")} + OT ${CUR}${rangeOtPay.toLocaleString("en-IN")}`;
+
+      // Populate Calculator Form
+      $("perfCalcMonthLabel").textContent = formatMonthLabel(selectedMonth);
+      const saved = monthSalaries[uid] || {};
+      $("perfBasePay").value = moAutoBase;
+      $("perfOtPay").value = saved.overtimePay != null ? saved.overtimePay : moAutoOtPay;
+      $("perfBonus").value = Number(saved.bonus || 0);
+      $("perfDeduction").value = Number(saved.deductionOrAdvance || 0);
+      const calcNet = saved.manualNetOverride != null
+        ? Number(saved.manualNetOverride)
+        : Math.max(0, moAutoBase + Number($("perfOtPay").value || 0) + Number($("perfBonus").value || 0) - Number($("perfDeduction").value || 0));
+      $("perfNetPay").value = calcNet;
+      $("perfPayStatus").value = saved.status || "Pending";
+      $("perfPaidDate").value = saved.paidDate || today;
+      $("perfPayMode").value = saved.paymentMode || "";
+      $("perfPayNote").value = saved.note || "";
+
+      // Charts
+      const labels = empAtt.map((a) => a.date.slice(5));
+      const regData = empAtt.map((a) => Math.max(0, Number((Number(a.hoursWorked || 0) - Number(a.overtimeHours || 0)).toFixed(2))));
+      const otData = empAtt.map((a) => Number(a.overtimeHours || 0));
+
+      if (perfHoursChartInstance) perfHoursChartInstance.destroy();
+      perfHoursChartInstance = new Chart($("perfHoursChart"), {
+        type: "bar",
+        data: {
+          labels: labels.length ? labels : ["No data"],
+          datasets: [
+            { label: "Regular Hrs", data: labels.length ? regData : [0], backgroundColor: "#0f294a", borderRadius: 5 },
+            { label: "Overtime Hrs", data: labels.length ? otData : [0], backgroundColor: "#d4af37", borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+
+      if (perfTasksChartInstance) perfTasksChartInstance.destroy();
+      perfTasksChartInstance = new Chart($("perfTasksChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Completed", "Pending / Active", "Missed (Daily)"],
+          datasets: [{
+            data: [tComp, tPend, tMissed],
+            backgroundColor: ["#059669", "#d4af37", "#e11d48"],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: "62%",
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+    }
+
+    function recalcPerfNet() {
+      const net = Math.max(
+        0,
+        Number($("perfBasePay").value || 0) +
+        Number($("perfOtPay").value || 0) +
+        Number($("perfBonus").value || 0) -
+        Number($("perfDeduction").value || 0)
+      );
+      $("perfNetPay").value = Math.round(net);
+    }
+    ["perfOtPay", "perfBonus", "perfDeduction"].forEach((id) => $(id).addEventListener("input", recalcPerfNet));
+    $("perfEmpSelect").addEventListener("change", renderPerformanceTab);
+    $("perfRangeSelect").addEventListener("change", () => {
+      const isCust = $("perfRangeSelect").value === "custom";
+      $("perfCustomDates").classList.toggle("hidden", !isCust);
+      if (isCust && !$("perfCustomStart").value) {
+        const b = getDateRangeBounds("7d");
+        $("perfCustomStart").value = b.start;
+        $("perfCustomEnd").value = b.end;
+      }
+      renderPerformanceTab();
+    });
+    $("perfCustomStart").addEventListener("change", renderPerformanceTab);
+    $("perfCustomEnd").addEventListener("change", renderPerformanceTab);
+
+    $("perfSalaryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const uid = $("perfEmpSelect").value;
+      const emp = employees.find((x) => x.uid === uid);
+      if (!emp) return;
+      await withButtonLoading($("savePerfSalaryBtn"), async () => {
+        const basePay = Number($("perfBasePay").value || 0);
+        const overtimePay = Number($("perfOtPay").value || 0);
+        const bonus = Number($("perfBonus").value || 0);
+        const deductionOrAdvance = Number($("perfDeduction").value || 0);
+        const netPayable = Math.max(0, Number($("perfNetPay").value || 0));
+        const expected = Math.max(0, basePay + overtimePay + bonus - deductionOrAdvance);
+        const status = $("perfPayStatus").value;
+        await setDoc(doc(db, "salary_payments", `${uid}_${selectedMonth}`), {
+          uid, employeeName: emp.name, month: selectedMonth,
+          calculatedSalary: basePay, overtimePay, bonus, deductionOrAdvance,
+          netPayable,
+          manualNetOverride: netPayable !== expected ? netPayable : null,
+          status,
+          paidDate: status === "Paid" ? ($("perfPaidDate").value || getTodayDateStr()) : "",
+          paymentMode: $("perfPayMode").value.trim(),
+          note: $("perfPayNote").value.trim(),
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        showToast(`Saved ${formatMonthLabel(selectedMonth)} salary for ${emp.name}!`);
       });
     });
 

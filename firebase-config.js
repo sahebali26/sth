@@ -1,5 +1,5 @@
 // ============================================================================
-// FIREBASE & OFFICE CONFIGURATION — STH EMPLOYEE PORTAL (v10 Pro)
+// FIREBASE & OFFICE CONFIGURATION — STH EMPLOYEE PORTAL (v11)
 // ============================================================================
 
 export const firebaseConfig = {
@@ -20,10 +20,10 @@ export const OFFICE_CONFIG = {
   companyName: "STH Employee Portal",
   logoUrl: "https://www.sahebali.site/trendhouse/image/STH-logo.png",
   currencySymbol: "₹",
-  defaultShiftStart: "10:00",      // Default shift start (24h HH:MM) if not set per employee
-  defaultShiftEnd: "18:00",        // Default shift end (24h HH:MM)
-  defaultGraceMinutes: 15,         // Default grace period before marking Late
-  defaultWorkingDaysPerMonth: 26,  // Fallback if not set per employee
+  defaultShiftStart: "10:00",
+  defaultShiftEnd: "18:00",
+  defaultGraceMinutes: 15,
+  defaultWorkingDaysPerMonth: 26,
 
   // Optional GPS Location Check
   enableGpsCheck: false,
@@ -51,10 +51,52 @@ export function getTodayDateStr(date = new Date()) {
   return `${y}-${m}-${d}`;
 }
 
+export function shiftDateStr(dateStr, deltaDays) {
+  const [y, m, d] = (dateStr || getTodayDateStr()).split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + deltaDays);
+  return getTodayDateStr(dt);
+}
+
 export function getCurrentMonthStr(date = new Date()) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   return `${y}-${m}`;
+}
+
+export function getDateRangeBounds(mode, customStart = "", customEnd = "", refMonth = "") {
+  const today = getTodayDateStr();
+  if (mode === "all") return { start: "1970-01-01", end: "2999-12-31" };
+  if (mode === "7d") return { start: shiftDateStr(today, -6), end: today };
+  if (mode === "30d") return { start: shiftDateStr(today, -29), end: today };
+  if (mode === "custom" && customStart && customEnd) {
+    return customStart <= customEnd ? { start: customStart, end: customEnd } : { start: customEnd, end: customStart };
+  }
+  // Default: "month" (selected month or current month)
+  const ym = refMonth || getCurrentMonthStr();
+  const [y, m] = ym.split("-").map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  return { start: `${ym}-01`, end: `${ym}-${String(lastDay).padStart(2, "0")}` };
+}
+
+export function getFriendlyDateLabel(dateStr) {
+  if (!dateStr) return "Undated";
+  const today = getTodayDateStr();
+  const yesterday = shiftDateStr(today, -1);
+  if (dateStr === today) return `Today (${dateStr})`;
+  if (dateStr === yesterday) return `Yesterday (${dateStr})`;
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (!y || !m || !d) return dateStr;
+  const formatted = new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  return `${formatted} (${dateStr})`;
+}
+
+export function isDailyTaskMissed(task, todayStr = getTodayDateStr()) {
+  if (!task || !task.isDailyTask) return false;
+  if (task.status === "Missed" || task.locked === true) return true;
+  if (task.status === "Completed" || task.archived === true) return false;
+  const d = task.dailyDate || task.dueDate || "";
+  return Boolean(d && d < todayStr);
 }
 
 export function formatTime12h(date = new Date()) {
@@ -117,7 +159,7 @@ export function computeShiftHours(startHHMM, endHHMM) {
   const s = parseTimeToMinutes(startHHMM || OFFICE_CONFIG.defaultShiftStart);
   const e = parseTimeToMinutes(endHHMM || OFFICE_CONFIG.defaultShiftEnd);
   let diff = e - s;
-  if (diff <= 0) diff += 24 * 60; // overnight shift support
+  if (diff <= 0) diff += 24 * 60;
   return Number((diff / 60).toFixed(2));
 }
 
