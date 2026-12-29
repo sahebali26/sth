@@ -180,44 +180,58 @@
     .kpi-card .num { font-size: 25px; font-weight: 700; color: var(--navy); margin-top: 6px; }
     .kpi-card .hint { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 
-    /* Left Accordion Collapsible Sidebar Shell */
+    /* Left Accordion Collapsible Sidebar Shell — Premium Royal Navy & Metallic Gold */
     .admin-shell { display: flex; min-height: calc(100vh - 64px); position: relative; }
     .admin-sidebar {
-      width: 248px; flex-shrink: 0;
-      background: #ffffff;
-      border-right: 1px solid var(--border);
-      padding: 16px 12px 24px;
+      width: 256px; flex-shrink: 0;
+      background: linear-gradient(180deg, #091a32 0%, #0f294a 52%, #133159 100%);
+      border-right: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: 4px 0 22px rgba(9, 26, 50, 0.18);
+      padding: 18px 12px 26px;
       display: flex; flex-direction: column; gap: 4px;
       position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto;
       z-index: 30; transition: transform 0.2s ease;
     }
-    .admin-main { flex: 1; min-width: 0; max-width: 1260px; margin: 0 auto; padding: 20px 22px 44px; }
-    .sidebar-section-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 8px 10px 4px; }
+    .admin-main { flex: 1; min-width: 0; max-width: 1280px; margin: 0 auto; padding: 20px 22px 44px; }
+    .sidebar-section-label {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+      color: rgba(212, 175, 55, 0.85); padding: 10px 12px 4px;
+    }
+    .nav-label { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-ico { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; opacity: 0.88; }
     .tab-btn {
       width: 100%; background: transparent; border: 1px solid transparent;
       padding: 9px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
-      color: #334155; cursor: pointer; text-align: left;
+      color: #cbd5e1; cursor: pointer; text-align: left;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      transition: all 0.14s; font-family: inherit;
+      transition: all 0.16s ease; font-family: inherit; position: relative;
     }
-    .tab-btn:hover { color: var(--navy); background: rgba(15, 41, 74, 0.05); }
-    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--gold); box-shadow: 0 3px 10px rgba(15, 41, 74, 0.16); }
+    .tab-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+    .tab-btn.active {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0.08) 100%);
+      color: #ffffff;
+      border-color: rgba(212, 175, 55, 0.48);
+      box-shadow: inset 3px 0 0 var(--gold), 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+    .tab-btn.active .nav-ico { color: var(--gold-light); opacity: 1; }
     .nav-accordion-btn {
-      width: 100%; background: rgba(15, 41, 74, 0.04); border: 1px solid var(--border);
+      width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.10);
       padding: 9px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
-      color: var(--navy); cursor: pointer; display: flex; align-items: center; justify-content: space-between;
-      margin-top: 6px; font-family: inherit; transition: background 0.14s;
+      color: #f1f5f9; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      margin-top: 6px; font-family: inherit; transition: all 0.16s ease;
     }
-    .nav-accordion-btn:hover { background: rgba(15, 41, 74, 0.08); }
-    .nav-accordion-btn .chev { transition: transform 0.18s ease; font-size: 12px; }
+    .nav-accordion-btn:hover { background: rgba(255, 255, 255, 0.10); border-color: rgba(212, 175, 55, 0.35); }
+    .nav-accordion-btn .chev { transition: transform 0.18s ease; width: 14px; height: 14px; stroke: var(--gold-light); fill: none; stroke-width: 2.2; }
     .nav-accordion-btn:not(.open) .chev { transform: rotate(-90deg); }
     .nav-accordion-children {
-      margin: 4px 0 4px 14px; padding-left: 10px;
-      border-left: 2px solid #cbd5e1;
+      margin: 4px 0 6px 15px; padding-left: 10px;
+      border-left: 1.5px solid rgba(212, 175, 55, 0.35);
       display: flex; flex-direction: column; gap: 3px;
     }
     .nav-accordion-children.collapsed { display: none; }
-    .nav-accordion-children .tab-btn { font-size: 13px; padding: 7px 10px; }
+    .nav-accordion-children .tab-btn { font-size: 13px; padding: 7.5px 10px; color: #b8c7dc; }
+    .nav-accordion-children .tab-btn.active { color: #ffffff; }
+    .modal-wide { max-width: 680px !important; width: 95% !important; max-height: 90vh; overflow-y: auto; }
     .mobile-menu-btn {
       display: none; background: rgba(255,255,255,0.12); color: #fff;
       border: 1px solid rgba(255,255,255,0.22); border-radius: 8px;
@@ -454,20 +468,57 @@
     <div class="admin-shell">
       <aside id="adminSidebar" class="admin-sidebar">
         <div class="sidebar-section-label">Workspace</div>
-        <button class="tab-btn active" data-tab="overviewTab"><span>📊 Analytics &amp; Today</span></button>
-        <button class="tab-btn" data-tab="tasksTab"><span>✅ Tasks &amp; Archive</span><span id="handoverTabBadge" class="badge badge-High hidden">0</span></button>
-        <button class="tab-btn" data-tab="chatTab"><span>💬 Team Chat &amp; Monitor</span><span id="adminChatTabBadge" class="badge badge-High hidden">0</span></button>
-        <button class="tab-btn" data-tab="pinnedTab"><span>📌 Pinned Info &amp; Links</span></button>
+        <button class="tab-btn active" data-tab="overviewTab">
+          <span class="nav-label">
+            <svg class="nav-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            <span>Analytics &amp; Today</span>
+          </span>
+        </button>
 
-        <div class="sidebar-section-label" style="margin-top:6px;">People &amp; HR</div>
+        <button type="button" id="tasksAccordionBtn" class="nav-accordion-btn open">
+          <span class="nav-label">
+            <svg class="nav-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+            <span>Tasks</span>
+          </span>
+          <svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="tasksAccordionChildren" class="nav-accordion-children">
+          <button class="tab-btn" data-tab="tasksTab">
+            <span class="nav-label"><span>Regular Tasks</span></span>
+            <span id="handoverTabBadge" class="badge badge-High hidden">0</span>
+          </button>
+          <button class="tab-btn" data-tab="dailyTasksTab">
+            <span class="nav-label"><span>Daily Tasks</span></span>
+          </button>
+        </div>
+
+        <button class="tab-btn" data-tab="chatTab" style="margin-top:4px;">
+          <span class="nav-label">
+            <svg class="nav-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Team Chat &amp; Monitor</span>
+          </span>
+          <span id="adminChatTabBadge" class="badge badge-High hidden">0</span>
+        </button>
+        <button class="tab-btn" data-tab="pinnedTab">
+          <span class="nav-label">
+            <svg class="nav-ico" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1h1V4H7v2h1a1 1 0 0 1 1 1z"/></svg>
+            <span>Pinned Info &amp; Links</span>
+          </span>
+        </button>
+
+        <div class="sidebar-section-label" style="margin-top:8px;">People &amp; HR</div>
         <button type="button" id="empAccordionBtn" class="nav-accordion-btn open">
-          <span>👥 Employees</span><span class="chev">▾</span>
+          <span class="nav-label">
+            <svg class="nav-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Employees</span>
+          </span>
+          <svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div id="empAccordionChildren" class="nav-accordion-children">
-          <button class="tab-btn" data-tab="employeesTab"><span>Directory &amp; Roles</span></button>
-          <button class="tab-btn" data-tab="attendanceTab"><span>Attendance &amp; Leaves</span><span id="leaveTabBadge" class="badge badge-High hidden">0</span></button>
-          <button class="tab-btn" data-tab="salaryTab"><span>Salary &amp; Payments</span></button>
-          <button class="tab-btn" data-tab="performanceTab"><span>Employee Performance</span></button>
+          <button class="tab-btn" data-tab="employeesTab"><span class="nav-label"><span>Directory &amp; Roles</span></span></button>
+          <button class="tab-btn" data-tab="attendanceTab"><span class="nav-label"><span>Attendance &amp; Leaves</span></span><span id="leaveTabBadge" class="badge badge-High hidden">0</span></button>
+          <button class="tab-btn" data-tab="salaryTab"><span class="nav-label"><span>Salary &amp; Payments</span></span></button>
+          <button class="tab-btn" data-tab="performanceTab"><span class="nav-label"><span>Employee Performance</span></span></button>
         </div>
       </aside>
       <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
@@ -547,7 +598,7 @@
         </div>
       </section>
 
-      <!-- TAB 2: TASKS & ARCHIVE (WITH DAILY TASKS, HANDOVER & QUICK SEARCH) -->
+      <!-- TAB 2A: REGULAR TASKS -->
       <section id="tasksTab" class="hidden fade-in">
         <div id="adminHandoverCard" class="card hidden" style="border-left:4px solid var(--gold);">
           <div class="card-header">
@@ -563,55 +614,11 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><h3>Assign New Task (Live Notification to Employee)</h3></div>
-          <form id="assignTaskForm">
-            <div class="form-grid">
-              <div class="form-group"><label>Assign To Employee *</label><select id="taskEmpSelect" required></select></div>
-              <div class="form-group"><label>Task Title *</label><input type="text" id="taskTitleInput" placeholder="e.g. Pack Meesho orders" required /></div>
-              <div class="form-group"><label>Priority</label><select id="taskPriorityInput"><option value="Medium">Medium</option><option value="High">High</option><option value="Low">Low</option></select></div>
-              <div class="form-group"><label>Due Date</label><input type="date" id="taskDueDateInput" /></div>
-              <div class="form-group"><label>Due Time (Optional)</label><input type="time" id="taskDueTimeInput" /></div>
-              <div class="form-group"><label>Link URL (Optional)</label><input type="url" id="taskLinkUrlInput" placeholder="https://..." /></div>
-              <div class="form-group"><label>Link Button Name</label><input type="text" id="taskLinkLabelInput" placeholder="e.g. Open Sheet" /></div>
-            </div>
-            <div class="form-group"><label>Task Details</label><textarea id="taskDescInput" rows="2" placeholder="Optional details or instructions..."></textarea></div>
-            <button type="submit" id="assignTaskBtn" class="btn btn-primary" data-loading-text="Assigning...">Assign Task & Notify</button>
-          </form>
-        </div>
-
-        <div class="card">
           <div class="card-header">
             <div>
-              <h3>Daily Recurring Tasks (Date-to-Date Auto Assign)</h3>
-              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Assign a daily task for a date range — auto-adds to the employee's panel every day &amp; tracks completed vs missed days.</div>
+              <h3>Regular Task Tracker</h3>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Archived tasks stay visible under Completed / All Tasks with a Locked status below the stage.</div>
             </div>
-          </div>
-          <form id="assignDailyTaskForm">
-            <div class="form-grid">
-              <div class="form-group"><label>Assign To Employee *</label><select id="dailyTaskEmpSelect" required></select></div>
-              <div class="form-group"><label>Daily Task Title *</label><input type="text" id="dailyTaskTitleInput" placeholder="e.g. Daily Order Dispatch Check" required /></div>
-              <div class="form-group"><label>Start Date *</label><input type="date" id="dailyTaskStartInput" required /></div>
-              <div class="form-group"><label>End Date *</label><input type="date" id="dailyTaskEndInput" required /></div>
-              <div class="form-group"><label>Priority</label><select id="dailyTaskPriorityInput"><option value="Medium">Medium</option><option value="High">High</option><option value="Low">Low</option></select></div>
-              <div class="form-group"><label>Due Time (Optional)</label><input type="time" id="dailyTaskDueTimeInput" /></div>
-              <div class="form-group"><label>Link URL (Optional)</label><input type="url" id="dailyTaskLinkUrlInput" placeholder="https://..." /></div>
-              <div class="form-group"><label>Link Button Name</label><input type="text" id="dailyTaskLinkLabelInput" placeholder="e.g. Open Sheet" /></div>
-            </div>
-            <div class="form-group"><label>Details</label><textarea id="dailyTaskDescInput" rows="2" placeholder="Optional daily checklist instructions..."></textarea></div>
-            <button type="submit" id="assignDailyTaskBtn" class="btn btn-gold" data-loading-text="Scheduling...">Create Daily Recurring Task</button>
-          </form>
-
-          <div class="table-wrap" style="margin-top:16px;">
-            <table>
-              <thead><tr><th>Daily Task</th><th>Employee</th><th>Date Range</th><th>Completed / Missed</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody id="dailyTaskTemplatesBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h3>Task Tracker</h3>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <input type="text" id="adminTaskSearch" class="search-input" placeholder="Search title, employee, note..." />
               <select id="filterTaskEmp" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;"></select>
@@ -629,15 +636,12 @@
                 </span>
               </div>
               <select id="filterTaskStatus" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;">
-                <option value="Active">Active (Not Archived)</option>
+                <option value="All" selected>All Tasks</option>
                 <option value="Pending">Pending</option>
                 <option value="Overview">Overview</option>
-                <option value="Processing">Processing</option>
-                <option value="Completed">Completed (Not Archived)</option>
-                <option value="Missed">Missed (Daily Locked)</option>
-                <option value="Archived">Archived (Month-Wise)</option>
-                <option value="CompletedDaily">Completed Daily Tasks</option>
+                <option value="Completed">Completed</option>
               </select>
+              <button type="button" id="openAssignTaskModalBtn" class="btn btn-primary btn-sm">+ Assign New Task</button>
             </div>
           </div>
 
@@ -648,6 +652,46 @@
             </table>
           </div>
           <div id="adminArchivedContainer" class="hidden"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2B: DAILY TASKS SUB-TAB -->
+      <section id="dailyTasksTab" class="hidden fade-in">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Daily Recurring Task Schedules</h3>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Date-to-date recurring daily tasks — auto-assigned every day and auto-locked if missed.</div>
+            </div>
+            <button type="button" id="openDailyTaskModalBtn" class="btn btn-gold btn-sm">+ Add Daily Recurring Task</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Daily Task</th><th>Employee</th><th>Date Range</th><th>Completed / Missed</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="dailyTaskTemplatesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Daily Tasks Tracker (Completed &amp; Missed)</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="adminDailyTaskSearch" class="search-input" placeholder="Search daily task, employee..." />
+              <select id="filterDailyTaskEmp" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;"></select>
+              <select id="filterDailyTaskStatus" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;">
+                <option value="All" selected>All Tasks</option>
+                <option value="Completed">Completed</option>
+                <option value="Missed">Missed</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Daily Task</th><th>Employee</th><th>Priority</th><th>Date / Time</th><th>Stage</th><th>Employee Note</th><th>Actions</th></tr></thead>
+              <tbody id="adminDailyTasksBody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -670,18 +714,7 @@
             <h3>Monthly Attendance Log</h3>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <input type="text" id="adminAttSearch" class="search-input" placeholder="Search employee, date, status..." />
-              <div class="range-filter-bar">
-                <select id="adminAttRangeFilter" class="trend-select" aria-label="Attendance Range">
-                  <option value="month" selected>Selected Month</option>
-                  <option value="7d">Last 7 Days</option>
-                  <option value="30d">Last 1 Month</option>
-                  <option value="custom">Custom Date</option>
-                </select>
-                <span id="adminAttCustomDates" class="hidden" style="display:inline-flex; gap:4px; align-items:center;">
-                  <input type="date" id="adminAttCustomStart" class="trend-date" />
-                  <input type="date" id="adminAttCustomEnd" class="trend-date" />
-                </span>
-              </div>
+              <input type="month" id="adminAttMonthFilter" class="trend-date" aria-label="Filter Attendance by Month" />
               <select id="filterAttEmp" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;"></select>
               <button id="openManualAttBtn" class="btn btn-primary btn-sm">+ Add / Override</button>
               <button id="exportAttCsvBtn" class="btn btn-outline btn-sm">Export CSV</button>
@@ -748,70 +781,32 @@
       <!-- TAB 6: PINNED INFO & LINKS -->
       <section id="pinnedTab" class="hidden fade-in">
         <div class="card">
-          <div class="card-header"><h3>Pin Notice, Information or Link to Employee Panel</h3></div>
-          <form id="addPinForm">
-            <div class="form-grid">
-              <div class="form-group"><label>Title *</label><input type="text" id="pinTitle" placeholder="e.g. Daily Packing SOP" required /></div>
-              <div class="form-group"><label>Show To</label><select id="pinTargetEmp"></select></div>
-              <div class="form-group"><label>Link URL (Optional)</label><input type="text" id="pinUrl" placeholder="https://..." /></div>
-              <div class="form-group"><label>Link Button Text (Optional)</label><input type="text" id="pinLinkLabel" placeholder="e.g. Open SOP Sheet" /></div>
+          <div class="card-header">
+            <div>
+              <h3>Pinned Notices, Information &amp; Important Links</h3>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Displayed above the main navigation tabs in the Employee Panel.</div>
             </div>
-            <div class="form-group"><label>Details</label><textarea id="pinDetails" rows="2"></textarea></div>
-            <button type="submit" id="addPinBtn" class="btn btn-primary" data-loading-text="Pinning...">Pin to Employee Panel</button>
-          </form>
-        </div>
-        <div class="card">
-          <div class="card-header"><h3>Currently Pinned Items</h3></div>
+            <button type="button" id="openAddPinModalBtn" class="btn btn-primary btn-sm">+ Pin Notice / Link</button>
+          </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Title & Details</th><th>Visible To</th><th>Link</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Title &amp; Details</th><th>Visible To</th><th>Link</th><th>Actions</th></tr></thead>
               <tbody id="pinnedTableBody"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 7: EMPLOYEES (CUSTOM WORKING DAYS + DIRECT PASSWORD CHANGE) -->
+      <!-- TAB 7: EMPLOYEES DIRECTORY -->
       <section id="employeesTab" class="hidden fade-in">
         <div class="card">
-          <div class="card-header"><h3>Add New Employee (Custom Working Days + Login)</h3></div>
-          <div id="addEmpFeedback" class="alert hidden"></div>
-          <form id="addEmployeeForm">
-            <div class="form-grid">
-              <div class="form-group"><label>Full Name *</label><input type="text" id="newEmpName" required /></div>
-              <div class="form-group"><label>Role *</label><input type="text" id="newEmpRole" required /></div>
-              <div class="form-group"><label>Login Email *</label><input type="email" id="newEmpEmail" required /></div>
-              <div class="form-group"><label>Password (min 6 chars) *</label><input type="text" id="newEmpPass" minlength="6" required /></div>
-              <div class="form-group">
-                <label>Salary Type</label>
-                <select id="newEmpSalaryType"><option value="monthly">Fixed Monthly</option><option value="daily">Per-Day Rate</option></select>
-              </div>
-              <div class="form-group"><label>Salary Amount (₹) *</label><input type="number" id="newEmpSalary" min="0" required /></div>
-              <div class="form-group"><label>Working Days / Month *</label><input type="number" id="newEmpWorkDays" value="26" min="1" max="31" required /></div>
-              <div class="form-group">
-                <label>Work Type *</label>
-                <select id="newEmpWorkType">
-                  <option value="shift">Shift-Based (Fixed Timing)</option>
-                  <option value="work_based">Work-Based (Flexible / Remote)</option>
-                </select>
-              </div>
-              <div class="form-group new-shift-field"><label>Shift Start Time *</label><input type="time" id="newEmpShiftStart" value="10:00" required /></div>
-              <div class="form-group new-shift-field"><label>Shift End Time *</label><input type="time" id="newEmpShiftEnd" value="18:00" required /></div>
-              <div class="form-group new-shift-field"><label>Late Grace (Mins)</label><input type="number" id="newEmpGrace" value="15" min="0" max="120" required /></div>
+          <div class="card-header">
+            <div>
+              <h3>Employee Directory</h3>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Manage staff accounts, shift schedules, work-based mode, and permissions.</div>
             </div>
-            <div id="newEmpShiftPreview" style="font-size:12.5px; font-weight:600; color:var(--navy); margin-bottom:10px;">Shift Preview: 10:00 AM – 06:00 PM (8h/day)</div>
-            <div class="perm-box">
-              <strong style="font-size:12.5px; color:var(--navy);">Sub-Admin Permissions (Optional — e.g. MD / Manager)</strong>
-              <div class="perm-checks">
-                <label><input type="checkbox" id="newPermAssignTasks" /> Can Assign Tasks &amp; Daily Tasks</label>
-                <label><input type="checkbox" id="newPermViewAllTasks" /> Can View All Employees' Tasks &amp; Progress</label>
-              </div>
-            </div>
-            <button type="submit" id="addEmpBtn" class="btn btn-primary" data-loading-text="Creating...">Create Employee Account</button>
-          </form>
-        </div>
-        <div class="card">
-          <div class="card-header"><h3>Employee Directory</h3></div>
+            <button type="button" id="openAddEmpModalBtn" class="btn btn-primary btn-sm">+ Add New Employee</button>
+          </div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Name</th><th>Role</th><th>Shift Period</th><th>Salary / Days</th><th>Status</th><th>Actions</th></tr></thead>
@@ -820,26 +815,51 @@
           </div>
         </div>
       </section>
-      <!-- TAB 8: EMPLOYEE PERFORMANCE & AUTO/MANUAL SALARY CALCULATOR -->
+      <!-- TAB 8: EMPLOYEE PERFORMANCE (ALL EMPLOYEES OVERVIEW + INDIVIDUAL SEARCH & SALARY CALCULATOR) -->
       <section id="performanceTab" class="hidden fade-in">
+        <!-- TOP CARD: ALL EMPLOYEES PERFORMANCE -->
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Employee Performance &amp; Overtime Salary Calculator</h3>
-              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Inspect attendance, hours, late/overtime, completed vs missed tasks &amp; calculate final pay.</div>
+              <h3>All Employees Performance Overview</h3>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Team productivity trend line &amp; task completion share (%) across all employees.</div>
             </div>
             <div class="range-filter-bar">
-              <select id="perfEmpSelect" class="trend-select" aria-label="Select Employee"></select>
-              <select id="perfRangeSelect" class="trend-select" aria-label="Performance Range">
-                <option value="month" selected>Selected Month</option>
-                <option value="7d">Last 7 Days</option>
-                <option value="30d">Last 1 Month</option>
+              <select id="allPerfRangeSelect" class="trend-select" aria-label="Team Performance Range">
+                <option value="7d" selected>Weekly (Last 7 Days)</option>
+                <option value="month">Monthly</option>
                 <option value="custom">Custom Date</option>
               </select>
-              <span id="perfCustomDates" class="hidden" style="display:inline-flex; gap:4px; align-items:center;">
-                <input type="date" id="perfCustomStart" class="trend-date" />
-                <input type="date" id="perfCustomEnd" class="trend-date" />
+              <span id="allPerfCustomDates" class="hidden" style="display:inline-flex; gap:4px; align-items:center;">
+                <input type="date" id="allPerfCustomStart" class="trend-date" />
+                <input type="date" id="allPerfCustomEnd" class="trend-date" />
               </span>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="card" style="margin-bottom:0; padding:16px;">
+              <h3 style="font-size:14.5px; color:var(--navy); margin-bottom:10px;">Team Performance Trend Line</h3>
+              <div class="chart-box"><canvas id="allPerfTrendChart"></canvas></div>
+            </div>
+            <div class="card" style="margin-bottom:0; padding:16px;">
+              <h3 style="font-size:14.5px; color:var(--navy); margin-bottom:10px;">Completed Work Share (%) by Employee</h3>
+              <div class="chart-box"><canvas id="allPerfPieChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INDIVIDUAL EMPLOYEE PERFORMANCE & SALARY CALCULATOR -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Individual Employee Performance &amp; Salary</h3>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Select month and employee below to view detailed hours, late/overtime, tasks, and salary calculation.</div>
+            </div>
+            <div class="range-filter-bar">
+              <input type="month" id="perfMonthPicker" class="trend-date" aria-label="Select Performance Month" />
+              <input type="text" id="perfEmpSearch" class="search-input" placeholder="Search employee..." style="width:165px;" />
+              <select id="perfEmpSelect" class="trend-select" aria-label="Select Employee"></select>
+              <button type="button" id="perfSearchBtn" class="btn btn-primary btn-sm">Search</button>
             </div>
           </div>
 
@@ -987,6 +1007,117 @@
         <div class="modal-actions">
           <button type="button" class="btn btn-outline" id="closeManualAttBtn">Cancel</button>
           <button type="submit" id="saveAttBtn" class="btn btn-primary" data-loading-text="Saving...">Save Attendance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ASSIGN NEW TASK -->
+  <div id="assignTaskModal" class="modal-backdrop hidden">
+    <div class="modal modal-wide fade-in">
+      <h3>Assign New Task</h3>
+      <form id="assignTaskForm">
+        <div class="form-grid">
+          <div class="form-group"><label>Assign To Employee *</label><select id="taskEmpSelect" required></select></div>
+          <div class="form-group"><label>Task Title *</label><input type="text" id="taskTitleInput" placeholder="e.g. Pack Meesho orders" required /></div>
+          <div class="form-group"><label>Priority</label><select id="taskPriorityInput"><option value="Medium">Medium</option><option value="High">High</option><option value="Low">Low</option></select></div>
+          <div class="form-group"><label>Due Date</label><input type="date" id="taskDueDateInput" /></div>
+          <div class="form-group"><label>Due Time (Optional)</label><input type="time" id="taskDueTimeInput" /></div>
+          <div class="form-group"><label>Link URL (Optional)</label><input type="url" id="taskLinkUrlInput" placeholder="https://..." /></div>
+          <div class="form-group"><label>Link Button Name</label><input type="text" id="taskLinkLabelInput" placeholder="e.g. Open Sheet" /></div>
+        </div>
+        <div class="form-group"><label>Task Details</label><textarea id="taskDescInput" rows="2" placeholder="Optional details or instructions..."></textarea></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="closeAssignTaskModalBtn">Cancel</button>
+          <button type="submit" id="assignTaskBtn" class="btn btn-primary" data-loading-text="Assigning...">Assign Task &amp; Notify</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD DAILY RECURRING TASK -->
+  <div id="assignDailyTaskModal" class="modal-backdrop hidden">
+    <div class="modal modal-wide fade-in">
+      <h3>Add Daily Recurring Task</h3>
+      <form id="assignDailyTaskForm">
+        <div class="form-grid">
+          <div class="form-group"><label>Assign To Employee *</label><select id="dailyTaskEmpSelect" required></select></div>
+          <div class="form-group"><label>Daily Task Title *</label><input type="text" id="dailyTaskTitleInput" placeholder="e.g. Daily Order Dispatch Check" required /></div>
+          <div class="form-group"><label>Start Date *</label><input type="date" id="dailyTaskStartInput" required /></div>
+          <div class="form-group"><label>End Date *</label><input type="date" id="dailyTaskEndInput" required /></div>
+          <div class="form-group"><label>Priority</label><select id="dailyTaskPriorityInput"><option value="Medium">Medium</option><option value="High">High</option><option value="Low">Low</option></select></div>
+          <div class="form-group"><label>Due Time (Optional)</label><input type="time" id="dailyTaskDueTimeInput" /></div>
+          <div class="form-group"><label>Link URL (Optional)</label><input type="url" id="dailyTaskLinkUrlInput" placeholder="https://..." /></div>
+          <div class="form-group"><label>Link Button Name</label><input type="text" id="dailyTaskLinkLabelInput" placeholder="e.g. Open Sheet" /></div>
+        </div>
+        <div class="form-group"><label>Details</label><textarea id="dailyTaskDescInput" rows="2" placeholder="Optional daily checklist instructions..."></textarea></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="closeDailyTaskModalBtn">Cancel</button>
+          <button type="submit" id="assignDailyTaskBtn" class="btn btn-gold" data-loading-text="Scheduling...">Create Daily Recurring Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD NEW EMPLOYEE -->
+  <div id="addEmpModal" class="modal-backdrop hidden">
+    <div class="modal modal-wide fade-in">
+      <h3>Add New Employee</h3>
+      <div id="addEmpFeedback" class="alert hidden"></div>
+      <form id="addEmployeeForm">
+        <div class="form-grid">
+          <div class="form-group"><label>Full Name *</label><input type="text" id="newEmpName" required /></div>
+          <div class="form-group"><label>Role *</label><input type="text" id="newEmpRole" required /></div>
+          <div class="form-group"><label>Login Email *</label><input type="email" id="newEmpEmail" required /></div>
+          <div class="form-group"><label>Password (min 6 chars) *</label><input type="text" id="newEmpPass" minlength="6" required /></div>
+          <div class="form-group">
+            <label>Salary Type</label>
+            <select id="newEmpSalaryType"><option value="monthly">Fixed Monthly</option><option value="daily">Per-Day Rate</option></select>
+          </div>
+          <div class="form-group"><label>Salary Amount (₹) *</label><input type="number" id="newEmpSalary" min="0" required /></div>
+          <div class="form-group"><label>Working Days / Month *</label><input type="number" id="newEmpWorkDays" value="26" min="1" max="31" required /></div>
+          <div class="form-group">
+            <label>Work Type *</label>
+            <select id="newEmpWorkType">
+              <option value="shift">Shift-Based (Fixed Timing)</option>
+              <option value="work_based">Work-Based (Flexible / Remote)</option>
+            </select>
+          </div>
+          <div class="form-group new-shift-field"><label>Shift Start Time *</label><input type="time" id="newEmpShiftStart" value="10:00" required /></div>
+          <div class="form-group new-shift-field"><label>Shift End Time *</label><input type="time" id="newEmpShiftEnd" value="18:00" required /></div>
+          <div class="form-group new-shift-field"><label>Late Grace (Mins)</label><input type="number" id="newEmpGrace" value="15" min="0" max="120" required /></div>
+        </div>
+        <div id="newEmpShiftPreview" style="font-size:12.5px; font-weight:600; color:var(--navy); margin-bottom:10px;">Shift Preview: 10:00 AM – 06:00 PM (8h/day)</div>
+        <div class="perm-box">
+          <strong style="font-size:12.5px; color:var(--navy);">Sub-Admin Permissions (Optional — e.g. MD / Manager)</strong>
+          <div class="perm-checks">
+            <label><input type="checkbox" id="newPermAssignTasks" /> Can Assign Tasks &amp; Daily Tasks</label>
+            <label><input type="checkbox" id="newPermViewAllTasks" /> Can View All Employees' Tasks &amp; Progress</label>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="closeAddEmpModalBtn">Cancel</button>
+          <button type="submit" id="addEmpBtn" class="btn btn-primary" data-loading-text="Creating...">Create Employee Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PIN NOTICE / LINK -->
+  <div id="addPinModal" class="modal-backdrop hidden">
+    <div class="modal modal-wide fade-in">
+      <h3>Pin Notice, Information or Link</h3>
+      <form id="addPinForm">
+        <div class="form-grid">
+          <div class="form-group"><label>Title *</label><input type="text" id="pinTitle" placeholder="e.g. Daily Packing SOP" required /></div>
+          <div class="form-group"><label>Show To</label><select id="pinTargetEmp"></select></div>
+          <div class="form-group"><label>Link URL (Optional)</label><input type="text" id="pinUrl" placeholder="https://..." /></div>
+          <div class="form-group"><label>Link Button Text (Optional)</label><input type="text" id="pinLinkLabel" placeholder="e.g. Open SOP Sheet" /></div>
+        </div>
+        <div class="form-group"><label>Details</label><textarea id="pinDetails" rows="2"></textarea></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="closeAddPinModalBtn">Cancel</button>
+          <button type="submit" id="addPinBtn" class="btn btn-primary" data-loading-text="Pinning...">Pin to Employee Panel</button>
         </div>
       </form>
     </div>
@@ -1144,6 +1275,7 @@
     let unsubEmp = null, unsubAtt = null, unsubTasks = null, unsubSal = null, unsubPin = null, unsubMsgs = null, unsubLeaves = null;
     let trendChartInstance = null, attChartInstance = null, taskChartInstance = null;
     let perfHoursChartInstance = null, perfTasksChartInstance = null;
+    let allPerfTrendChartInstance = null, allPerfPieChartInstance = null;
     const BASE_ADMIN_TITLE = document.title || "STH Employee Portal — Admin";
 
     function showToast(msg) {
@@ -1160,8 +1292,9 @@
       return employees.find((e) => e.uid === uid)?.name || uid.slice(0, 6);
     }
 
-    // Sidebar Navigation & Accordion
-    const ALL_ADMIN_TABS = ["overviewTab", "tasksTab", "attendanceTab", "salaryTab", "chatTab", "pinnedTab", "employeesTab", "performanceTab"];
+    // Sidebar Navigation & Accordions (Tasks + Employees)
+    const ALL_ADMIN_TABS = ["overviewTab", "tasksTab", "dailyTasksTab", "attendanceTab", "salaryTab", "chatTab", "pinnedTab", "employeesTab", "performanceTab"];
+    const TASK_SUB_TABS = ["tasksTab", "dailyTasksTab"];
     const EMP_SUB_TABS = ["employeesTab", "attendanceTab", "salaryTab", "performanceTab"];
 
     function closeMobileSidebar() {
@@ -1174,6 +1307,10 @@
       $("sidebarBackdrop").classList.toggle("hidden", !opening);
     });
     $("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
+    $("tasksAccordionBtn").addEventListener("click", () => {
+      $("tasksAccordionBtn").classList.toggle("open");
+      $("tasksAccordionChildren").classList.toggle("collapsed");
+    });
     $("empAccordionBtn").addEventListener("click", () => {
       $("empAccordionBtn").classList.toggle("open");
       $("empAccordionChildren").classList.toggle("collapsed");
@@ -1185,14 +1322,35 @@
         btn.classList.add("active");
         ALL_ADMIN_TABS.forEach((id) => $(id).classList.add("hidden"));
         $(btn.dataset.tab).classList.remove("hidden");
+        if (TASK_SUB_TABS.includes(btn.dataset.tab)) {
+          $("tasksAccordionBtn").classList.add("open");
+          $("tasksAccordionChildren").classList.remove("collapsed");
+        }
         if (EMP_SUB_TABS.includes(btn.dataset.tab)) {
           $("empAccordionBtn").classList.add("open");
           $("empAccordionChildren").classList.remove("collapsed");
         }
-        if (btn.dataset.tab === "performanceTab") renderPerformanceTab();
+        if (btn.dataset.tab === "dailyTasksTab") renderDailyTasksTracker();
+        if (btn.dataset.tab === "performanceTab") {
+          renderAllEmployeesPerformance();
+          renderPerformanceTab();
+        }
         closeMobileSidebar();
       });
     });
+
+    // 4 Popup Modal Open/Close Handlers
+    $("openAssignTaskModalBtn").addEventListener("click", () => $("assignTaskModal").classList.remove("hidden"));
+    $("closeAssignTaskModalBtn").addEventListener("click", () => $("assignTaskModal").classList.add("hidden"));
+    $("openDailyTaskModalBtn").addEventListener("click", () => $("assignDailyTaskModal").classList.remove("hidden"));
+    $("closeDailyTaskModalBtn").addEventListener("click", () => $("assignDailyTaskModal").classList.add("hidden"));
+    $("openAddEmpModalBtn").addEventListener("click", () => {
+      $("addEmpFeedback").classList.add("hidden");
+      $("addEmpModal").classList.remove("hidden");
+    });
+    $("closeAddEmpModalBtn").addEventListener("click", () => $("addEmpModal").classList.add("hidden"));
+    $("openAddPinModalBtn").addEventListener("click", () => $("addPinModal").classList.remove("hidden"));
+    $("closeAddPinModalBtn").addEventListener("click", () => $("addPinModal").classList.add("hidden"));
 
     // Admin Login
     $("adminLoginForm").addEventListener("submit", async (e) => {
@@ -1225,8 +1383,12 @@
     }
 
     $("globalMonthPicker").value = selectedMonth;
+    $("adminAttMonthFilter").value = selectedMonth;
+    $("perfMonthPicker").value = selectedMonth;
     $("globalMonthPicker").addEventListener("change", (e) => {
       selectedMonth = e.target.value || getCurrentMonthStr();
+      $("adminAttMonthFilter").value = selectedMonth;
+      $("perfMonthPicker").value = selectedMonth;
       syncSelectedMonthSlices();
       renderAll();
     });
@@ -1540,12 +1702,23 @@
       $("editTaskEmp").innerHTML = allEmpOpts || `<option value="">No employees</option>`;
       $("manualAttEmp").innerHTML = allEmpOpts || `<option value="">Add an employee first</option>`;
       $("filterTaskEmp").innerHTML = filterOpts;
+      $("filterDailyTaskEmp").innerHTML = filterOpts;
       $("filterAttEmp").innerHTML = filterOpts;
       $("pinTargetEmp").innerHTML = pinOpts;
       $("editPinTarget").innerHTML = pinOpts;
+      populatePerfEmpSelect();
+    }
+
+    function populatePerfEmpSelect() {
+      const q = ($("perfEmpSearch")?.value || "").toLowerCase().trim();
       const prevPerf = $("perfEmpSelect").value;
-      $("perfEmpSelect").innerHTML = allEmpOpts || `<option value="">Add an employee first</option>`;
-      if (prevPerf && employees.some((e) => e.uid === prevPerf)) $("perfEmpSelect").value = prevPerf;
+      const matched = q
+        ? employees.filter((e) => `${e.name || ""} ${e.role || ""}`.toLowerCase().includes(q))
+        : employees;
+      $("perfEmpSelect").innerHTML = matched.length
+        ? matched.map((e) => `<option value="${e.uid}">${escapeHtml(e.name)} (${escapeHtml(e.role || "Staff")})</option>`).join("")
+        : `<option value="">No matching employee</option>`;
+      if (prevPerf && matched.some((e) => e.uid === prevPerf)) $("perfEmpSelect").value = prevPerf;
     }
 
     function computeSalaryRows() {
@@ -1624,7 +1797,11 @@
       renderAdminChatSidebar();
       renderHandoverRequests();
       renderDailyTaskTemplates();
-      if (!$("performanceTab").classList.contains("hidden")) renderPerformanceTab();
+      renderDailyTasksTracker();
+      if (!$("performanceTab").classList.contains("hidden")) {
+        renderAllEmployeesPerformance();
+        renderPerformanceTab();
+      }
       renderAdminNotifications();
     }
 
@@ -1961,6 +2138,9 @@
         ? `<div><a class="task-link-btn" href="${escapeHtml(safeUrl(t.linkUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.linkLabel || "Open Link")} ↗</a></div>`
         : "";
       const dailyBadge = t.isDailyTask ? ` <span class="badge badge-WorkBased" style="font-size:10px;">Daily</span>` : "";
+      const lockedSub = t.archived
+        ? `<div style="margin-top:4px;"><span class="badge badge-Archived" style="font-size:10.5px;">Locked</span></div>`
+        : (missed ? `<div style="margin-top:4px;"><span class="badge badge-Missed" style="font-size:10.5px;">Locked</span></div>` : "");
       return `
         <tr>
           <td>
@@ -1971,7 +2151,10 @@
           <td>${escapeHtml(t.assignedToName || "—")}</td>
           <td><span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span></td>
           <td>${escapeHtml(t.dueDate || t.dailyDate || "—")}${escapeHtml(dueTimeTxt)}</td>
-          <td><span class="badge badge-${escapeHtml(dispStatus)}">${missed ? "🔒 Missed" : escapeHtml(dispStatus)}</span></td>
+          <td>
+            <span class="badge badge-${escapeHtml(dispStatus)}">${escapeHtml(dispStatus)}</span>
+            ${lockedSub}
+          </td>
           <td style="font-size:12.5px;">${escapeHtml(t.employeeNote || "—")}</td>
           <td>
             <div class="action-group">
@@ -1995,7 +2178,11 @@
         rangeBounds = getDateRangeBounds(rangeMode, $("adminTaskCustomStart").value, $("adminTaskCustomEnd").value, selectedMonth);
       }
 
-      const matchesCommon = (t) => {
+      $("adminArchivedContainer").classList.add("hidden");
+      $("adminTaskTableWrap").classList.remove("hidden");
+
+      const filtered = allTasks.filter((t) => {
+        if (t.isDailyTask === true) return false; // Daily tasks live in Daily Tasks sub-tab
         if (empFilter && empFilter !== "All" && t.assignedTo !== empFilter) return false;
         if (rangeBounds) {
           const d = getTaskRefDate(t);
@@ -2005,72 +2192,10 @@
           const hay = `${t.title || ""} ${t.description || ""} ${t.assignedToName || ""} ${t.employeeNote || ""}`.toLowerCase();
           if (!hay.includes(search)) return false;
         }
-        return true;
-      };
-
-      if (statusFilter === "Archived" || statusFilter === "CompletedDaily") {
-        $("adminTaskTableWrap").classList.add("hidden");
-        $("adminArchivedContainer").classList.remove("hidden");
-        const onlyDaily = statusFilter === "CompletedDaily";
-        const archived = allTasks.filter((t) =>
-          t.archived &&
-          (onlyDaily ? t.isDailyTask === true : t.isDailyTask !== true) &&
-          matchesCommon(t)
-        );
-        const groups = {};
-        archived.forEach((t) => {
-          const ym = t.completedMonth || (t.archivedAt || t.updatedAt || today).slice(0, 7);
-          if (!groups[ym]) groups[ym] = [];
-          groups[ym].push(t);
-        });
-        const months = Object.keys(groups).sort((a, b) => b.localeCompare(a));
-        if (months.length === 0) {
-          $("adminArchivedContainer").innerHTML = `<div class="empty-state">No archived tasks match your filter.</div>`;
-          return;
-        }
-        $("adminArchivedContainer").innerHTML = months.map((ym) => `
-          <div class="month-group">
-            <div class="month-group-head">
-              <h4>${formatMonthLabel(ym)}</h4>
-              <span class="badge badge-Archived">🔒 ${groups[ym].length} Archived</span>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Task</th><th>Employee</th><th>Priority</th><th>Completed Date</th><th>Note</th><th>Actions</th></tr></thead>
-                <tbody>
-                  ${groups[ym].map((t) => `
-                    <tr>
-                      <td>
-                        <strong>${escapeHtml(t.title)}</strong>
-                        ${t.description ? `<div style="font-size:12px; color:var(--muted);">${escapeHtml(t.description)}</div>` : ""}
-                        ${t.linkUrl ? `<div><a class="task-link-btn" href="${escapeHtml(safeUrl(t.linkUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.linkLabel || "Open Link")} ↗</a></div>` : ""}
-                      </td>
-                      <td>${escapeHtml(t.assignedToName || "—")}</td>
-                      <td><span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span></td>
-                      <td>${escapeHtml((t.completedAt || t.archivedAt || "").slice(0, 10) || "—")}</td>
-                      <td style="font-size:12.5px;">${escapeHtml(t.employeeNote || "—")}</td>
-                      <td><div class="action-group"><button class="btn btn-outline btn-sm edit-task-btn" data-id="${t.id}">Edit</button><button class="btn btn-outline btn-sm del-task-btn" data-id="${t.id}" style="color:var(--rose);">Delete</button></div></td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `).join("");
-        return;
-      }
-
-      $("adminArchivedContainer").classList.add("hidden");
-      $("adminTaskTableWrap").classList.remove("hidden");
-
-      const isMissed = (t) => t.status === "Missed" || isDailyTaskMissed(t, today);
-      const filtered = allTasks.filter((t) => {
-        if (t.archived) return false;
-        if (!matchesCommon(t)) return false;
-        if (statusFilter === "Missed") return isMissed(t);
-        if (isMissed(t)) return false; // Never crowd Active/Pending with missed daily tasks
-        if (statusFilter !== "Active" && t.status !== statusFilter) return false;
-        return true;
+        if (statusFilter === "Completed") return t.status === "Completed" || t.archived === true;
+        if (statusFilter === "Pending") return t.status === "Pending" && !t.archived;
+        if (statusFilter === "Overview") return (t.status === "Overview" || t.status === "Processing") && !t.archived;
+        return true; // All Tasks
       });
 
       if (filtered.length === 0) {
@@ -2093,22 +2218,63 @@
         });
       };
 
-      if (statusFilter === "Active") {
-        const todayList = filtered.filter((t) => getTaskRefDate(t) === today && t.status !== "Completed");
-        const prevPending = filtered.filter((t) => getTaskRefDate(t) !== today && t.status !== "Completed");
-        const completedList = filtered.filter((t) => t.status === "Completed");
+      if (statusFilter === "All") {
+        const todayList = filtered.filter((t) => getTaskRefDate(t) === today && t.status !== "Completed" && !t.archived);
+        const prevPending = filtered.filter((t) => getTaskRefDate(t) !== today && t.status !== "Completed" && !t.archived);
+        const completedList = filtered.filter((t) => t.status === "Completed" || t.archived === true);
         if (todayList.length) {
-          rowsHtml.push(`<tr class="date-group-row"><td colspan="7">📌 Today's Tasks — ${escapeHtml(today)} (${todayList.length})</td></tr>`);
+          rowsHtml.push(`<tr class="date-group-row"><td colspan="7">Today's Tasks — ${escapeHtml(today)} (${todayList.length})</td></tr>`);
           todayList.forEach((t) => rowsHtml.push(renderAdminTaskRowHtml(t, today)));
         }
-        if (prevPending.length) pushDateGrouped(prevPending, "⏳ Pending");
-        if (completedList.length) pushDateGrouped(completedList, "✅ Completed");
+        if (prevPending.length) pushDateGrouped(prevPending, "Pending");
+        if (completedList.length) pushDateGrouped(completedList, "Completed");
       } else {
-        pushDateGrouped(filtered, statusFilter === "Missed" ? "🔒 Missed Daily" : "");
+        pushDateGrouped(filtered, "");
       }
 
       $("adminTasksBody").innerHTML = rowsHtml.join("");
     }
+
+    function renderDailyTasksTracker() {
+      const empFilter = $("filterDailyTaskEmp").value;
+      const statusFilter = $("filterDailyTaskStatus").value;
+      const search = ($("adminDailyTaskSearch").value || "").toLowerCase().trim();
+      const today = getTodayDateStr();
+
+      const dailyList = allTasks.filter((t) => {
+        if (t.isDailyTask !== true) return false;
+        if (empFilter && empFilter !== "All" && t.assignedTo !== empFilter) return false;
+        if (search) {
+          const hay = `${t.title || ""} ${t.description || ""} ${t.assignedToName || ""} ${t.employeeNote || ""}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        const missed = t.status === "Missed" || isDailyTaskMissed(t, today);
+        if (statusFilter === "Completed") return t.status === "Completed" || t.archived === true;
+        if (statusFilter === "Missed") return missed;
+        return true;
+      });
+
+      if (dailyList.length === 0) {
+        $("adminDailyTasksBody").innerHTML = `<tr><td colspan="7" class="empty-state">No daily tasks match this filter.</td></tr>`;
+        return;
+      }
+
+      const byDate = {};
+      dailyList.forEach((t) => {
+        const d = t.dailyDate || getTaskRefDate(t);
+        if (!byDate[d]) byDate[d] = [];
+        byDate[d].push(t);
+      });
+      const rowsHtml = [];
+      Object.keys(byDate).sort((a, b) => b.localeCompare(a)).forEach((d) => {
+        rowsHtml.push(`<tr class="date-group-row"><td colspan="7">${escapeHtml(getFriendlyDateLabel(d, today))} (${byDate[d].length})</td></tr>`);
+        byDate[d].forEach((t) => rowsHtml.push(renderAdminTaskRowHtml(t, today)));
+      });
+      $("adminDailyTasksBody").innerHTML = rowsHtml.join("");
+    }
+    $("filterDailyTaskEmp").addEventListener("change", renderDailyTasksTracker);
+    $("filterDailyTaskStatus").addEventListener("change", renderDailyTasksTracker);
+    $("adminDailyTaskSearch").addEventListener("input", renderDailyTasksTracker);
     $("filterTaskEmp").addEventListener("change", renderTasksTable);
     $("filterTaskStatus").addEventListener("change", renderTasksTable);
     $("adminTaskSearch").addEventListener("input", renderTasksTable);
@@ -2150,6 +2316,7 @@
           updatedAt: new Date().toISOString()
         });
         $("assignTaskForm").reset();
+        $("assignTaskModal").classList.add("hidden");
         showToast(`Task assigned to ${emp.name}`);
       });
     });
@@ -2181,6 +2348,7 @@
       }
     }
     $("adminTasksBody").addEventListener("click", handleTaskActionClick);
+    $("adminDailyTasksBody").addEventListener("click", handleTaskActionClick);
     $("adminArchivedContainer").addEventListener("click", handleTaskActionClick);
 
     $("closeEditTaskBtn").addEventListener("click", () => $("editTaskModal").classList.add("hidden"));
@@ -2369,6 +2537,7 @@
           });
         }
         $("assignDailyTaskForm").reset();
+        $("assignDailyTaskModal").classList.add("hidden");
         showToast(`Daily task scheduled (${startDate} → ${endDate})!`);
       });
     });
@@ -2450,17 +2619,15 @@
     });
     $("closeDailyReportBtn").addEventListener("click", () => $("dailyReportModal").classList.add("hidden"));
 
-    // ==================== ATTENDANCE (DATE-WISE + RANGE FILTER) ====================
+    // ==================== ATTENDANCE (DATE-WISE + MONTH SELECTOR) ====================
     function renderAttendanceTable() {
       const empFilter = $("filterAttEmp").value;
-      const rangeMode = $("adminAttRangeFilter").value;
+      const attMonth = $("adminAttMonthFilter").value || selectedMonth;
       const search = ($("adminAttSearch").value || "").toLowerCase().trim();
       const today = getTodayDateStr();
-      const bounds = getDateRangeBounds(rangeMode, $("adminAttCustomStart").value, $("adminAttCustomEnd").value, selectedMonth);
 
-      const sourceList = rangeMode === "month" ? monthAttendance : allAttendance;
-      const filtered = sourceList.filter((a) => {
-        if (a.date < bounds.start || a.date > bounds.end) return false;
+      const filtered = allAttendance.filter((a) => {
+        if ((a.month || (a.date || "").slice(0, 7)) !== attMonth) return false;
         if (empFilter && empFilter !== "All" && a.uid !== empFilter) return false;
         if (search) {
           const hay = `${a.date || ""} ${a.employeeName || ""} ${a.status || ""} ${a.locationNote || ""}`.toLowerCase();
@@ -2469,7 +2636,7 @@
         return true;
       });
       if (filtered.length === 0) {
-        $("adminAttendanceBody").innerHTML = `<tr><td colspan="9" class="empty-state">No attendance entries found for selected range.</td></tr>`;
+        $("adminAttendanceBody").innerHTML = `<tr><td colspan="9" class="empty-state">No attendance entries found for ${escapeHtml(formatMonthLabel(attMonth))}.</td></tr>`;
         return;
       }
       const byDate = {};
@@ -2479,7 +2646,7 @@
       });
       const rowsHtml = [];
       Object.keys(byDate).sort((a, b) => b.localeCompare(a)).forEach((d) => {
-        rowsHtml.push(`<tr class="date-group-row"><td colspan="9">📅 ${escapeHtml(getFriendlyDateLabel(d, today))} (${byDate[d].length})</td></tr>`);
+        rowsHtml.push(`<tr class="date-group-row"><td colspan="9">${escapeHtml(getFriendlyDateLabel(d, today))} (${byDate[d].length})</td></tr>`);
         byDate[d].forEach((a) => {
           const isWB = a.workType === "work_based";
           const lateB = !isWB && a.lateMinutes > 0 ? `<span class="badge badge-Late">${escapeHtml(formatLateDuration(a.lateMinutes))}</span>` : "";
@@ -2504,18 +2671,7 @@
     }
     $("filterAttEmp").addEventListener("change", renderAttendanceTable);
     $("adminAttSearch").addEventListener("input", renderAttendanceTable);
-    $("adminAttRangeFilter").addEventListener("change", () => {
-      const isCust = $("adminAttRangeFilter").value === "custom";
-      $("adminAttCustomDates").classList.toggle("hidden", !isCust);
-      if (isCust && !$("adminAttCustomStart").value) {
-        const b = getDateRangeBounds("7d");
-        $("adminAttCustomStart").value = b.start;
-        $("adminAttCustomEnd").value = b.end;
-      }
-      renderAttendanceTable();
-    });
-    $("adminAttCustomStart").addEventListener("change", renderAttendanceTable);
-    $("adminAttCustomEnd").addEventListener("change", renderAttendanceTable);
+    $("adminAttMonthFilter").addEventListener("change", renderAttendanceTable);
 
     $("openManualAttBtn").addEventListener("click", () => {
       $("attModalTitle").textContent = "Add / Override Attendance";
@@ -2579,7 +2735,7 @@
         $("salaryTableBody").innerHTML = `<tr><td colspan="9" class="empty-state">No active employees found.</td></tr>`;
         return;
       }
-      const headerRow = `<tr class="date-group-row"><td colspan="9">💰 ${escapeHtml(formatMonthLabel(selectedMonth))} — ${salRows.length} Employees</td></tr>`;
+      const headerRow = `<tr class="date-group-row"><td colspan="9">${escapeHtml(formatMonthLabel(selectedMonth))} — ${salRows.length} Employees</td></tr>`;
       $("salaryTableBody").innerHTML = headerRow + salRows.map((r) => `
         <tr>
           <td><strong>${escapeHtml(r.emp.name)}</strong><div style="font-size:12px; color:var(--muted);">${escapeHtml(r.emp.role)}</div></td>
@@ -2814,7 +2970,7 @@
             <div class="msg-menu-wrap">
               <button type="button" class="msg-menu-btn" title="Message options" aria-label="Message options">⋮</button>
               <div class="msg-menu-pop hidden">
-                <button type="button" class="msg-del-single-btn" data-msg-id="${m.id}">🗑 Delete Message</button>
+                <button type="button" class="msg-del-single-btn" data-msg-id="${m.id}">Delete Message</button>
               </div>
             </div>
             <div>${escapeHtml(m.text)}</div>
@@ -2898,6 +3054,7 @@
           details: $("pinDetails").value.trim(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
         });
         $("addPinForm").reset();
+        $("addPinModal").classList.add("hidden");
         showToast("Pinned info added!");
       });
     });
@@ -2972,6 +3129,7 @@
           await setDoc(doc(db, "chat_directory", newUid), { name, role, active: true, chatDisabled: false });
 
           $("addEmployeeForm").reset();
+          $("addEmpModal").classList.add("hidden");
           $("newEmpWorkDays").value = 26;
           $("newEmpWorkType").value = "shift";
           $("newEmpShiftStart").value = "10:00";
@@ -3156,7 +3314,93 @@
       });
     });
 
-    // ==================== EMPLOYEE PERFORMANCE & AUTO/MANUAL SALARY ====================
+    // ==================== ALL EMPLOYEES PERFORMANCE + INDIVIDUAL SEARCH & SALARY ====================
+    function renderAllEmployeesPerformance() {
+      const mode = $("allPerfRangeSelect").value;
+      const refMonth = $("perfMonthPicker").value || selectedMonth;
+      const bounds = getDateRangeBounds(mode, $("allPerfCustomStart").value, $("allPerfCustomEnd").value, refMonth);
+      const dates = enumerateDateRange(bounds.start, bounds.end);
+
+      const dailyComp = dates.map((d) => allTasks.filter((t) => (t.status === "Completed" || t.archived) && ((t.completedAt || "").slice(0, 10) || getTaskRefDate(t)) === d).length);
+      const dailyHours = dates.map((d) => Number(allAttendance.filter((a) => a.date === d).reduce((s, a) => s + Number(a.hoursWorked || 0), 0).toFixed(1)));
+
+      if (allPerfTrendChartInstance) allPerfTrendChartInstance.destroy();
+      allPerfTrendChartInstance = new Chart($("allPerfTrendChart"), {
+        type: "line",
+        data: {
+          labels: dates.map((d) => d.slice(5)),
+          datasets: [
+            { label: "Completed Tasks", data: dailyComp, borderColor: "#0f294a", backgroundColor: "rgba(15,41,74,0.12)", tension: 0.32, fill: true, pointRadius: 3 },
+            { label: "Team Hours", data: dailyHours, borderColor: "#d4af37", backgroundColor: "rgba(212,175,55,0.10)", tension: 0.32, fill: false, pointRadius: 3 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: "nearest", intersect: false },
+          plugins: { legend: { position: "bottom" } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      // Pie chart: % of total completed tasks by each employee in selected range
+      const compInRange = allTasks.filter((t) => {
+        if (t.status !== "Completed" && !t.archived) return false;
+        const d = (t.completedAt || "").slice(0, 10) || getTaskRefDate(t);
+        return d >= bounds.start && d <= bounds.end;
+      });
+      const countsByEmp = {};
+      compInRange.forEach((t) => {
+        const name = t.assignedToName || getEmployeeName(t.assignedTo) || "Unknown";
+        countsByEmp[name] = (countsByEmp[name] || 0) + 1;
+      });
+      const totalComp = compInRange.length;
+      const entries = Object.entries(countsByEmp).sort((a, b) => b[1] - a[1]);
+      const piePalette = ["#0f294a", "#d4af37", "#059669", "#2563eb", "#7c3aed", "#db2777", "#ea580c", "#0891b2"];
+      const pieLabels = entries.length
+        ? entries.map(([name, cnt]) => `${name} (${((cnt / totalComp) * 100).toFixed(1)}%)`)
+        : ["No completed tasks"];
+      const pieData = entries.length ? entries.map(([, cnt]) => cnt) : [1];
+      const pieColors = entries.length ? entries.map((_, i) => piePalette[i % piePalette.length]) : ["#e2e8f0"];
+
+      if (allPerfPieChartInstance) allPerfPieChartInstance.destroy();
+      allPerfPieChartInstance = new Chart($("allPerfPieChart"), {
+        type: "pie",
+        data: {
+          labels: pieLabels,
+          datasets: [{ data: pieData, backgroundColor: pieColors, borderWidth: 1.5, borderColor: "#fff" }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11.5 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  if (!totalComp) return "No completed tasks in this range";
+                  const v = ctx.raw || 0;
+                  const pct = ((v / totalComp) * 100).toFixed(1);
+                  return `${ctx.label.split(" (")[0]}: ${v} tasks (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    $("allPerfRangeSelect").addEventListener("change", () => {
+      const isCust = $("allPerfRangeSelect").value === "custom";
+      $("allPerfCustomDates").classList.toggle("hidden", !isCust);
+      if (isCust && !$("allPerfCustomStart").value) {
+        const b = getDateRangeBounds("7d");
+        $("allPerfCustomStart").value = b.start;
+        $("allPerfCustomEnd").value = b.end;
+      }
+      renderAllEmployeesPerformance();
+    });
+    $("allPerfCustomStart").addEventListener("change", renderAllEmployeesPerformance);
+    $("allPerfCustomEnd").addEventListener("change", renderAllEmployeesPerformance);
+
     function renderPerformanceTab() {
       const uid = $("perfEmpSelect").value || employees[0]?.uid;
       if (!uid) return;
@@ -3164,12 +3408,12 @@
       const emp = employees.find((e) => e.uid === uid);
       if (!emp) return;
 
-      const rangeMode = $("perfRangeSelect").value;
-      const bounds = getDateRangeBounds(rangeMode, $("perfCustomStart").value, $("perfCustomEnd").value, selectedMonth);
+      const perfMonth = $("perfMonthPicker").value || selectedMonth;
+      const bounds = getDateRangeBounds("month", "", "", perfMonth);
       const today = getTodayDateStr();
 
       const empAtt = allAttendance
-        .filter((a) => a.uid === uid && a.date >= bounds.start && a.date <= bounds.end)
+        .filter((a) => a.uid === uid && (a.month || (a.date || "").slice(0, 7)) === perfMonth)
         .sort((a, b) => a.date.localeCompare(b.date));
       const present = empAtt.filter((a) => a.status === "Present").length;
       const late = empAtt.filter((a) => a.status === "Late").length;
@@ -3184,9 +3428,9 @@
         const d = getTaskRefDate(t);
         return d >= bounds.start && d <= bounds.end;
       });
-      const tComp = empTasks.filter((t) => t.status === "Completed").length;
+      const tComp = empTasks.filter((t) => t.status === "Completed" || t.archived).length;
       const tMissed = empTasks.filter((t) => t.status === "Missed" || isDailyTaskMissed(t, today)).length;
-      const tPend = empTasks.filter((t) => t.status !== "Completed" && t.status !== "Missed" && !isDailyTaskMissed(t, today)).length;
+      const tPend = empTasks.filter((t) => t.status !== "Completed" && !t.archived && t.status !== "Missed" && !isDailyTaskMissed(t, today)).length;
 
       const base = Number(emp.salary || 0);
       const empWorkDays = Number(emp.workingDaysPerMonth || OFFICE_CONFIG.defaultWorkingDaysPerMonth || 26);
@@ -3194,15 +3438,8 @@
       const shiftHrs = Number(emp.shiftHours || computeShiftHours(emp.shiftStart || OFFICE_CONFIG.defaultShiftStart, emp.shiftEnd || OFFICE_CONFIG.defaultShiftEnd) || 8);
       const hourlyRate = dailyRate / Math.max(1, shiftHrs);
 
-      // Monthly salary calculator always anchors to selectedMonth for saving to salary_payments
-      const moAtt = monthAttendance.filter((a) => a.uid === uid);
-      const moEffDays = moAtt.filter((a) => a.status === "Present" || a.status === "Late").length + moAtt.filter((a) => a.status === "Half-Day").length * 0.5;
-      const moOt = Number(moAtt.reduce((s, a) => s + Number(a.overtimeHours || 0), 0).toFixed(2));
-      const moAutoBase = Math.round(dailyRate * moEffDays);
-      const moAutoOtPay = Math.round(hourlyRate * moOt);
-
-      const rangeBasePay = Math.round(dailyRate * effDays);
-      const rangeOtPay = Math.round(hourlyRate * totalOt);
+      const moAutoBase = Math.round(dailyRate * effDays);
+      const moAutoOtPay = Math.round(hourlyRate * totalOt);
 
       $("perfKpiDays").textContent = `${effDays}d`;
       $("perfKpiLateHint").textContent = `${late} Late (${totalLateMins}m) • ${half} Half-Day`;
@@ -3210,12 +3447,12 @@
       $("perfKpiOtHint").textContent = `+${totalOt}h Overtime / Extra`;
       $("perfKpiTasks").textContent = tComp;
       $("perfKpiTaskHint").textContent = `${tPend} Pending • ${tMissed} Missed Daily`;
-      $("perfKpiAutoPay").textContent = `${CUR}${(rangeBasePay + rangeOtPay).toLocaleString("en-IN")}`;
-      $("perfKpiPayHint").textContent = `Base ${CUR}${rangeBasePay.toLocaleString("en-IN")} + OT ${CUR}${rangeOtPay.toLocaleString("en-IN")}`;
+      $("perfKpiAutoPay").textContent = `${CUR}${(moAutoBase + moAutoOtPay).toLocaleString("en-IN")}`;
+      $("perfKpiPayHint").textContent = `Base ${CUR}${moAutoBase.toLocaleString("en-IN")} + OT ${CUR}${moAutoOtPay.toLocaleString("en-IN")}`;
 
-      // Populate Calculator Form
-      $("perfCalcMonthLabel").textContent = formatMonthLabel(selectedMonth);
-      const saved = monthSalaries[uid] || {};
+      // Populate Calculator Form anchored to perfMonth
+      $("perfCalcMonthLabel").textContent = formatMonthLabel(perfMonth);
+      const saved = allSalaryPayments.find((s) => s.uid === uid && s.month === perfMonth) || {};
       $("perfBasePay").value = moAutoBase;
       $("perfOtPay").value = saved.overtimePay != null ? saved.overtimePay : moAutoOtPay;
       $("perfBonus").value = Number(saved.bonus || 0);
@@ -3229,7 +3466,6 @@
       $("perfPayMode").value = saved.paymentMode || "";
       $("perfPayNote").value = saved.note || "";
 
-      // Charts
       const labels = empAtt.map((a) => a.date.slice(5));
       const regData = empAtt.map((a) => Math.max(0, Number((Number(a.hoursWorked || 0) - Number(a.overtimeHours || 0)).toFixed(2))));
       const otData = empAtt.map((a) => Number(a.overtimeHours || 0));
@@ -3280,25 +3516,27 @@
       $("perfNetPay").value = Math.round(net);
     }
     ["perfOtPay", "perfBonus", "perfDeduction"].forEach((id) => $(id).addEventListener("input", recalcPerfNet));
-    $("perfEmpSelect").addEventListener("change", renderPerformanceTab);
-    $("perfRangeSelect").addEventListener("change", () => {
-      const isCust = $("perfRangeSelect").value === "custom";
-      $("perfCustomDates").classList.toggle("hidden", !isCust);
-      if (isCust && !$("perfCustomStart").value) {
-        const b = getDateRangeBounds("7d");
-        $("perfCustomStart").value = b.start;
-        $("perfCustomEnd").value = b.end;
-      }
+    $("perfEmpSearch").addEventListener("input", () => {
+      populatePerfEmpSelect();
       renderPerformanceTab();
     });
-    $("perfCustomStart").addEventListener("change", renderPerformanceTab);
-    $("perfCustomEnd").addEventListener("change", renderPerformanceTab);
+    $("perfEmpSelect").addEventListener("change", renderPerformanceTab);
+    $("perfMonthPicker").addEventListener("change", () => {
+      renderAllEmployeesPerformance();
+      renderPerformanceTab();
+    });
+    $("perfSearchBtn").addEventListener("click", () => {
+      populatePerfEmpSelect();
+      renderAllEmployeesPerformance();
+      renderPerformanceTab();
+    });
 
     $("perfSalaryForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const uid = $("perfEmpSelect").value;
       const emp = employees.find((x) => x.uid === uid);
       if (!emp) return;
+      const perfMonth = $("perfMonthPicker").value || selectedMonth;
       await withButtonLoading($("savePerfSalaryBtn"), async () => {
         const basePay = Number($("perfBasePay").value || 0);
         const overtimePay = Number($("perfOtPay").value || 0);
@@ -3307,8 +3545,8 @@
         const netPayable = Math.max(0, Number($("perfNetPay").value || 0));
         const expected = Math.max(0, basePay + overtimePay + bonus - deductionOrAdvance);
         const status = $("perfPayStatus").value;
-        await setDoc(doc(db, "salary_payments", `${uid}_${selectedMonth}`), {
-          uid, employeeName: emp.name, month: selectedMonth,
+        await setDoc(doc(db, "salary_payments", `${uid}_${perfMonth}`), {
+          uid, employeeName: emp.name, month: perfMonth,
           calculatedSalary: basePay, overtimePay, bonus, deductionOrAdvance,
           netPayable,
           manualNetOverride: netPayable !== expected ? netPayable : null,
@@ -3318,7 +3556,7 @@
           note: $("perfPayNote").value.trim(),
           updatedAt: new Date().toISOString()
         }, { merge: true });
-        showToast(`Saved ${formatMonthLabel(selectedMonth)} salary for ${emp.name}!`);
+        showToast(`Saved ${formatMonthLabel(perfMonth)} salary for ${emp.name}!`);
       });
     });
 

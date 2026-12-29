@@ -614,6 +614,15 @@
         <button id="dismissLiveAlertBtn" class="btn btn-outline btn-sm">Got it</button>
       </div>
 
+      <!-- Pinned Info & Important Links (Always visible above Main Tabs) -->
+      <section id="pinnedSection" class="pinned-section hidden fade-in" style="margin-bottom:16px;">
+        <div class="pinned-header">
+          <h3>Pinned Information &amp; Important Links</h3>
+          <span class="badge badge-Overview" id="pinnedCountBadge">0 pinned</span>
+        </div>
+        <div id="pinnedGrid" class="pinned-grid"></div>
+      </section>
+
       <!-- Main Tabs (Chat is Floating!) -->
       <div class="tabs">
         <button class="tab-btn active" data-tab="dashboardTab">Dashboard</button>
@@ -663,14 +672,7 @@
           </div>
         </div>
 
-        <!-- Pinned Info -->
-        <section id="pinnedSection" class="pinned-section hidden fade-in">
-          <div class="pinned-header">
-            <h3>Pinned Information &amp; Important Links</h3>
-            <span class="badge badge-Overview" id="pinnedCountBadge">0 pinned</span>
-          </div>
-          <div id="pinnedGrid" class="pinned-grid"></div>
-        </section>
+
       </section>
 
       <!-- TAB 1: MY TASKS (DATE-WISE SEPARATED + MISSED DAILY + SIMPLE DROPDOWN FILTER) -->
@@ -682,11 +684,19 @@
             <button class="pill" data-status="Overview">Overview</button>
             <button class="pill" data-status="Processing">Processing</button>
             <button class="pill" data-status="Completed">Completed</button>
-            <button class="pill" data-status="Missed">Missed (Daily) <span id="empMissedBadge" class="badge badge-Missed hidden" style="margin-left:3px; padding:1px 6px; font-size:10.5px;">0</span></button>
-            <button class="pill" data-status="Archived">Archived</button>
-            <button class="pill" data-status="CompletedDaily">Completed Daily</button>
+            <button class="pill" data-status="Daily">Daily Tasks <span id="empMissedBadge" class="badge badge-Missed hidden" style="margin-left:3px; padding:1px 6px; font-size:10.5px;">0</span></button>
           </div>
           <div class="filter-range-wrap">
+            <select id="empCompletedSubFilter" class="filter-select hidden" aria-label="Completed Filter">
+              <option value="all" selected>All Completed</option>
+              <option value="archived">Archived (Locked)</option>
+              <option value="active">Not Archived</option>
+            </select>
+            <select id="empDailySubFilter" class="filter-select hidden" aria-label="Daily Tasks Filter">
+              <option value="all" selected>All Daily</option>
+              <option value="completed">Completed</option>
+              <option value="missed">Missed</option>
+            </select>
             <select id="empTaskRangeFilter" class="filter-select" aria-label="Task Date Filter">
               <option value="all" selected>All Dates</option>
               <option value="7d">Last 7 Days</option>
@@ -1677,27 +1687,31 @@
 
     function renderTaskCardHtml(t, isLockedMissed = false) {
       const req = t.reassignRequest && t.reassignRequest.status === "Pending" ? t.reassignRequest : null;
+      const isArchLocked = t.archived === true;
       const dueStr = t.dueDate ? `${escapeHtml(t.dueDate)}${t.dueTime ? " • " + escapeHtml(formatHHMM12h(t.dueTime)) : ""}` : (t.dueTime ? escapeHtml(formatHHMM12h(t.dueTime)) : "");
       return `
-        <div class="task-card ${t.seenByEmployee === false && !isLockedMissed ? "is-new" : ""}">
+        <div class="task-card ${t.seenByEmployee === false && !isLockedMissed && !isArchLocked ? "is-new" : ""}">
           <div class="task-head">
             <div class="task-title">
               ${escapeHtml(t.title)}
               ${t.isDailyTask ? `<span class="badge badge-Daily" style="margin-left:5px;">Daily • ${escapeHtml(t.dailyDate || "")}</span>` : ""}
-              ${isLockedMissed ? `<span class="badge badge-Missed" style="margin-left:5px;">🔒 Missed</span>` : ""}
-              ${t.seenByEmployee === false && !isLockedMissed ? `<span class="badge badge-New" style="margin-left:5px;">NEW</span>` : ""}
+              ${isLockedMissed ? `<span class="badge badge-Missed" style="margin-left:5px;">Missed (Locked)</span>` : ""}
+              ${isArchLocked && !isLockedMissed ? `<span class="badge badge-Archived" style="margin-left:5px;">Locked</span>` : ""}
+              ${t.seenByEmployee === false && !isLockedMissed && !isArchLocked ? `<span class="badge badge-New" style="margin-left:5px;">NEW</span>` : ""}
             </div>
             <span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span>
           </div>
           ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ""}
-          ${t.linkUrl ? `<a class="task-link-btn" href="${escapeHtml(safeUrl(t.linkUrl))}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(t.linkLabel || "Open Link")} ↗</a>` : ""}
+          ${t.linkUrl ? `<a class="task-link-btn" href="${escapeHtml(safeUrl(t.linkUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.linkLabel || "Open Link")} ↗</a>` : ""}
           ${req ? `<div style="margin-bottom:8px;"><span class="badge badge-Handover">Handover Requested → ${escapeHtml(req.toName)} (Pending Admin)</span></div>` : ""}
           <div class="task-meta">
             <span>Stage: <strong class="badge badge-${escapeHtml(isLockedMissed ? "Missed" : t.status)}">${escapeHtml(isLockedMissed ? "Missed" : t.status)}</strong></span>
             ${dueStr ? `<span>Due: <strong>${dueStr}</strong></span>` : ""}
           </div>
           ${isLockedMissed
-            ? `<div style="font-size:12px; color:#b91c1c; background:#fef2f2; padding:8px 10px; border-radius:8px; margin-top:8px;">🔒 Same-day deadline passed — this daily task is locked as Missed.</div>`
+            ? `<div style="font-size:12px; color:#b91c1c; background:#fef2f2; padding:8px 10px; border-radius:8px; margin-top:8px;">Same-day deadline passed — this daily task is locked as Missed.</div>`
+            : isArchLocked
+            ? `<div style="font-size:12px; color:#475569; background:#f1f5f9; padding:8px 10px; border-radius:8px; margin-top:8px;">Archived &amp; Locked${t.employeeNote ? ` — Note: ${escapeHtml(t.employeeNote)}` : ""}</div>`
             : `<div class="task-controls">
                 <div class="task-controls-row">
                   <select id="status-${t.id}" aria-label="Task status">
@@ -1726,7 +1740,7 @@
       const rangeMode = $("empTaskRangeFilter").value;
       const bounds = getDateRangeBounds(rangeMode, $("empTaskStart").value, $("empTaskEnd").value, getCurrentMonthStr());
 
-      const missedList = allMyTasks.filter((t) => isDailyTaskMissed(t, today));
+      const missedList = allMyTasks.filter((t) => t.status === "Missed" || isDailyTaskMissed(t, today));
       if (missedList.length > 0) {
         $("empMissedBadge").textContent = missedList.length;
         $("empMissedBadge").classList.remove("hidden");
@@ -1734,16 +1748,11 @@
         $("empMissedBadge").classList.add("hidden");
       }
 
-      const activeNonMissed = allMyTasks.filter((t) => !t.archived && !isDailyTaskMissed(t, today) && t.status !== "Completed");
+      const activeNonMissed = allMyTasks.filter((t) => !t.archived && t.status !== "Missed" && !isDailyTaskMissed(t, today) && t.status !== "Completed");
       $("activeTaskBadge").textContent = activeNonMissed.length;
 
-      if (activeTaskFilter === "Archived" || activeTaskFilter === "CompletedDaily") {
-        $("taskGrid").classList.add("hidden");
-        $("archivedContainer").classList.remove("hidden");
-        renderArchivedTasks(search, activeTaskFilter === "CompletedDaily");
-        return;
-      }
-
+      $("empCompletedSubFilter").classList.toggle("hidden", activeTaskFilter !== "Completed");
+      $("empDailySubFilter").classList.toggle("hidden", activeTaskFilter !== "Daily");
       $("archivedContainer").classList.add("hidden");
       $("taskGrid").classList.remove("hidden");
 
@@ -1757,17 +1766,53 @@
         return true;
       };
 
-      if (activeTaskFilter === "Missed") {
-        const filteredMissed = missedList.filter(matchesCommon).sort((a, b) => getTaskRefDate(b).localeCompare(getTaskRefDate(a)));
-        if (filteredMissed.length === 0) {
-          $("taskGrid").innerHTML = `<div class="card empty-state">Great job! No missed daily tasks in this range.</div>`;
+      const renderDateGroupedCards = (list, borderCol = "") => {
+        const byDate = {};
+        list.forEach((t) => { const d = getTaskRefDate(t); if (!byDate[d]) byDate[d] = []; byDate[d].push(t); });
+        return Object.keys(byDate).sort((a, b) => b.localeCompare(a)).map((d) => `
+          <div class="date-section-head"${borderCol ? ` style="border-left-color:${borderCol};"` : ""}><span>${escapeHtml(getFriendlyDateLabel(d))}</span><span>${byDate[d].length} task(s)</span></div>
+          <div class="task-grid">${byDate[d].map((t) => renderTaskCardHtml(t, t.status === "Missed" || isDailyTaskMissed(t, today))).join("")}</div>
+        `).join("");
+      };
+
+      if (activeTaskFilter === "Daily") {
+        const sub = $("empDailySubFilter").value;
+        const dailyTasks = allMyTasks.filter((t) => {
+          if (t.isDailyTask !== true) return false;
+          if (!matchesCommon(t)) return false;
+          const m = t.status === "Missed" || isDailyTaskMissed(t, today);
+          if (sub === "completed") return t.status === "Completed" || t.archived === true;
+          if (sub === "missed") return m;
+          return true;
+        });
+        if (dailyTasks.length === 0) {
+          $("taskGrid").innerHTML = `<div class="card empty-state">No daily tasks match this filter.</div>`;
           return;
         }
-        $("taskGrid").innerHTML = `<div class="task-grid">${filteredMissed.map((t) => renderTaskCardHtml(t, true)).join("")}</div>`;
+        $("taskGrid").innerHTML = renderDateGroupedCards(dailyTasks);
         return;
       }
 
-      const nonArchivedNonMissed = allMyTasks.filter((t) => !t.archived && !isDailyTaskMissed(t, today) && matchesCommon(t));
+      if (activeTaskFilter === "Completed") {
+        const sub = $("empCompletedSubFilter").value;
+        const compList = allMyTasks.filter((t) => {
+          if (!matchesCommon(t)) return false;
+          if (t.isDailyTask === true) return false;
+          const isDone = t.status === "Completed" || t.archived === true;
+          if (!isDone) return false;
+          if (sub === "archived") return t.archived === true;
+          if (sub === "active") return !t.archived;
+          return true;
+        });
+        if (compList.length === 0) {
+          $("taskGrid").innerHTML = `<div class="card empty-state">No completed tasks match this filter.</div>`;
+          return;
+        }
+        $("taskGrid").innerHTML = renderDateGroupedCards(compList, "var(--emerald)");
+        return;
+      }
+
+      const nonArchivedNonMissed = allMyTasks.filter((t) => !t.archived && t.status !== "Missed" && !isDailyTaskMissed(t, today) && matchesCommon(t));
 
       if (activeTaskFilter !== "All") {
         const list = nonArchivedNonMissed.filter((t) => t.status === activeTaskFilter);
@@ -1775,23 +1820,17 @@
           $("taskGrid").innerHTML = `<div class="card empty-state">No ${escapeHtml(activeTaskFilter)} tasks found.</div>`;
           return;
         }
-        const byDate = {};
-        list.forEach((t) => { const d = getTaskRefDate(t); if (!byDate[d]) byDate[d] = []; byDate[d].push(t); });
-        const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
-        $("taskGrid").innerHTML = dates.map((d) => `
-          <div class="date-section-head"><span>${escapeHtml(getFriendlyDateLabel(d))}</span><span>${byDate[d].length} task(s)</span></div>
-          <div class="task-grid">${byDate[d].map((t) => renderTaskCardHtml(t, false)).join("")}</div>
-        `).join("");
+        $("taskGrid").innerHTML = renderDateGroupedCards(list);
         return;
       }
 
       // Default "All (Date-Wise)": 1) Today's tasks, 2) Previous Pending (date-wise), 3) Completed (date-wise)
       const todayList = nonArchivedNonMissed.filter((t) => getTaskRefDate(t) === today && t.status !== "Completed");
       const prevPending = nonArchivedNonMissed.filter((t) => getTaskRefDate(t) !== today && t.status !== "Completed");
-      const completedList = nonArchivedNonMissed.filter((t) => t.status === "Completed");
+      const completedList = allMyTasks.filter((t) => t.isDailyTask !== true && (t.status === "Completed" || t.archived === true) && matchesCommon(t));
 
       if (todayList.length === 0 && prevPending.length === 0 && completedList.length === 0) {
-        $("taskGrid").innerHTML = `<div class="card empty-state">No active tasks in this period.</div>`;
+        $("taskGrid").innerHTML = `<div class="card empty-state">No tasks in this period.</div>`;
         return;
       }
 
@@ -1818,6 +1857,9 @@
       }
       $("taskGrid").innerHTML = out;
     }
+
+    $("empCompletedSubFilter").addEventListener("change", renderTasksView);
+    $("empDailySubFilter").addEventListener("change", renderTasksView);
 
     function renderArchivedTasks(search, onlyDaily = false) {
       const archived = allMyTasks.filter((t) => {
