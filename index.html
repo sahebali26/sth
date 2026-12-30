@@ -528,6 +528,17 @@
     }
     .filter-range-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .badge-Missed { background: #fee2e2; color: #b91c1c; }
+    .completed-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .completed-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: #ffffff; border: 1px solid var(--border); border-left: 4px solid var(--emerald);
+      border-radius: 10px; padding: 10px 14px;
+      box-shadow: 0 2px 6px rgba(15, 41, 74, 0.04);
+    }
+    .completed-row-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 220px; }
+    .completed-row-title { font-size: 13.5px; font-weight: 700; color: var(--navy); }
+    .completed-row-note { font-size: 12px; color: var(--muted); }
+    .completed-row-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
     .task-link-btn {
       display: inline-flex; align-items: center; gap: 5px;
       margin: 6px 0 8px; padding: 5px 11px; border-radius: 8px;
@@ -1771,12 +1782,47 @@
         return true;
       };
 
+      const renderCompletedTaskRowHtml = (t) => {
+        const isArch = t.archived === true;
+        const doneDate = (t.completedAt || "").slice(0, 10) || t.dueDate || t.dailyDate || "";
+        return `
+          <div class="completed-row">
+            <div class="completed-row-main">
+              <span class="badge badge-Completed">Completed</span>
+              <span class="completed-row-title">${escapeHtml(t.title)}</span>
+              ${t.isDailyTask ? `<span class="badge badge-Daily">Daily</span>` : ""}
+              ${isArch ? `<span class="badge badge-Archived">Locked</span>` : ""}
+              <span class="badge badge-${escapeHtml(t.priority || "Medium")}">${escapeHtml(t.priority || "Medium")}</span>
+              ${t.employeeNote ? `<span class="completed-row-note">• ${escapeHtml(t.employeeNote)}</span>` : ""}
+            </div>
+            <div class="completed-row-right">
+              ${doneDate ? `<span>${escapeHtml(doneDate)}</span>` : ""}
+              ${t.linkUrl ? `<a class="task-link-btn" style="margin:0; padding:3px 8px;" href="${escapeHtml(safeUrl(t.linkUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.linkLabel || "Open Link")} ↗</a>` : ""}
+              ${!isArch ? `<button class="btn btn-outline btn-sm archive-task-btn" data-task-id="${t.id}" data-loading-text="Archiving...">Archive &amp; Lock</button>` : ""}
+            </div>
+          </div>
+        `;
+      };
+
       const renderDateGroupedCards = (list, borderCol = "") => {
         const byDate = {};
         list.forEach((t) => { const d = getTaskRefDate(t); if (!byDate[d]) byDate[d] = []; byDate[d].push(t); });
         return Object.keys(byDate).sort((a, b) => b.localeCompare(a)).map((d) => `
           <div class="date-section-head"${borderCol ? ` style="border-left-color:${borderCol};"` : ""}><span>${escapeHtml(getFriendlyDateLabel(d))}</span><span>${byDate[d].length} task(s)</span></div>
           <div class="task-grid">${byDate[d].map((t) => renderTaskCardHtml(t, t.status === "Missed" || isDailyTaskMissed(t, today))).join("")}</div>
+        `).join("");
+      };
+
+      const renderDateGroupedCompletedRows = (list) => {
+        const byDate = {};
+        list.forEach((t) => {
+          const d = (t.completedAt || "").slice(0, 10) || getTaskRefDate(t);
+          if (!byDate[d]) byDate[d] = [];
+          byDate[d].push(t);
+        });
+        return Object.keys(byDate).sort((a, b) => b.localeCompare(a)).map((d) => `
+          <div class="date-section-head" style="border-left-color:var(--emerald);"><span>Completed — ${escapeHtml(getFriendlyDateLabel(d))}</span><span>${byDate[d].length}</span></div>
+          <div class="completed-list">${byDate[d].map((t) => renderCompletedTaskRowHtml(t)).join("")}</div>
         `).join("");
       };
 
@@ -1813,7 +1859,7 @@
           $("taskGrid").innerHTML = `<div class="card empty-state">No completed tasks match this filter.</div>`;
           return;
         }
-        $("taskGrid").innerHTML = renderDateGroupedCards(compList, "var(--emerald)");
+        $("taskGrid").innerHTML = renderDateGroupedCompletedRows(compList);
         return;
       }
 
@@ -1853,12 +1899,7 @@
         });
       }
       if (completedList.length > 0) {
-        const groups = {};
-        completedList.forEach((t) => { const d = (t.completedAt || "").slice(0, 10) || getTaskRefDate(t); if (!groups[d]) groups[d] = []; groups[d].push(t); });
-        Object.keys(groups).sort((a, b) => b.localeCompare(a)).forEach((d) => {
-          out += `<div class="date-section-head" style="border-left-color:var(--emerald);"><span>Completed — ${escapeHtml(getFriendlyDateLabel(d))}</span><span>${groups[d].length}</span></div>`;
-          out += `<div class="task-grid">${groups[d].map((t) => renderTaskCardHtml(t, false)).join("")}</div>`;
-        });
+        out += renderDateGroupedCompletedRows(completedList);
       }
       $("taskGrid").innerHTML = out;
     }

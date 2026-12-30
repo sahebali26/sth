@@ -491,6 +491,9 @@
           <svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div id="tasksAccordionChildren" class="nav-accordion-children">
+          <button class="tab-btn" data-tab="allTasksTab">
+            <span class="nav-label"><span>All Tasks</span></span>
+          </button>
           <button class="tab-btn" data-tab="tasksTab">
             <span class="nav-label"><span>Regular Tasks</span></span>
             <span id="handoverTabBadge" class="badge badge-High hidden">0</span>
@@ -608,6 +611,34 @@
             <table>
               <thead><tr><th>Employee</th><th>Shift</th><th>Check-In</th><th>Check-Out</th><th>Hours</th><th>Late / OT</th><th>Status</th></tr></thead>
               <tbody id="todayFeedBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2-0: ALL TASKS (REGULAR + DAILY DATE-WISE WITH PENDING / COMPLETED FILTERS) -->
+      <section id="allTasksTab" class="hidden fade-in">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>All Tasks (Regular &amp; Daily — Date-Wise)</h3>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Complete date-wise overview of all Regular &amp; Daily tasks across the team.</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="adminAllTaskSearch" class="search-input" placeholder="Search title, employee, note..." />
+              <select id="filterAllTaskEmp" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;"></select>
+              <select id="filterAllTaskStatus" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fff;">
+                <option value="All" selected>All (Pending &amp; Completed)</option>
+                <option value="Pending">Pending</option>
+                <option value="Completed">Completed</option>
+              </select>
+              <button type="button" id="openAssignTaskModalBtnAll" class="btn btn-primary btn-sm">+ Assign New Task</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Task</th><th>Employee</th><th>Priority</th><th>Due / Date</th><th>Stage</th><th>Employee Note</th><th>Actions</th></tr></thead>
+              <tbody id="adminAllTasksBody"></tbody>
             </table>
           </div>
         </div>
@@ -1013,9 +1044,9 @@
           <div class="form-group"><label>Check-Out</label><input type="text" id="manualAttOut" placeholder="06:30 PM" /></div>
         </div>
         <div class="form-grid">
-          <div class="form-group"><label>Hours Worked (Auto-calculated)</label><input type="number" step="0.01" id="manualAttHours" placeholder="Auto from Check-In/Out" /><div id="manualAttHoursPreview" style="font-size:11.5px; font-weight:700; color:var(--navy-mid); margin-top:3px;"></div></div>
+          <div class="form-group"><label>Hours Worked (Auto-calculated)</label><input type="number" step="any" min="0" id="manualAttHours" placeholder="Auto from Check-In/Out" /><div id="manualAttHoursPreview" style="font-size:11.5px; font-weight:700; color:var(--navy-mid); margin-top:3px;"></div></div>
           <div class="form-group"><label>Late (Minutes)</label><input type="number" min="0" id="manualAttLateMins" value="0" /></div>
-          <div class="form-group"><label>Overtime (Hours)</label><input type="number" step="0.1" min="0" id="manualAttOtHrs" value="0" /></div>
+          <div class="form-group"><label>Overtime (Hours)</label><input type="number" step="any" min="0" id="manualAttOtHrs" value="0" /><div id="manualAttOtPreview" style="font-size:11.5px; font-weight:700; color:var(--green); margin-top:3px;"></div></div>
         </div>
         <div class="form-group"><label>Status</label><select id="manualAttStatus"><option value="Present">Present</option><option value="Late">Late</option><option value="Half-Day">Half-Day</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></div>
         <div class="form-group"><label>Note</label><input type="text" id="manualAttNote" /></div>
@@ -1311,8 +1342,8 @@
     }
 
     // Sidebar Navigation & Accordions (Tasks + Employees)
-    const ALL_ADMIN_TABS = ["overviewTab", "tasksTab", "dailyTasksTab", "attendanceTab", "salaryTab", "chatTab", "pinnedTab", "employeesTab", "performanceTab"];
-    const TASK_SUB_TABS = ["tasksTab", "dailyTasksTab"];
+    const ALL_ADMIN_TABS = ["overviewTab", "allTasksTab", "tasksTab", "dailyTasksTab", "attendanceTab", "salaryTab", "chatTab", "pinnedTab", "employeesTab", "performanceTab"];
+    const TASK_SUB_TABS = ["allTasksTab", "tasksTab", "dailyTasksTab"];
     const EMP_SUB_TABS = ["employeesTab", "attendanceTab", "salaryTab", "performanceTab"];
 
     function closeMobileSidebar() {
@@ -1348,6 +1379,7 @@
           $("empAccordionBtn").classList.add("open");
           $("empAccordionChildren").classList.remove("collapsed");
         }
+        if (btn.dataset.tab === "allTasksTab") renderAllTasksTable();
         if (btn.dataset.tab === "dailyTasksTab") renderDailyTasksTracker();
         if (btn.dataset.tab === "performanceTab") {
           renderAllEmployeesPerformance();
@@ -1359,6 +1391,7 @@
 
     // 4 Popup Modal Open/Close Handlers
     $("openAssignTaskModalBtn").addEventListener("click", () => $("assignTaskModal").classList.remove("hidden"));
+    $("openAssignTaskModalBtnAll").addEventListener("click", () => $("assignTaskModal").classList.remove("hidden"));
     $("closeAssignTaskModalBtn").addEventListener("click", () => $("assignTaskModal").classList.add("hidden"));
     $("openDailyTaskModalBtn").addEventListener("click", () => $("assignDailyTaskModal").classList.remove("hidden"));
     $("closeDailyTaskModalBtn").addEventListener("click", () => $("assignDailyTaskModal").classList.add("hidden"));
@@ -1722,6 +1755,7 @@
       $("dailyTaskEmpSelect").innerHTML = activeOpts || `<option value="">Add an employee first</option>`;
       $("editTaskEmp").innerHTML = allEmpOpts || `<option value="">No employees</option>`;
       $("manualAttEmp").innerHTML = allEmpOpts || `<option value="">Add an employee first</option>`;
+      $("filterAllTaskEmp").innerHTML = filterOpts;
       $("filterTaskEmp").innerHTML = filterOpts;
       $("filterDailyTaskEmp").innerHTML = filterOpts;
       $("filterAttEmp").innerHTML = filterOpts;
@@ -1818,6 +1852,7 @@
       renderAdminChatSidebar();
       renderHandoverRequests();
       renderDailyTaskTemplates();
+      renderAllTasksTable();
       renderDailyTasksTracker();
       if (!$("performanceTab").classList.contains("hidden")) {
         renderAllEmployeesPerformance();
@@ -2255,6 +2290,48 @@
 
       $("adminTasksBody").innerHTML = rowsHtml.join("");
     }
+
+    function renderAllTasksTable() {
+      const empFilter = $("filterAllTaskEmp").value;
+      const statusFilter = $("filterAllTaskStatus").value;
+      const search = ($("adminAllTaskSearch").value || "").toLowerCase().trim();
+      const today = getTodayDateStr();
+
+      const filtered = allTasks.filter((t) => {
+        if (empFilter && empFilter !== "All" && t.assignedTo !== empFilter) return false;
+        if (search) {
+          const hay = `${t.title || ""} ${t.description || ""} ${t.assignedToName || ""} ${t.employeeNote || ""}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        const isDone = t.status === "Completed" || t.archived === true;
+        const isMissed = t.status === "Missed" || isDailyTaskMissed(t, today);
+        if (statusFilter === "Completed") return isDone;
+        if (statusFilter === "Pending") return !isDone && !isMissed;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        $("adminAllTasksBody").innerHTML = `<tr><td colspan="7" class="empty-state">No tasks match this filter.</td></tr>`;
+        return;
+      }
+
+      const byDate = {};
+      filtered.forEach((t) => {
+        const d = getTaskRefDate(t);
+        if (!byDate[d]) byDate[d] = [];
+        byDate[d].push(t);
+      });
+      const rowsHtml = [];
+      Object.keys(byDate).sort((a, b) => b.localeCompare(a)).forEach((d) => {
+        rowsHtml.push(`<tr class="date-group-row"><td colspan="7">${escapeHtml(getFriendlyDateLabel(d, today))} (${byDate[d].length})</td></tr>`);
+        byDate[d].forEach((t) => rowsHtml.push(renderAdminTaskRowHtml(t, today)));
+      });
+      $("adminAllTasksBody").innerHTML = rowsHtml.join("");
+    }
+    $("filterAllTaskEmp").addEventListener("change", renderAllTasksTable);
+    $("filterAllTaskStatus").addEventListener("change", renderAllTasksTable);
+    $("adminAllTaskSearch").addEventListener("input", renderAllTasksTable);
+    $("adminAllTasksBody").addEventListener("click", handleTaskActionClick);
 
     function renderDailyTasksTracker() {
       const empFilter = $("filterDailyTaskEmp").value;
@@ -2694,6 +2771,10 @@
     $("adminAttSearch").addEventListener("input", renderAttendanceTable);
     $("adminAttMonthFilter").addEventListener("change", renderAttendanceTable);
 
+    function updateManualOtPreview() {
+      const ot = Number($("manualAttOtHrs").value || 0);
+      $("manualAttOtPreview").textContent = ot > 0 ? `Overtime: ${formatHoursHM(ot)}` : "";
+    }
     function autoCalcManualAttDuration(forceFill = true) {
       const inVal = $("manualAttIn").value.trim();
       const outVal = $("manualAttOut").value.trim();
@@ -2713,11 +2794,13 @@
         const cur = $("manualAttHours").value.trim();
         $("manualAttHoursPreview").textContent = cur !== "" ? `Duration: ${formatHoursHM(cur)}` : "";
       }
+      updateManualOtPreview();
     }
     $("manualAttIn").addEventListener("input", () => autoCalcManualAttDuration(true));
     $("manualAttOut").addEventListener("input", () => autoCalcManualAttDuration(true));
     $("manualAttEmp").addEventListener("change", () => autoCalcManualAttDuration(true));
     $("manualAttHours").addEventListener("input", () => autoCalcManualAttDuration(false));
+    $("manualAttOtHrs").addEventListener("input", updateManualOtPreview);
 
     $("openManualAttBtn").addEventListener("click", () => {
       $("attModalTitle").textContent = "Add / Override Attendance";
@@ -2725,6 +2808,7 @@
       $("manualAttDate").value = getTodayDateStr();
       $("manualAttIn").value = "09:30 AM";
       $("manualAttHoursPreview").textContent = "";
+      $("manualAttOtPreview").textContent = "";
       $("manualAttModal").classList.remove("hidden");
     });
     $("closeManualAttBtn").addEventListener("click", () => $("manualAttModal").classList.add("hidden"));
