@@ -125,6 +125,49 @@ export function formatMinutesHM(totalMins) {
   return rem ? `${h}h ${rem}m` : `${h}h`;
 }
 
+export function parseDisplayTimeToMinutes(timeStr) {
+  if (!timeStr) return null;
+  const s = String(timeStr).trim().toLowerCase();
+  if (!s || s === "—" || s === "-" || s === "manual" || s === "not yet") return null;
+  const m12 = s.match(/^(\d{1,2})\s*:\s*(\d{2})(?:\s*:\s*\d{2})?\s*(am|pm)$/);
+  if (m12) {
+    let h = parseInt(m12[1], 10);
+    const min = parseInt(m12[2], 10);
+    if (h < 1 || h > 12 || min < 0 || min > 59) return null;
+    if (m12[3] === "pm" && h !== 12) h += 12;
+    if (m12[3] === "am" && h === 12) h = 0;
+    return h * 60 + min;
+  }
+  const m24 = s.match(/^(\d{1,2})\s*:\s*(\d{2})(?:\s*:\s*\d{2})?$/);
+  if (m24) {
+    const h = parseInt(m24[1], 10);
+    const min = parseInt(m24[2], 10);
+    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+    return h * 60 + min;
+  }
+  return null;
+}
+
+export function computeDurationHours(checkInStr, checkOutStr) {
+  const inM = parseDisplayTimeToMinutes(checkInStr);
+  const outM = parseDisplayTimeToMinutes(checkOutStr);
+  if (inM === null || outM === null) return null;
+  let diff = outM - inM;
+  if (diff < 0) diff += 24 * 60;
+  return Number((diff / 60).toFixed(2));
+}
+
+export function formatHoursHM(hoursVal, checkInStr = "", checkOutStr = "") {
+  let hrs = hoursVal !== null && hoursVal !== undefined && hoursVal !== "" && !isNaN(Number(hoursVal))
+    ? Number(hoursVal)
+    : null;
+  if (hrs === null && checkInStr && checkOutStr) {
+    hrs = computeDurationHours(checkInStr, checkOutStr);
+  }
+  if (hrs === null || isNaN(hrs)) return "—";
+  return formatMinutesHM(Math.round(hrs * 60));
+}
+
 export function isUserOnline(lastSeenAt, thresholdMs = 95000) {
   if (!lastSeenAt) return false;
   const ts = new Date(lastSeenAt).getTime();

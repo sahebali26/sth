@@ -1022,14 +1022,14 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, getDocs, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
       firebaseConfig, OFFICE_CONFIG, getTodayDateStr, shiftDateStr, getCurrentMonthStr,
       getDateRangeBounds, getFriendlyDateLabel, isDailyTaskMissed, formatMonthLabel,
-      formatTime12h, formatHHMM12h, formatMinutesHM, isUserOnline, computeShiftHours, formatShiftRange,
+      formatTime12h, formatHHMM12h, formatMinutesHM, formatHoursHM, isUserOnline, computeShiftHours, formatShiftRange,
       computeLateMinutes, formatLateDuration, calculateDistanceMeters, escapeHtml, safeUrl, withButtonLoading
     } from "./firebase-config.js";
 
@@ -1054,6 +1054,8 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    let explicitEmpLogin = false;
+    setPersistence(auth, inMemoryPersistence).catch(() => {});
     const db = getFirestore(app);
 
     let currentUser = null;
@@ -1217,6 +1219,8 @@
       $("loginError").classList.add("hidden");
       await withButtonLoading($("loginBtn"), async () => {
         try {
+          explicitEmpLogin = true;
+          await setPersistence(auth, inMemoryPersistence);
           await signInWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passwordInput").value.trim());
         } catch (err) {
           $("loginError").textContent = "Email ba Password bhul ache. (" + err.code + ")";
@@ -1226,6 +1230,7 @@
     });
 
     $("logoutBtn").addEventListener("click", async () => {
+      explicitEmpLogin = false;
       cleanupAll();
       await signOut(auth);
     });
@@ -1323,7 +1328,7 @@
         $("openManualWorkBtn").classList.remove("hidden");
         let extra = "";
         if (mHrs > 0) extra += ` <span class="badge badge-Overview">+${mHrs}h Added</span>`;
-        if (data.hoursWorked != null) extra += ` <span class="badge badge-Present">${data.hoursWorked}h Total</span>`;
+        if (data.hoursWorked != null) extra += ` <span class="badge badge-Present">${formatHoursHM(data.hoursWorked, data.checkInDisplay, data.checkOutDisplay)} Total</span>`;
         $("todayStatusDisplay").innerHTML = `<span class="badge badge-${escapeHtml(data.status)}">${escapeHtml(data.status)}</span>${extra}`;
       } else {
         $("shiftOrModeLabel").textContent = "My Shift";
@@ -1332,7 +1337,7 @@
         $("openManualWorkBtn").classList.add("hidden");
         let extra = "";
         if (data.lateMinutes > 0) extra += ` <span class="badge badge-Late">${escapeHtml(formatLateDuration(data.lateMinutes))}</span>`;
-        if (data.overtimeHours > 0) extra += ` <span class="badge badge-Present">+${data.overtimeHours}h OT</span>`;
+        if (data.overtimeHours > 0) extra += ` <span class="badge badge-Present">+${formatHoursHM(data.overtimeHours)} OT</span>`;
         $("todayStatusDisplay").innerHTML = `<span class="badge badge-${escapeHtml(data.status)}">${escapeHtml(data.status)}</span>${extra}`;
       }
 
@@ -1415,7 +1420,7 @@
             checkOutTime: now.toISOString(), checkOutDisplay: formatTime12h(now),
             hoursWorked: sessionHrs, overtimeHours, shortHours, status: newStatus, updatedAt: now.toISOString()
           };
-          showToast(`Checked out (${sessionHrs}h${overtimeHours > 0 ? ", +" + overtimeHours + "h OT" : ""})`);
+          showToast(`Checked out (${formatHoursHM(sessionHrs)}${overtimeHours > 0 ? ", +" + formatHoursHM(overtimeHours) + " OT" : ""})`);
         }
         await updateDoc(attRef, updates);
         todayAttRecord = { ...data, ...updates };
@@ -1504,7 +1509,7 @@
 
       $("perfPresentDays").textContent = `${present}${half ? ` (+${half}H)` : ""}`;
       $("perfLateSub").textContent = `${lateCount} Late days`;
-      $("perfTotalHours").textContent = `${totalHrs}h`;
+      $("perfTotalHours").textContent = formatHoursHM(totalHrs);
       $("perfOtSub").textContent = `${totalOt}h Overtime`;
       $("perfTasksDone").textContent = doneCount;
       $("perfTasksPendingSub").textContent = `${pendingCount} Active / Pending`;
@@ -2432,7 +2437,7 @@
             col5 = `<span class="badge badge-WorkBased">${pTxt}${aTxt}</span>`;
           } else {
             const lateTxt = r.lateMinutes > 0 ? `<span class="badge badge-Late">${escapeHtml(formatLateDuration(r.lateMinutes))}</span>` : "";
-            const otTxt = r.overtimeHours > 0 ? `<span class="badge badge-Present">+${r.overtimeHours}h OT</span>` : "";
+            const otTxt = r.overtimeHours > 0 ? `<span class="badge badge-Present">+${formatHoursHM(r.overtimeHours)} OT</span>` : "";
             col5 = lateTxt || otTxt ? `${lateTxt} ${otTxt}` : `<span style="color:var(--muted); font-size:12px;">On Time</span>`;
           }
           return `
@@ -2440,7 +2445,7 @@
               <td><strong>${escapeHtml(r.date)}</strong></td>
               <td>${escapeHtml(r.checkInDisplay || "—")}</td>
               <td>${escapeHtml(r.checkOutDisplay || "—")}</td>
-              <td>${r.hoursWorked != null ? r.hoursWorked + "h" : "—"}</td>
+              <td>${formatHoursHM(r.hoursWorked, r.checkInDisplay, r.checkOutDisplay)}</td>
               <td>${col5}</td>
               <td><span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
             </tr>`;
@@ -2481,6 +2486,13 @@
 
     onAuthStateChanged(auth, async (user) => {
       cleanupAll();
+      if (user && !explicitEmpLogin) {
+        await signOut(auth).catch(() => {});
+        currentUser = null; employeeProfile = null;
+        $("appView").classList.add("hidden");
+        $("loginView").classList.remove("hidden");
+        return;
+      }
       if (!user) {
         currentUser = null; employeeProfile = null;
         $("appView").classList.add("hidden");

@@ -232,6 +232,15 @@
     .nav-accordion-children .tab-btn { font-size: 13px; padding: 7.5px 10px; color: #b8c7dc; }
     .nav-accordion-children .tab-btn.active { color: #ffffff; }
     .modal-wide { max-width: 680px !important; width: 95% !important; max-height: 90vh; overflow-y: auto; }
+    .sidebar-footer { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+    .sidebar-logout-btn {
+      width: 100%; background: rgba(225, 29, 72, 0.16); color: #fecdd3;
+      border: 1px solid rgba(244, 63, 94, 0.38); border-radius: 10px;
+      padding: 9px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 10px; font-family: inherit;
+      transition: all 0.16s ease;
+    }
+    .sidebar-logout-btn:hover { background: #e11d48; color: #ffffff; border-color: #e11d48; }
     .mobile-menu-btn {
       display: none; background: rgba(255,255,255,0.12); color: #fff;
       border: 1px solid rgba(255,255,255,0.22); border-radius: 8px;
@@ -461,7 +470,6 @@
             <div id="adminNotifList"></div>
           </div>
         </div>
-        <button id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
       </div>
     </header>
 
@@ -519,6 +527,13 @@
           <button class="tab-btn" data-tab="attendanceTab"><span class="nav-label"><span>Attendance &amp; Leaves</span></span><span id="leaveTabBadge" class="badge badge-High hidden">0</span></button>
           <button class="tab-btn" data-tab="salaryTab"><span class="nav-label"><span>Salary &amp; Payments</span></span></button>
           <button class="tab-btn" data-tab="performanceTab"><span class="nav-label"><span>Employee Performance</span></span></button>
+        </div>
+
+        <div class="sidebar-footer">
+          <button type="button" id="logoutBtn" class="sidebar-logout-btn">
+            <svg class="nav-ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Log Out</span>
+          </button>
         </div>
       </aside>
       <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
@@ -998,7 +1013,7 @@
           <div class="form-group"><label>Check-Out</label><input type="text" id="manualAttOut" placeholder="06:30 PM" /></div>
         </div>
         <div class="form-grid">
-          <div class="form-group"><label>Hours Worked</label><input type="number" step="0.1" id="manualAttHours" /></div>
+          <div class="form-group"><label>Hours Worked (Auto-calculated)</label><input type="number" step="0.01" id="manualAttHours" placeholder="Auto from Check-In/Out" /><div id="manualAttHoursPreview" style="font-size:11.5px; font-weight:700; color:var(--navy-mid); margin-top:3px;"></div></div>
           <div class="form-group"><label>Late (Minutes)</label><input type="number" min="0" id="manualAttLateMins" value="0" /></div>
           <div class="form-group"><label>Overtime (Hours)</label><input type="number" step="0.1" min="0" id="manualAttOtHrs" value="0" /></div>
         </div>
@@ -1219,7 +1234,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-      updatePassword, sendPasswordResetEmail, onAuthStateChanged, signOut
+      updatePassword, sendPasswordResetEmail, onAuthStateChanged, signOut,
+      setPersistence, inMemoryPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, updateDoc, deleteDoc, addDoc,
@@ -1228,7 +1244,7 @@
     import {
       firebaseConfig, OFFICE_CONFIG, isAdminEmail, getTodayDateStr, getCurrentMonthStr,
       getDateRangeBounds, getFriendlyDateLabel, isDailyTaskMissed,
-      formatMonthLabel, formatTime12h, formatHHMM12h, formatMinutesHM, isUserOnline, enumerateDateRange,
+      formatMonthLabel, formatTime12h, formatHHMM12h, formatMinutesHM, computeDurationHours, formatHoursHM, isUserOnline, enumerateDateRange,
       computeShiftHours, formatShiftRange, formatLateDuration,
       escapeHtml, safeUrl, withButtonLoading
     } from "./firebase-config.js";
@@ -1243,6 +1259,8 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    let explicitAdminLogin = false;
+    setPersistence(auth, inMemoryPersistence).catch(() => {});
     const db = getFirestore(app);
     const secondaryApp = initializeApp(firebaseConfig, "SecondaryEmployeeAuth");
     const secondaryAuth = getAuth(secondaryApp);
@@ -1364,6 +1382,8 @@
       }
       await withButtonLoading($("adminLoginBtn"), async () => {
         try {
+          explicitAdminLogin = true;
+          await setPersistence(auth, inMemoryPersistence);
           await signInWithEmailAndPassword(auth, email, $("adminPassword").value.trim());
         } catch (err) {
           $("loginError").textContent = "Login failed: " + err.code;
@@ -1373,6 +1393,7 @@
     });
 
     $("logoutBtn").addEventListener("click", async () => {
+      explicitAdminLogin = false;
       cleanupListeners();
       await signOut(auth);
     });
@@ -1818,7 +1839,7 @@
         const isWB = emp.workType === "work_based";
         const shiftTxt = isWB ? "Work-Based (Flexible)" : formatShiftRange(emp.shiftStart, emp.shiftEnd);
         const lateB = !isWB && r && r.lateMinutes > 0 ? `<span class="badge badge-Late">${escapeHtml(formatLateDuration(r.lateMinutes))}</span>` : "";
-        const otB = !isWB && r && r.overtimeHours > 0 ? `<span class="badge badge-Present">+${r.overtimeHours}h OT</span>` : "";
+        const otB = !isWB && r && r.overtimeHours > 0 ? `<span class="badge badge-Present">+${formatHoursHM(r.overtimeHours)} OT</span>` : "";
         const wbB = isWB && r ? `<span class="badge badge-WorkBased">Panel: ${formatMinutesHM(r.panelActiveMinutes || 0)}${r.manualWorkHours > 0 ? ` • +${r.manualWorkHours}h` : ""}</span>` : "";
         return `
           <tr>
@@ -1826,7 +1847,7 @@
             <td style="font-size:12px;">${escapeHtml(shiftTxt)}</td>
             <td>${r ? escapeHtml(r.checkInDisplay || "—") : "—"}</td>
             <td>${r ? escapeHtml(r.checkOutDisplay || "—") : "—"}</td>
-            <td>${r && r.hoursWorked != null ? r.hoursWorked + "h" : "—"}</td>
+            <td>${r ? formatHoursHM(r.hoursWorked, r.checkInDisplay, r.checkOutDisplay) : "—"}</td>
             <td>${wbB || (lateB || otB ? `${lateB} ${otB}` : "—")}</td>
             <td><span class="badge badge-${escapeHtml(status)}">${escapeHtml(status)}</span></td>
           </tr>
@@ -2650,7 +2671,7 @@
         byDate[d].forEach((a) => {
           const isWB = a.workType === "work_based";
           const lateB = !isWB && a.lateMinutes > 0 ? `<span class="badge badge-Late">${escapeHtml(formatLateDuration(a.lateMinutes))}</span>` : "";
-          const otB = !isWB && a.overtimeHours > 0 ? `<span class="badge badge-Present">+${a.overtimeHours}h OT</span>` : "";
+          const otB = !isWB && a.overtimeHours > 0 ? `<span class="badge badge-Present">+${formatHoursHM(a.overtimeHours)} OT</span>` : "";
           const wbB = isWB ? `<span class="badge badge-WorkBased">Panel: ${formatMinutesHM(a.panelActiveMinutes || 0)}${a.manualWorkHours > 0 ? ` • +${a.manualWorkHours}h` : ""}</span>` : "";
           rowsHtml.push(`
             <tr>
@@ -2658,7 +2679,7 @@
               <td>${escapeHtml(a.employeeName || "—")}</td>
               <td>${escapeHtml(a.checkInDisplay || "—")}</td>
               <td>${escapeHtml(a.checkOutDisplay || "—")}</td>
-              <td>${a.hoursWorked != null ? a.hoursWorked + "h" : "—"}</td>
+              <td>${formatHoursHM(a.hoursWorked, a.checkInDisplay, a.checkOutDisplay)}</td>
               <td>${wbB || (lateB || otB ? `${lateB} ${otB}` : "—")}</td>
               <td><span class="badge badge-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span></td>
               <td style="font-size:12px; color:var(--muted);">${escapeHtml(a.locationNote || "—")}</td>
@@ -2673,11 +2694,37 @@
     $("adminAttSearch").addEventListener("input", renderAttendanceTable);
     $("adminAttMonthFilter").addEventListener("change", renderAttendanceTable);
 
+    function autoCalcManualAttDuration(forceFill = true) {
+      const inVal = $("manualAttIn").value.trim();
+      const outVal = $("manualAttOut").value.trim();
+      const calcHrs = computeDurationHours(inVal, outVal);
+      if (calcHrs !== null) {
+        if (forceFill || $("manualAttHours").value.trim() === "") {
+          $("manualAttHours").value = calcHrs;
+        }
+        const dispHrs = $("manualAttHours").value.trim() !== "" ? Number($("manualAttHours").value) : calcHrs;
+        $("manualAttHoursPreview").textContent = `Duration: ${formatHoursHM(dispHrs)}`;
+        const emp = employees.find((x) => x.uid === $("manualAttEmp").value);
+        if (forceFill && emp && emp.workType !== "work_based") {
+          const expected = Number(emp.shiftHours || computeShiftHours(emp.shiftStart || OFFICE_CONFIG.defaultShiftStart, emp.shiftEnd || OFFICE_CONFIG.defaultShiftEnd) || 8);
+          $("manualAttOtHrs").value = calcHrs > expected ? Number((calcHrs - expected).toFixed(2)) : 0;
+        }
+      } else {
+        const cur = $("manualAttHours").value.trim();
+        $("manualAttHoursPreview").textContent = cur !== "" ? `Duration: ${formatHoursHM(cur)}` : "";
+      }
+    }
+    $("manualAttIn").addEventListener("input", () => autoCalcManualAttDuration(true));
+    $("manualAttOut").addEventListener("input", () => autoCalcManualAttDuration(true));
+    $("manualAttEmp").addEventListener("change", () => autoCalcManualAttDuration(true));
+    $("manualAttHours").addEventListener("input", () => autoCalcManualAttDuration(false));
+
     $("openManualAttBtn").addEventListener("click", () => {
       $("attModalTitle").textContent = "Add / Override Attendance";
       $("manualAttForm").reset();
       $("manualAttDate").value = getTodayDateStr();
       $("manualAttIn").value = "09:30 AM";
+      $("manualAttHoursPreview").textContent = "";
       $("manualAttModal").classList.remove("hidden");
     });
     $("closeManualAttBtn").addEventListener("click", () => $("manualAttModal").classList.add("hidden"));
@@ -2697,6 +2744,7 @@
         $("manualAttOtHrs").value = a.overtimeHours || 0;
         $("manualAttStatus").value = a.status || "Present";
         $("manualAttNote").value = a.locationNote || "";
+        autoCalcManualAttDuration(a.hoursWorked == null);
         $("manualAttModal").classList.remove("hidden");
       } else if (e.target.classList.contains("del-att-btn")) {
         if (!confirm("Delete this attendance record?")) return;
@@ -2712,12 +2760,15 @@
         const emp = employees.find((x) => x.uid === uid);
         const dateStr = $("manualAttDate").value;
         if (!emp || !dateStr) return;
+        const inStr = $("manualAttIn").value.trim() || "Manual";
+        const outStr = $("manualAttOut").value.trim() || "—";
         const hoursVal = $("manualAttHours").value.trim();
+        const finalHours = hoursVal !== "" ? Number(hoursVal) : computeDurationHours(inStr, outStr);
         await setDoc(doc(db, "attendance", `${uid}_${dateStr}`), {
           uid, employeeName: emp.name, date: dateStr, month: dateStr.slice(0, 7),
-          checkInDisplay: $("manualAttIn").value.trim() || "Manual",
-          checkOutDisplay: $("manualAttOut").value.trim() || "—",
-          hoursWorked: hoursVal === "" ? null : Number(hoursVal),
+          checkInDisplay: inStr,
+          checkOutDisplay: outStr,
+          hoursWorked: finalHours,
           lateMinutes: Number($("manualAttLateMins").value || 0),
           overtimeHours: Number($("manualAttOtHrs").value || 0),
           status: $("manualAttStatus").value,
@@ -2742,7 +2793,7 @@
           <td>${CUR}${Number(r.emp.salary || 0).toLocaleString("en-IN")} / ${r.emp.salaryType === "daily" ? "day" : `${r.empWorkDays}d mo`}</td>
           <td>
             <div>${r.present}P • ${r.late}L • ${r.half}H</div>
-            <div style="font-size:11.5px; color:var(--muted);">${r.totalLateMins > 0 ? `Late: ${r.totalLateMins}m` : "0m late"} • ${r.totalOtHours > 0 ? `<strong style="color:var(--green);">+${r.totalOtHours}h OT</strong>` : "0h OT"}</div>
+            <div style="font-size:11.5px; color:var(--muted);">${r.totalLateMins > 0 ? `Late: ${r.totalLateMins}m` : "0m late"} • ${r.totalOtHours > 0 ? `<strong style="color:var(--green);">+${formatHoursHM(r.totalOtHours)} OT</strong>` : "0h OT"}</div>
           </td>
           <td class="num-cell">${CUR}${r.autoCalc.toLocaleString("en-IN")}</td>
           <td class="num-cell">-${CUR}${r.deduction} / +${CUR}${r.bonus}</td>
@@ -3443,8 +3494,8 @@
 
       $("perfKpiDays").textContent = `${effDays}d`;
       $("perfKpiLateHint").textContent = `${late} Late (${totalLateMins}m) • ${half} Half-Day`;
-      $("perfKpiHours").textContent = `${totalHours}h`;
-      $("perfKpiOtHint").textContent = `+${totalOt}h Overtime / Extra`;
+      $("perfKpiHours").textContent = formatHoursHM(totalHours);
+      $("perfKpiOtHint").textContent = `+${formatHoursHM(totalOt)} Overtime / Extra`;
       $("perfKpiTasks").textContent = tComp;
       $("perfKpiTaskHint").textContent = `${tPend} Pending • ${tMissed} Missed Daily`;
       $("perfKpiAutoPay").textContent = `${CUR}${(moAutoBase + moAutoOtPay).toLocaleString("en-IN")}`;
@@ -3572,6 +3623,12 @@
     $("exportSalaryCsvBtn").addEventListener("click", () => downloadCsv(`salary_${selectedMonth}.csv`, ["Month", "Employee", "Role", "Working Days", "Present", "Late", "Half-Day", "Total Late (Mins)", "Total OT (Hrs)", "Auto Calc", "Deduction", "Bonus", "Net Payable", "Status", "Paid Date", "Mode", "Note"], computeSalaryRows().map((r) => [selectedMonth, r.emp.name, r.emp.role, r.empWorkDays, r.present, r.late, r.half, r.totalLateMins, r.totalOtHours, r.autoCalc, r.deduction, r.bonus, r.netPayable, r.status, r.paidDate, r.paymentMode, r.note])));
 
     onAuthStateChanged(auth, async (user) => {
+      if (user && !explicitAdminLogin) {
+        await signOut(auth).catch(() => {});
+        $("appView").classList.add("hidden");
+        $("loginView").classList.remove("hidden");
+        return;
+      }
       if (!user || !isAdminEmail(user.email)) {
         cleanupListeners();
         if (user && !isAdminEmail(user.email)) {
