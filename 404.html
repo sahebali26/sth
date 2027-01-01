@@ -1,1 +1,583 @@
-Oooops..  we are working on this page. Please check back later....
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Under Construction 🚧✨</title>
+  <!-- Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-1: #0b0820;
+      --bg-2: #1e164b;
+      --bg-3: #2a1859;
+      --bg-4: #121033;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #f8fafc;
+      background: linear-gradient(-45deg, var(--bg-1), var(--bg-2), var(--bg-3), var(--bg-4));
+      background-size: 400% 400%;
+      animation: gradientShift 16s ease infinite;
+    }
+
+    /* Smooth animated twilight-indigo gradient */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Soft ambient glowing blobs */
+    .ambient-blob {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(80px);
+      opacity: 0.42;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+
+    .blob-1 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, #6366f1, transparent 70%);
+      top: -80px;
+      left: -80px;
+      animation: blobFloat1 14s ease-in-out infinite alternate;
+    }
+
+    .blob-2 {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, #ec4899, transparent 70%);
+      bottom: -100px;
+      right: -80px;
+      animation: blobFloat2 18s ease-in-out infinite alternate;
+    }
+
+    .blob-3 {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, #06b6d4, transparent 70%);
+      top: 45%;
+      left: 55%;
+      animation: blobFloat3 15s ease-in-out infinite alternate;
+    }
+
+    @keyframes blobFloat1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(70px, 50px) scale(1.15); }
+    }
+
+    @keyframes blobFloat2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-80px, -60px) scale(1.2); }
+    }
+
+    @keyframes blobFloat3 {
+      0% { transform: translate(0, 0) scale(0.95); }
+      100% { transform: translate(-60px, 70px) scale(1.1); }
+    }
+
+    /* Frosted glassmorphism card */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 25px 60px -15px rgba(5, 3, 20, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      animation: cardEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Floating ambient background emojis */
+    .floating-emoji {
+      position: fixed;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      will-change: transform, opacity;
+      animation: driftUp linear infinite;
+    }
+
+    @keyframes driftUp {
+      0% {
+        transform: translateY(108vh) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: var(--emoji-opacity, 0.35);
+      }
+      88% {
+        opacity: var(--emoji-opacity, 0.35);
+      }
+      100% {
+        transform: translateY(-15vh) translateX(var(--drift-x, 30px)) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Hero Emoji Scene Animations */
+    .hero-scene {
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hero-scene:hover {
+      transform: scale(1.08);
+    }
+
+    .hero-scene:active {
+      transform: scale(0.94);
+    }
+
+    .spin-gear {
+      display: inline-block;
+      animation: spinSlow 6s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .swing-wrench {
+      display: inline-block;
+      transform-origin: bottom left;
+      animation: swingTool 2.2s ease-in-out infinite;
+    }
+
+    @keyframes swingTool {
+      0%, 100% { transform: rotate(-14deg); }
+      50% { transform: rotate(18deg); }
+    }
+
+    .bounce-rocket {
+      display: inline-block;
+      animation: rocketBob 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 10px 18px rgba(236, 72, 153, 0.45));
+    }
+
+    @keyframes rocketBob {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-12px) rotate(4deg); }
+    }
+
+    /* Big Gradient Shimmer 404 Typography */
+    .title-404 {
+      background: linear-gradient(
+        90deg,
+        #38bdf8 0%,
+        #a78bfa 25%,
+        #f472b6 50%,
+        #fbbf24 75%,
+        #38bdf8 100%
+      );
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation:
+        shimmerText 4.5s linear infinite,
+        floatTitle 3.8s ease-in-out infinite;
+      filter: drop-shadow(0 8px 24px rgba(167, 139, 250, 0.35));
+    }
+
+    @keyframes shimmerText {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    @keyframes floatTitle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    /* Glowing Indeterminate Progress Bar */
+    .progress-track {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .progress-bar {
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899, #fbbf24);
+      box-shadow: 0 0 18px rgba(236, 72, 153, 0.7);
+      animation: progressSlide 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    @keyframes progressSlide {
+      0% { left: -45%; }
+      50% { left: 60%; width: 50%; }
+      100% { left: 105%; width: 35%; }
+    }
+
+    /* Status text fade transition */
+    .status-fade {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .status-hidden {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    /* Interactive Button Micro-Animations */
+    .action-btn {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .action-btn:active {
+      transform: translateY(0) scale(0.96);
+    }
+
+    /* Burst Confetti Emoji Particle */
+    .burst-particle {
+      position: fixed;
+      pointer-events: none;
+      user-select: none;
+      z-index: 50;
+      will-change: transform, opacity;
+      font-size: 1.75rem;
+    }
+
+    /* Toast Notification */
+    .toast-box {
+      transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 sm:p-6">
+
+  <!-- Soft Ambient Glowing Blobs -->
+  <div class="ambient-blob blob-1" aria-hidden="true"></div>
+  <div class="ambient-blob blob-2" aria-hidden="true"></div>
+  <div class="ambient-blob blob-3" aria-hidden="true"></div>
+
+  <!-- Container for Floating Background Emojis -->
+  <div id="ambientEmojiLayer" aria-hidden="true"></div>
+
+  <!-- Main Centered Frosted Glassmorphism Card -->
+  <main class="relative z-10 w-full max-w-xl">
+    <section class="glass-card rounded-3xl p-7 sm:p-10 text-center space-y-6">
+
+      <!-- Top Pill Badge -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold text-indigo-200 tracking-wide">
+        <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span>Page Under Construction 🚧</span>
+      </div>
+
+      <!-- Interactive Hero Emoji Scene -->
+      <div
+        id="heroEmojiScene"
+        class="hero-scene inline-flex items-center justify-center gap-3 sm:gap-5 py-2 px-5 rounded-2xl bg-white/5 border border-white/10 select-none"
+        role="button"
+        tabindex="0"
+        title="Click me for good vibes!"
+        aria-label="Interactive animated emoji scene. Click to launch emoji burst."
+      >
+        <span class="spin-gear text-4xl sm:text-5xl" aria-hidden="true">⚙️</span>
+        <span class="bounce-rocket text-5xl sm:text-6xl" aria-hidden="true">🚀</span>
+        <span class="swing-wrench text-4xl sm:text-5xl" aria-hidden="true">🛠️</span>
+      </div>
+
+      <!-- Animated Gradient-Shimmer 404 Title -->
+      <div class="space-y-2">
+        <h1 class="title-404 text-7xl sm:text-8xl md:text-9xl font-black tracking-tighter leading-none select-none">
+          404
+        </h1>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          Oooops.. <span class="inline-block animate-bounce">🙈</span>
+        </h2>
+        <p class="text-slate-200/90 text-base sm:text-lg max-w-md mx-auto leading-relaxed">
+          We are working on this page. Please check back later.... 🚧✨
+        </p>
+      </div>
+
+      <!-- Dynamic Glowing Progress Bar & Rotating Status Messages -->
+      <div class="bg-black/20 rounded-2xl p-4 sm:p-5 border border-white/10 space-y-3 text-left">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-indigo-200">
+          <span id="statusMessage" class="status-fade">⚙️ Tightening the bolts...</span>
+          <span class="text-amber-300 font-bold">WIP ✨</span>
+        </div>
+        <div class="progress-track h-2.5 w-full rounded-full">
+          <div class="progress-bar"></div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <button
+          id="btnGoBack"
+          type="button"
+          class="action-btn px-5 py-3 rounded-xl bg-white/12 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm sm:text-base flex items-center gap-2 cursor-pointer"
+        >
+          <span>🏠</span>
+          <span>Go Back</span>
+        </button>
+
+        <button
+          id="btnTryAgain"
+          type="button"
+          class="action-btn px-5 py-3 rounded-xl bg-white/12 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm sm:text-base flex items-center gap-2 cursor-pointer"
+        >
+          <span>🔄</span>
+          <span>Try Again</span>
+        </button>
+
+        <button
+          id="btnGoodVibes"
+          type="button"
+          class="action-btn px-5 py-3 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-400 hover:via-purple-400 hover:to-pink-400 text-white font-bold text-sm sm:text-base shadow-lg shadow-pink-500/30 flex items-center gap-2 cursor-pointer"
+        >
+          <span>✨</span>
+          <span>Send Good Vibes</span>
+          <span
+            id="vibeCounter"
+            class="ml-1 px-2 py-0.5 text-xs rounded-full bg-black/25 text-amber-200 font-extrabold"
+          >0</span>
+        </button>
+      </div>
+
+      <!-- Subtle Tip -->
+      <p class="text-xs text-slate-400 pt-1">
+        💡 Tip: Tap the rocket or <strong class="text-slate-200">Send Good Vibes</strong> to cheer on our builders!
+      </p>
+    </section>
+  </main>
+
+  <!-- Custom Non-Blocking Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="toast-box fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900/90 border border-white/20 text-white text-sm font-semibold shadow-2xl backdrop-blur-md opacity-0 translate-y-4 pointer-events-none"
+  >
+    ✨ Message
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. Floating Ambient Background Emojis
+      // ==========================================
+      const AMBIENT_EMOJIS = ['🚀', '✨', '🛠️', '⚙️', '💻', '🎨', '💡', '⚡', '🌟'];
+      const ambientLayer = document.getElementById('ambientEmojiLayer');
+
+      function createAmbientEmojis() {
+        const count = window.innerWidth < 640 ? 14 : 24;
+        ambientLayer.innerHTML = '';
+
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('span');
+          el.className = 'floating-emoji';
+          el.textContent = AMBIENT_EMOJIS[i % AMBIENT_EMOJIS.length];
+
+          const left = Math.random() * 96;
+          const size = 1.1 + Math.random() * 1.4; // rem
+          const duration = 12 + Math.random() * 16; // seconds
+          const delay = -(Math.random() * duration); // start mid-flight
+          const opacity = (0.16 + Math.random() * 0.24).toFixed(2);
+          const driftX = (Math.random() * 120 - 60).toFixed(0) + 'px';
+
+          el.style.left = left + 'vw';
+          el.style.fontSize = size.toFixed(2) + 'rem';
+          el.style.animationDuration = duration.toFixed(2) + 's';
+          el.style.animationDelay = delay.toFixed(2) + 's';
+          el.style.setProperty('--emoji-opacity', opacity);
+          el.style.setProperty('--drift-x', driftX);
+
+          ambientLayer.appendChild(el);
+        }
+      }
+
+      // ==========================================
+      // 2. Rotating Fun Status Messages
+      // ==========================================
+      const STATUS_MESSAGES = [
+        '⚙️ Tightening the bolts...',
+        '🎨 Painting the pixels...',
+        '☕ Fueling the developers...',
+        '🚀 Preparing for takeoff...',
+        '💡 Polishing the magic...',
+        '💻 Squashing sneaky bugs...'
+      ];
+
+      const statusEl = document.getElementById('statusMessage');
+      let statusIdx = 0;
+
+      setInterval(() => {
+        statusEl.classList.add('status-hidden');
+        setTimeout(() => {
+          statusIdx = (statusIdx + 1) % STATUS_MESSAGES.length;
+          statusEl.textContent = STATUS_MESSAGES[statusIdx];
+          statusEl.classList.remove('status-hidden');
+        }, 350);
+      }, 3000);
+
+      // ==========================================
+      // 3. Interactive Emoji Confetti Burst
+      // ==========================================
+      const BURST_EMOJIS = ['🎉', '✨', '🚀', '🔥', '💫', '💖', '🌟', '⚡'];
+      let vibeCount = 0;
+      const vibeCounterEl = document.getElementById('vibeCounter');
+
+      function launchEmojiBurst(originX, originY, count = 18) {
+        for (let i = 0; i < count; i++) {
+          const particle = document.createElement('span');
+          particle.className = 'burst-particle';
+          particle.textContent = BURST_EMOJIS[Math.floor(Math.random() * BURST_EMOJIS.length)];
+          particle.style.left = originX + 'px';
+          particle.style.top = originY + 'px';
+          document.body.appendChild(particle);
+
+          // Physics parameters
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 4 + Math.random() * 7;
+          let vx = Math.cos(angle) * speed;
+          let vy = Math.sin(angle) * speed - 4.5; // slight upward boost
+          let x = 0;
+          let y = 0;
+          let rot = 0;
+          const rotSpeed = (Math.random() - 0.5) * 14;
+          const scale = 0.75 + Math.random() * 0.65;
+          let opacity = 1;
+          const gravity = 0.24;
+
+          function animateParticle() {
+            vx *= 0.985;
+            vy += gravity;
+            x += vx;
+            y += vy;
+            rot += rotSpeed;
+            opacity -= 0.018;
+
+            if (opacity <= 0) {
+              particle.remove();
+              return;
+            }
+
+            particle.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${scale})`;
+            particle.style.opacity = opacity.toFixed(2);
+            requestAnimationFrame(animateParticle);
+          }
+
+          requestAnimationFrame(animateParticle);
+        }
+      }
+
+      function triggerVibes(event) {
+        vibeCount += 1;
+        vibeCounterEl.textContent = vibeCount;
+
+        // Determine burst origin from click/tap or element center
+        let x = window.innerWidth / 2;
+        let y = window.innerHeight / 2;
+        if (event && typeof event.clientX === 'number' && event.clientX > 0) {
+          x = event.clientX;
+          y = event.clientY;
+        } else if (event && event.currentTarget) {
+          const rect = event.currentTarget.getBoundingClientRect();
+          x = rect.left + rect.width / 2;
+          y = rect.top + rect.height / 2;
+        }
+
+        launchEmojiBurst(x, y, 20);
+
+        if (vibeCount === 1) {
+          showToast('💖 Good vibes sent! Our builders feel the energy!');
+        } else if (vibeCount % 5 === 0) {
+          showToast(`🚀 ${vibeCount}x Good Vibes! Turbo mode activated!`);
+        }
+      }
+
+      // ==========================================
+      // 4. Custom Toast Helper (No alert())
+      // ==========================================
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.remove('opacity-0', 'translate-y-4');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+          toastEl.classList.add('opacity-0', 'translate-y-4');
+        }, 2600);
+      }
+
+      // ==========================================
+      // 5. Event Listeners
+      // ==========================================
+      const heroScene = document.getElementById('heroEmojiScene');
+      heroScene.addEventListener('click', triggerVibes);
+      heroScene.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerVibes(e);
+        }
+      });
+
+      document.getElementById('btnGoodVibes').addEventListener('click', triggerVibes);
+
+      document.getElementById('btnTryAgain').addEventListener('click', () => {
+        showToast('🔄 Refreshing page...');
+        setTimeout(() => {
+          window.location.reload();
+        }, 350);
+      });
+
+      document.getElementById('btnGoBack').addEventListener('click', () => {
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          showToast('🏠 No previous page in history — try checking back soon!');
+        }
+      });
+
+      // Initialize ambient emojis on load
+      window.addEventListener('DOMContentLoaded', createAmbientEmojis);
+    })();
+  </script>
+</body>
+</html>
