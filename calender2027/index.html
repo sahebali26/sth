@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HandbagPulse India 2027 — E-Commerce Seasonality & Stock Planner</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .pill-active {
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+    }
+    .month-tile {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .month-tile:hover {
+      transform: translateY(-2px);
+    }
+    .month-tile.selected {
+      box-shadow: 0 0 0 2.5px #0f172a;
+      transform: translateY(-2px);
+    }
+    /* Custom subtle scrollbar for horizontal pill strips on narrow screens */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Header -->
+    <header class="card p-5 sm:p-6 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white border-0">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-xs font-medium text-amber-300">
+            <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+            India E-Commerce Business Analytics • Ladies Handbags
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+            HandbagPulse India 2027
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl">
+            Yearly seasonal ups &amp; downs across <strong>Meesho, Flipkart, Amazon, and Myntra</strong> — see exactly when to buy extra handbag stock, when to pause purchasing, and why orders boom or drop every month.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-2 shrink-0">
+          <span class="inline-flex items-center gap-1.5 text-xs bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-3 py-1.5 rounded-lg">
+            <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+            2027 Festivals Verified • Diwali: 29 Oct 2027
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-[11px] bg-white/10 text-slate-200 px-3 py-1 rounded-lg">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-sky-300"></i>
+            Demand Index (0–100) is illustrative; 50 = normal day
+          </span>
+        </div>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="mt-5 pt-5 border-t border-white/10 flex flex-col xl:flex-row gap-4 xl:items-center xl:justify-between">
+        <!-- Platform Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="platformPills">
+          <button data-platform="all" class="platform-btn pill-active px-3.5 py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 whitespace-nowrap transition">
+            All Platforms
+          </button>
+          <button data-platform="meesho" class="platform-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-white/10 text-white hover:bg-white/20 whitespace-nowrap transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>Meesho
+          </button>
+          <button data-platform="flipkart" class="platform-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-white/10 text-white hover:bg-white/20 whitespace-nowrap transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Flipkart
+          </button>
+          <button data-platform="amazon" class="platform-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-white/10 text-white hover:bg-white/20 whitespace-nowrap transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Amazon
+          </button>
+          <button data-platform="myntra" class="platform-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-white/10 text-white hover:bg-white/20 whitespace-nowrap transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>Myntra
+          </button>
+        </div>
+
+        <!-- Category & Lead Time -->
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-2 text-xs text-slate-300 bg-white/10 px-3 py-1.5 rounded-lg">
+            <span>Style:</span>
+            <select id="categorySelect" class="bg-slate-800 text-white text-xs font-medium rounded px-2 py-1 border border-white/20 focus:outline-none">
+              <option value="all">All Ladies Handbags</option>
+              <option value="tote">Tote / Office &amp; College</option>
+              <option value="sling">Sling &amp; Crossbody</option>
+              <option value="bridal">Bridal Clutch &amp; Potli</option>
+              <option value="budget">Budget Combos (&lt; ₹499)</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-2 text-xs text-slate-300 bg-white/10 px-3 py-1.5 rounded-lg">
+            <span>Supplier Lead Time:</span>
+            <select id="leadTimeSelect" class="bg-slate-800 text-white text-xs font-medium rounded px-2 py-1 border border-white/20 focus:outline-none">
+              <option value="7">7 days (Local)</option>
+              <option value="15" selected>15 days (Regional)</option>
+              <option value="30">30 days (Factory/Hub)</option>
+              <option value="45">45 days (Import/Bulk)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpiRow">
+      <div class="card p-4 flex items-start gap-3">
+        <div class="p-2.5 rounded-xl bg-emerald-100 text-emerald-700 shrink-0">
+          <i data-lucide="rocket" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Biggest Boom Month</p>
+          <p id="kpiPeakMonth" class="text-lg font-bold text-slate-900 truncate">—</p>
+          <p id="kpiPeakSub" class="text-xs text-emerald-700 mt-0.5">—</p>
+        </div>
+      </div>
+
+      <div class="card p-4 flex items-start gap-3">
+        <div class="p-2.5 rounded-xl bg-rose-100 text-rose-700 shrink-0">
+          <i data-lucide="trending-down" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Slowest / Hold Month</p>
+          <p id="kpiLowMonth" class="text-lg font-bold text-slate-900 truncate">—</p>
+          <p id="kpiLowSub" class="text-xs text-rose-700 mt-0.5">—</p>
+        </div>
+      </div>
+
+      <div class="card p-4 flex items-start gap-3">
+        <div class="p-2.5 rounded-xl bg-amber-100 text-amber-700 shrink-0">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Stock-Up Months</p>
+          <p id="kpiStockCount" class="text-lg font-bold text-slate-900">—</p>
+          <p id="kpiStockSub" class="text-xs text-slate-500 mt-0.5">Index ≥ 68 (Buy extra)</p>
+        </div>
+      </div>
+
+      <div class="card p-4 flex items-start gap-3">
+        <div class="p-2.5 rounded-xl bg-blue-100 text-blue-700 shrink-0">
+          <i data-lucide="zap" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Peak Sale Surge</p>
+          <p id="kpiSurge" class="text-lg font-bold text-slate-900">2x – 10x Orders</p>
+          <p class="text-xs text-slate-500 mt-0.5">Festive days vs normal day*</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Charts Row -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Yearly Line Chart -->
+      <div class="card p-5 lg:col-span-2 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Yearly Demand Curve (Jan – Dec 2027)</h2>
+            <p class="text-xs text-slate-500">Hover any month to see why orders jump or drop. Dashed line = 50 (normal baseline).</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-medium">
+            <span class="inline-flex items-center gap-1 text-emerald-700"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/20 border border-emerald-500"></span>Boom (≥68)</span>
+            <span class="inline-flex items-center gap-1 text-rose-700"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/20 border border-rose-500"></span>Low (&lt;48)</span>
+          </div>
+        </div>
+        <div class="relative h-80 w-full">
+          <canvas id="yearlyLineChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Quarterly Platform Comparison -->
+      <div class="card p-5 flex flex-col">
+        <div class="mb-4">
+          <h2 class="text-lg font-bold text-slate-900">Quarterly Platform Power</h2>
+          <p class="text-xs text-slate-500">Average demand index by quarter (Q1–Q4) to see which marketplace wins each season.</p>
+        </div>
+        <div class="relative h-72 w-full flex-1">
+          <canvas id="quarterlyBarChart"></canvas>
+        </div>
+        <div id="platformInsightNote" class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+          —
+        </div>
+      </div>
+    </section>
+
+    <!-- 12-Month Traffic Light Calendar + Inspector -->
+    <section class="card p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">12-Month Stocking Traffic Light</h2>
+          <p class="text-xs text-slate-500">Click any month below to open the full business explanation, best-selling bag styles, and supplier order deadline.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Buy Extra Stock</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Normal Stock</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Do NOT Overstock</span>
+        </div>
+      </div>
+
+      <!-- Month Tiles Grid -->
+      <div id="monthStrip" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12 gap-2"></div>
+
+      <!-- Active Month Deep-Dive Inspector -->
+      <div id="monthInspector" class="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- Do Buy vs Do NOT Buy Extra Cheat Sheet -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card p-5 border-t-4 border-t-emerald-500">
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="p-2 rounded-lg bg-emerald-100 text-emerald-700">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900">WHEN TO BUY EXTRA STOCK</h3>
+            <p class="text-xs text-slate-500">High-demand windows where going out of stock kills ranking</p>
+          </div>
+        </div>
+        <ul class="space-y-3 text-sm text-slate-700" id="doBuyList">
+          <!-- Populated dynamically -->
+        </ul>
+      </div>
+
+      <div class="card p-5 border-t-4 border-t-rose-500">
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="p-2 rounded-lg bg-rose-100 text-rose-700">
+            <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900">WHEN NOT TO BUY EXTRA STOCK</h3>
+            <p class="text-xs text-slate-500">Danger zones for dead stock, cash lock-up &amp; heavy RTO returns</p>
+          </div>
+        </div>
+        <ul class="space-y-3 text-sm text-slate-700" id="doNotBuyList">
+          <!-- Populated dynamically -->
+        </ul>
+      </div>
+    </section>
+
+    <!-- Interactive Stock Quantity Calculator -->
+    <section class="card p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Smart Stock Order Calculator</h2>
+          <p class="text-xs text-slate-500">Enter your normal daily handbag orders to estimate how many units to stock for any month &amp; platform.</p>
+        </div>
+        <span class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+          Includes Safety Buffer &amp; Lead Time Warning
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="block">
+            <span class="text-xs font-semibold text-slate-700 uppercase tracking-wide">Normal Daily Orders (Units)</span>
+            <input id="calcDailyOrders" type="number" min="1" max="50000" value="20"
+              class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </label>
+
+          <label class="block">
+            <span class="text-xs font-semibold text-slate-700 uppercase tracking-wide">Target Selling Month</span>
+            <select id="calcMonth"
+              class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900">
+            </select>
+          </label>
+
+          <label class="block">
+            <span class="text-xs font-semibold text-slate-700 uppercase tracking-wide">Marketplace</span>
+            <select id="calcPlatform"
+              class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900">
+              <option value="all">All Platforms (Blended)</option>
+              <option value="meesho">Meesho</option>
+              <option value="flipkart">Flipkart</option>
+              <option value="amazon">Amazon</option>
+              <option value="myntra">Myntra</option>
+            </select>
+          </label>
+
+          <label class="block">
+            <span class="text-xs font-semibold text-slate-700 uppercase tracking-wide">Safety Buffer (%)</span>
+            <div class="flex items-center gap-3 mt-2">
+              <input id="calcBuffer" type="range" min="0" max="50" step="5" value="20" class="w-full accent-slate-900" />
+              <span id="calcBufferVal" class="text-sm font-bold text-slate-900 w-10 text-right">20%</span>
+            </div>
+          </label>
+        </div>
+
+        <div id="calcOutput" class="lg:col-span-5 rounded-xl border p-5 space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform Strategy Comparison Table -->
+    <section class="card p-5 sm:p-6">
+      <div class="mb-4">
+        <h2 class="text-lg font-bold text-slate-900">Platform Playbook: How Buying Tendency Differs</h2>
+        <p class="text-xs text-slate-500">Each Indian marketplace attracts a different handbag buyer, price point, and sale rhythm.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+              <th class="py-3 px-4 font-semibold">Platform</th>
+              <th class="py-3 px-4 font-semibold">Core Buyer &amp; Ticket</th>
+              <th class="py-3 px-4 font-semibold">Top Boom Windows</th>
+              <th class="py-3 px-4 font-semibold">Slowest Period</th>
+              <th class="py-3 px-4 font-semibold">Handbag Winner Style</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-4 font-bold text-pink-800 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-pink-600"></span>Meesho</td>
+              <td class="py-3 px-4 text-slate-700">Tier 2–4 value shoppers, COD-heavy; low price points (₹149–₹499)</td>
+              <td class="py-3 px-4 text-slate-700">Sep–Oct (Mega Blockbuster &amp; Maha Diwali), Aug (Freedom), Nov (Savings)</td>
+              <td class="py-3 px-4 text-slate-700">Late Mar–Apr &amp; Jul monsoon dip</td>
+              <td class="py-3 px-4 text-slate-700">Combos (set of 2–3), ethnic potlis, daily PU slings</td>
+            </tr>
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-4 font-bold text-blue-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Flipkart</td>
+              <td class="py-3 px-4 text-slate-700">Mass-market &amp; festive deal hunters; strong in North/East/Tier 2</td>
+              <td class="py-3 px-4 text-slate-700">Sep–Oct (Big Billion Days), Jan (Republic Day), Jul (GOAT), Aug</td>
+              <td class="py-3 px-4 text-slate-700">Feb post-wedding lull &amp; Apr–Jun heat</td>
+              <td class="py-3 px-4 text-slate-700">Everyday totes, college backpacks/bags, festive clutches</td>
+            </tr>
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-4 font-bold text-amber-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Amazon</td>
+              <td class="py-3 px-4 text-slate-700">Urban &amp; Prime members; office-goers &amp; gift buyers (₹599–₹2,500)</td>
+              <td class="py-3 px-4 text-slate-700">Oct (Great Indian Festival), Jul (Prime Day), Jan (Republic Day), May</td>
+              <td class="py-3 px-4 text-slate-700">Apr pre-summer &amp; mid-Nov post-Diwali</td>
+              <td class="py-3 px-4 text-slate-700">Laptop totes, structured satchels, branded gifting sets</td>
+            </tr>
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-4 font-bold text-rose-600 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Myntra</td>
+              <td class="py-3 px-4 text-slate-700">Fashion-forward &amp; Gen-Z/urban women; brand-led, high trend focus</td>
+              <td class="py-3 px-4 text-slate-700">Late May–Jun (Summer EORS), Oct (BFF), Dec (Winter EORS), Jan</td>
+              <td class="py-3 px-4 text-slate-700">Mar–Apr transition &amp; late Jul–early Aug</td>
+              <td class="py-3 px-4 text-slate-700">Hobo/shoulder bags, baguette slings, party &amp; metallic clutches</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer Note -->
+    <footer class="text-center text-xs text-slate-500 pb-6 space-y-1">
+      <p>
+        <strong>Methodology &amp; Transparency:</strong> Verified 2027 Indian festival dates (Holi 22 Mar, Raksha Bandhan 17 Aug, Navratri 30 Sep, Dussehra 9 Oct, Diwali 29 Oct, Chhath 4 Nov) and recurring marketplace sale windows (built from 2026 actuals; 2027 exact sale dates are typically announced 1–3 weeks before launch).
+      </p>
+      <p>
+        *Order surge benchmarks (2x–10x on festive days) reflect public Indian seller guidance. Monthly Demand Index values (0–100) are illustrative planning models — always calibrate with your own Seller Central / Supplier Panel sales velocity.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // Verified 2027 Indian Calendar + Recurring Marketplace Sale Windows
+    const MONTHS = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    const MONTH_FULL = [
+      'January 2027', 'February 2027', 'March 2027', 'April 2027',
+      'May 2027', 'June 2027', 'July 2027', 'August 2027',
+      'September 2027', 'October 2027', 'November 2027', 'December 2027'
+    ];
+
+    const PLATFORM_META = {
+      all: { name: 'All Platforms', color: '#0f172a', bg: 'bg-slate-900', note: 'Blended India demand peaks massively in Sep–Oct ahead of Diwali (29 Oct 2027), with secondary spikes in Jan (Republic Day), May–Jun (Myntra EORS & summer travel), Jul (Prime Day), and Dec (Winter EORS & weddings).' },
+      meesho: { name: 'Meesho', color: '#9d174d', bg: 'bg-pink-800', note: 'Meesho shines in Sep–Oct (Mega Blockbuster & Maha Diwali Sale) and Nov (Maha Savings). Watch COD return (RTO) rates closely after heavy discount events—keep extra safety margin in cash flow, not dead inventory.' },
+      flipkart: { name: 'Flipkart', color: '#2563eb', bg: 'bg-blue-600', note: 'Flipkart surges sharply during Big Billion Days (late Sep–Oct), Republic Day Sale (mid-Jan), and July G.O.A.T. Sale. Tier-2/3 festive demand favors value totes and ethnic slings.' },
+      amazon: { name: 'Amazon', color: '#d97706', bg: 'bg-amber-600', note: 'Amazon delivers steadier baseline demand from urban/office buyers, with sharp spikes in Great Indian Festival (late Sep–Oct), Prime Day (July), and Republic Day Sale (mid-Jan).' },
+      myntra: { name: 'Myntra', color: '#ec4899', bg: 'bg-pink-500', note: 'Unlike other marketplaces, Myntra has a HUGE mid-year boom during Summer End of Reason Sale (late May–mid June) plus Winter EORS (Dec) and Big Fashion Festival (Oct). Trend-led styles turn fastest.' }
+    };
+
+    // Illustrative Demand Index (0-100; 50 = normal baseline day)
+    // Calibrated around verified 2027 festivals, wedding months, monsoon, & recurring sale schedules
+    const DEMAND_DATA = {
+      meesho:   [56, 50, 46, 40, 44, 42, 41, 66, 86, 98, 72, 60],
+      flipkart: [65, 48, 52, 41, 49, 44, 62, 64, 84, 96, 61, 58],
+      amazon:   [64, 49, 48, 43, 55, 48, 72, 62, 80, 95, 59, 62],
+      myntra:   [66, 54, 46, 42, 74, 80, 52, 56, 72, 92, 64, 82]
+    };
+
+    // Category multipliers (12 months) reflecting buyer behavior by handbag type
+    const CATEGORY_MULT = {
+      all:    [1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00],
+      tote:   [1.08, 0.96, 0.95, 0.96, 1.02, 1.16, 1.18, 1.02, 1.00, 0.96, 0.94, 0.96],
+      sling:  [1.02, 1.04, 1.02, 1.00, 1.08, 1.06, 0.94, 1.06, 1.04, 1.04, 0.98, 1.08],
+      bridal: [1.14, 1.24, 0.96, 0.88, 0.94, 0.80, 0.70, 0.92, 1.12, 1.28, 1.30, 1.26],
+      budget: [1.00, 0.96, 1.04, 0.98, 1.00, 0.96, 0.94, 1.12, 1.16, 1.18, 1.06, 1.02]
+    };
+
+    // Rich monthly explanations grounded in verified 2027 dates & recurring sale windows
+    const MONTH_INFO = [
+      {
+        events: 'New Year Sales, Lohri (14 Jan), Makar Sankranti (15 Jan), Myntra Right to Fashion (~9 Jan), Republic Day Sales (~16–17 Jan)',
+        reason: 'Fresh January salaries, back-to-office/college shopping, and Republic Day marketplace sales kick off the year strongly across Amazon, Flipkart & Myntra.',
+        winners: 'Structured office totes, everyday slings, black/tan workwear bags, winter party clutches.',
+        caution: 'Do not overbuy winter-only party bags after Jan 20; shift fresh budget toward spring/summer pastels.',
+        stockTip: 'Focus on top-20 fast-moving classic SKUs ready before Republic Day sales go live.'
+      },
+      {
+        events: 'Vasant Panchami (11 Feb), peak North India winter wedding muhurats (early Feb), Valentine’s Day (14 Feb)',
+        reason: 'Regular marketplace sales cool down after Republic Day, so general orders dip. However, weddings and Valentine gifting keep slings and bridal clutches steady.',
+        winners: 'Mini slings, heart/pastel gift bags, embellished bridal potlis & evening clutches.',
+        caution: 'Avoid bulk restocking of heavy casual totes or big budget combos — overall traffic is lower than Jan.',
+        stockTip: 'Keep lean baseline stock; only add targeted gifting & wedding clutches.'
+      },
+      {
+        events: 'Maha Shivratri (6 Mar), Eid al-Fitr (~10 Mar), Holi (22 Mar), Flipkart Big Saving Days (early Mar)',
+        reason: 'Eid brings a brief ethnic-clutch bump in early March, and Flipkart runs Big Saving Days. After Holi, the financial year-end and school exam season slow casual shopping.',
+        winners: 'Gold/cream festive clutches (Eid), washable casual slings, bright spring bags.',
+        caution: 'Mid-to-late March is a trap for overbuying. Wait until April/May data before ordering large summer lots.',
+        stockTip: 'Clear leftover winter dark colors with small coupon discounts.'
+      },
+      {
+        events: 'Chaitra Navratri / Ugadi / Gudi Padwa (7 Apr), Baisakhi / Bihu (14 Apr), Ram Navami (15 Apr), Meesho Maha Indian Savings',
+        reason: 'April is typically the quietest or one of the slowest months of the year. Rising summer heat reduces outdoor impulse wear shopping, and no mega pan-India fashion sale anchors the month.',
+        winners: 'Lightweight canvas/nylon slings, pastel summer totes, small regional festival gifts.',
+        caution: 'HOLD extra purchases! Overstocking in April locks cash right before slow May heat (except Myntra EORS prep).',
+        stockTip: 'Use this quiet window to shoot new product photos, optimize SEO listings, and prepare samples for Myntra EORS & festive season.'
+      },
+      {
+        events: 'Akshaya Tritiya (9 May), Summer Sales (Amazon/Flipkart early May), Bakrid (~17 May), Myntra EORS starts (~late May)',
+        reason: 'Vacation/travel shopping begins and early summer sales spark orders on Amazon. On Myntra, sellers see a massive ramp-up in late May for the End of Reason Sale (EORS).',
+        winners: 'Travel crossbody slings, roomy weekend totes, light beige/white/tan summer hues.',
+        caution: 'Do not buy extra stock solely for Meesho/Flipkart general traffic yet — May boom is mainly Myntra & Amazon travel buyers.',
+        stockTip: 'Myntra sellers: lock EORS inventory and discount tiers before mid-May!'
+      },
+      {
+        events: 'Myntra End of Reason Sale (late May–mid Jun), College & Office reopening prep (mid–late Jun)',
+        reason: 'Huge split month! Myntra peaks sharply during EORS. Elsewhere, monsoon rains start slowing delivery speeds and outdoor shopping, though college-going tote/backpack demand picks up.',
+        winners: 'Fashion baguette bags & hobos (Myntra), water-resistant PU totes & laptop bags (college/office).',
+        caution: 'Avoid buying heavy suede/fabric or non-waterproof festive stock on Meesho/Flipkart in June.',
+        stockTip: 'Sell through trend styles fast during EORS; hold off on Diwali bulk until late July/August.'
+      },
+      {
+        events: 'Amazon Prime Day (early July), Flipkart G.O.A.T. Sale (early July), Heavy Monsoon across India',
+        reason: 'Amazon Prime Day and Flipkart G.O.A.T. create a sharp 3–7 day spike early in the month, then peak monsoon dampens the rest of July — especially on Meesho.',
+        winners: 'Waterproof PU handbags, compact college slings, Prime-exclusive gifting sets.',
+        caution: 'Do NOT extrapolate Prime Day’s 3-day spike to the whole month. Late July is slow.',
+        stockTip: 'Start finalizing festive Diwali designs & vendor prices now so factories deliver in August/September.'
+      },
+      {
+        events: 'Independence Day (15 Aug), Freedom Sales (Amazon/Flipkart/Meesho ~7–15 Aug), Raksha Bandhan (17 Aug), Janmashtami (25 Aug)',
+        reason: 'Raksha Bandhan is a major gifting peak for ladies handbags! Combined with Independence Day sales across all three mass platforms, orders jump sharply after the July lull.',
+        winners: 'Giftable slings, combo packs (Meesho), bright festive shoulder bags, Rakhi gift boxes.',
+        caution: 'Don’t carry leftover July monsoon clearance too long — pivot immediately to festive stock.',
+        stockTip: 'Begin receiving core festive Diwali stock in late August to avoid factory delays & shipping bottlenecks.'
+      },
+      {
+        events: 'Ganesh Chaturthi (4 Sep), Onam (12 Sep), Sharad Navratri begins (30 Sep), Meesho Mega Blockbuster Sale (late Sep)',
+        reason: 'The biggest 60-day boom of the entire year begins! Meesho kicks off Mega Blockbuster ahead of Diwali, while Flipkart & Amazon ramp up festive visibility late in the month.',
+        winners: 'Ethnic potlis, embroidered clutches, festive totes, combo value packs, maroon/gold/green tones.',
+        caution: 'Biggest risk is going OUT OF STOCK early — listings that stock out lose organic ranking for October.',
+        stockTip: 'All festive inventory should be inwarded & live before late September!'
+      },
+      {
+        events: 'Durga Puja (5 Oct), Dussehra (9 Oct), Karwa Chauth (18 Oct), Dhanteras (27 Oct), Diwali (29 Oct), Bhai Dooj (31 Oct) — BBD, GIF & BFF Peak',
+        reason: 'Peak of the entire year! Flipkart Big Billion Days, Amazon Great Indian Festival, Myntra Big Fashion Festival, and Meesho Maha Diwali Sale drive 2x–10x daily orders.',
+        winners: 'Everything festive: metallic clutches, zari potlis, party slings, branded totes, Bhai Dooj gift sets.',
+        caution: 'Stop buying fresh Diwali-only ethnic stock after Oct 15 — transit delays mean it may arrive after peak buying!',
+        stockTip: 'Focus 100% on fast dispatch, packing speed, and avoiding cancellations/out-of-stock penalties.'
+      },
+      {
+        events: 'Chhath Puja (4 Nov), Dev Diwali (14 Nov), Post-Diwali Cooling + Winter Wedding Season Begins, Meesho Maha Savings (~late Nov)',
+        reason: 'Right after Diwali, mass marketplace traffic cools down and returns/RTO parcels from October sales arrive. However, late November wedding season saves bridal & party handbag sales.',
+        winners: 'Bridal clutches, shimmering party bags, premium giftable satchels.',
+        caution: 'DO NOT blindly reorder October’s fast sellers on Nov 1 — return inventory coming back can cover part of demand!',
+        stockTip: 'Reconcile October returns/RTO stock first before placing fresh November purchase orders.'
+      },
+      {
+        events: 'Peak Winter Wedding Season, Myntra Winter EORS (early–mid Dec), Christmas (25 Dec), Year-End Clearance',
+        reason: 'Myntra surges strongly during Winter EORS, while weddings, Christmas parties, and New Year gifting keep Amazon and Flipkart healthy through December.',
+        winners: 'Black/metallic party bags, velvet/stone clutches, trendy winter hobos, gifting wallets & slings.',
+        caution: 'Do not overstock heavy holiday-themed bags after Dec 15; keep January Republic Day classics ready instead.',
+        stockTip: 'Clear slow-moving festive SKUs in Year-End sales to free up working capital for 2028.'
+      }
+    ];
+
+    const state = {
+      platform: 'all',
+      category: 'all',
+      leadTime: 15,
+      month: 0, // January 2027 (matches current local date)
+      calcPlatform: 'all',
+      calcMonth: 9, // October default for calculator impact
+      calcDaily: 20,
+      calcBuffer: 20
+    };
+
+    let lineChart = null;
+    let barChart = null;
+
+    function getSeries(platform, category) {
+      const mult = CATEGORY_MULT[category] || CATEGORY_MULT.all;
+      if (platform === 'all') {
+        return MONTHS.map((_, i) => {
+          const avg = (DEMAND_DATA.meesho[i] + DEMAND_DATA.flipkart[i] + DEMAND_DATA.amazon[i] + DEMAND_DATA.myntra[i]) / 4;
+          return Math.min(100, Math.round(avg * mult[i]));
+        });
+      }
+      return DEMAND_DATA[platform].map((val, i) => Math.min(100, Math.round(val * mult[i])));
+    }
+
+    function getSignal(score) {
+      if (score >= 68) {
+        return {
+          key: 'buy',
+          label: 'BUY EXTRA STOCK',
+          short: 'BOOM',
+          tileBg: 'bg-emerald-50 border-emerald-300 text-emerald-900',
+          dot: 'bg-emerald-500',
+          badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          advice: 'Stock up ahead of this peak! Going out of stock hurts your ranking & ad efficiency.'
+        };
+      }
+      if (score >= 48) {
+        return {
+          key: 'normal',
+          label: 'NORMAL STOCK',
+          short: 'STEADY',
+          tileBg: 'bg-amber-50 border-amber-300 text-amber-900',
+          dot: 'bg-amber-400',
+          badge: 'bg-amber-100 text-amber-800 border-amber-200',
+          advice: 'Keep steady baseline inventory and replenish only proven fast-moving colors.'
+        };
+      }
+      return {
+        key: 'hold',
+        label: 'DO NOT BUY EXTRA',
+        short: 'LOW',
+        tileBg: 'bg-rose-50 border-rose-300 text-rose-900',
+        dot: 'bg-rose-500',
+        badge: 'bg-rose-100 text-rose-800 border-rose-200',
+        advice: 'Pause bulk purchasing. Protect cash flow, clear slow SKUs, and wait for the next sale window.'
+      };
+    }
+
+    function orderDeadlineText(monthIdx, leadDays) {
+      // Target stock arrival ~10 days before the start of peak month
+      const targetDate = new Date(2027, monthIdx, 1);
+      targetDate.setDate(targetDate.getDate() - leadDays);
+      const opts = { day: 'numeric', month: 'short', year: 'numeric' };
+      return targetDate.toLocaleDateString('en-IN', opts);
+    }
+
+    function renderKPIs() {
+      const series = getSeries(state.platform, state.category);
+      const maxVal = Math.max(...series);
+      const minVal = Math.min(...series);
+      const maxIdx = series.indexOf(maxVal);
+      const minIdx = series.indexOf(minVal);
+      const boomMonths = series.filter(v => v >= 68).length;
+
+      document.getElementById('kpiPeakMonth').textContent = `${MONTHS[maxIdx]} 2027 (Index ${maxVal})`;
+      document.getElementById('kpiPeakSub').textContent = state.platform === 'myntra' && maxIdx === 9
+        ? 'BFF Peak • Plus May–Jun EORS'
+        : `${PLATFORM_META[state.platform].name} peak window`;
+
+      document.getElementById('kpiLowMonth').textContent = `${MONTHS[minIdx]} 2027 (Index ${minVal})`;
+      document.getElementById('kpiLowSub').textContent = 'Best month to avoid overbuying';
+
+      document.getElementById('kpiStockCount').textContent = `${boomMonths} Month${boomMonths === 1 ? '' : 's'} / Year`;
+      document.getElementById('kpiStockSub').textContent = `Index ≥ 68 (${MONTHS.filter((_, i) => series[i] >= 68).join(', ') || 'None'})`;
+      document.getElementById('platformInsightNote').textContent = PLATFORM_META[state.platform].note;
+    }
+
+    function renderCharts() {
+      const ctxLine = document.getElementById('yearlyLineChart').getContext('2d');
+      const allSeries = {
+        meesho: getSeries('meesho', state.category),
+        flipkart: getSeries('flipkart', state.category),
+        amazon: getSeries('amazon', state.category),
+        myntra: getSeries('myntra', state.category)
+      };
+
+      const datasets = [];
+      const order = ['meesho', 'flipkart', 'amazon', 'myntra'];
+      order.forEach(p => {
+        const isSelected = state.platform === 'all' || state.platform === p;
+        datasets.push({
+          label: PLATFORM_META[p].name,
+          data: allSeries[p],
+          borderColor: PLATFORM_META[p].color,
+          backgroundColor: PLATFORM_META[p].color + (isSelected ? '18' : '05'),
+          borderWidth: isSelected ? (state.platform === p ? 3.5 : 2.5) : 1.5,
+          borderDash: isSelected ? [] : [4, 4],
+          pointRadius: isSelected ? 4 : 2,
+          pointHoverRadius: 7,
+          tension: 0.35,
+          fill: state.platform === p,
+          opacity: isSelected ? 1 : 0.35
+        });
+      });
+
+      // Baseline reference line at 50
+      datasets.push({
+        label: 'Normal Baseline (50)',
+        data: Array(12).fill(50),
+        borderColor: '#94a3b8',
+        borderWidth: 1.5,
+        borderDash: [6, 6],
+        pointRadius: 0,
+        pointHoverRadius: 0,
+        fill: false
+      });
+
+      if (lineChart) lineChart.destroy();
+      lineChart = new Chart(ctxLine, {
+        type: 'line',
+        data: { labels: MONTHS, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          onClick: (_, elements) => {
+            if (elements && elements.length > 0) {
+              state.month = elements[0].index;
+              renderMonthStripAndInspector();
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { boxWidth: 12, usePointStyle: true, font: { size: 11, weight: '600' } }
+            },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              titleFont: { size: 13, weight: '700' },
+              bodyFont: { size: 12 },
+              padding: 12,
+              callbacks: {
+                title: (items) => MONTH_FULL[items[0].dataIndex],
+                afterBody: (items) => {
+                  const idx = items[0].dataIndex;
+                  const info = MONTH_INFO[idx];
+                  return [
+                    '',
+                    'Key Driver: ' + info.events.split(',')[0],
+                    'Tip: ' + (getSeries(state.platform, state.category)[idx] >= 68 ? 'BUY EXTRA STOCK' : getSeries(state.platform, state.category)[idx] < 48 ? 'HOLD / DO NOT OVERSTOCK' : 'KEEP NORMAL STOCK')
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 25,
+              max: 105,
+              title: { display: true, text: 'Demand Index (50 = Normal)', font: { size: 11, weight: '600' } },
+              grid: { color: '#e2e8f0' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { weight: '600' } }
+            }
+          }
+        }
+      });
+
+      // Quarterly Comparison Bar Chart
+      const ctxBar = document.getElementById('quarterlyBarChart').getContext('2d');
+      const quarters = [
+        { label: 'Q1 (Jan–Mar)', months: [0, 1, 2] },
+        { label: 'Q2 (Apr–Jun)', months: [3, 4, 5] },
+        { label: 'Q3 (Jul–Sep)', months: [6, 7, 8] },
+        { label: 'Q4 (Oct–Dec)', months: [9, 10, 11] }
+      ];
+
+      const barDatasets = order.map(p => {
+        const vals = quarters.map(q => {
+          const sum = q.months.reduce((acc, m) => acc + allSeries[p][m], 0);
+          return Math.round(sum / 3);
+        });
+        const muted = state.platform !== 'all' && state.platform !== p;
+        return {
+          label: PLATFORM_META[p].name,
+          data: vals,
+          backgroundColor: muted ? PLATFORM_META[p].color + '33' : PLATFORM_META[p].color,
+          borderRadius: 6,
+          barPercentage: 0.85,
+          categoryPercentage: 0.72
+        };
+      });
+
+      if (barChart) barChart.destroy();
+      barChart = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels: quarters.map(q => q.label),
+          datasets: barDatasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 10, font: { size: 11, weight: '600' } }
+            },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: Avg Index ${ctx.raw}`
+              }
+            }
+          },
+          scales: {
+            y: { min: 30, max: 95, grid: { color: '#e2e8f0' } },
+            x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
+          }
+        }
+      });
+    }
+
+    function renderMonthStripAndInspector() {
+      const series = getSeries(state.platform, state.category);
+      const strip = document.getElementById('monthStrip');
+      strip.innerHTML = MONTHS.map((m, i) => {
+        const val = series[i];
+        const sig = getSignal(val);
+        const selClass = i === state.month ? 'selected' : '';
+        return `
+          <button type="button" data-month="${i}" class="month-tile ${selClass} ${sig.tileBg} border rounded-xl p-2.5 text-center flex flex-col items-center gap-1 cursor-pointer">
+            <span class="text-xs font-bold">${m}</span>
+            <span class="text-lg font-extrabold leading-none">${val}</span>
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-tight">
+              <span class="w-1.5 h-1.5 rounded-full ${sig.dot}"></span>${sig.short}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      strip.querySelectorAll('button[data-month]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.month = Number(btn.dataset.month);
+          renderMonthStripAndInspector();
+        });
+      });
+
+      // Inspector
+      const idx = state.month;
+      const val = series[idx];
+      const sig = getSignal(val);
+      const info = MONTH_INFO[idx];
+      const pScores = ['meesho', 'flipkart', 'amazon', 'myntra'].map(p => ({
+        name: PLATFORM_META[p].name,
+        color: PLATFORM_META[p].color,
+        score: getSeries(p, state.category)[idx]
+      }));
+      const orderBy = orderDeadlineText(idx, state.leadTime);
+
+      document.getElementById('monthInspector').innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h3 class="text-xl font-bold text-slate-900">${MONTH_FULL[idx]}</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${sig.badge}">
+                ${sig.label} • Index ${val}
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1"><strong>Major Events &amp; Sales:</strong> ${info.events}</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-lg px-3.5 py-2 shrink-0">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Place Supplier Order By</p>
+            <p class="text-sm font-bold text-slate-900">${orderBy} <span class="text-xs font-normal text-slate-500">(${state.leadTime}-day lead)</span></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-lg border border-slate-200 p-3.5">
+            <p class="text-xs font-bold text-slate-500 uppercase mb-1.5">Why Orders Go Up / Down</p>
+            <p class="text-sm text-slate-700 leading-relaxed">${info.reason}</p>
+          </div>
+
+          <div class="bg-white rounded-lg border border-slate-200 p-3.5">
+            <p class="text-xs font-bold text-slate-500 uppercase mb-1.5">Winning Handbag Styles</p>
+            <p class="text-sm text-slate-700 leading-relaxed mb-2">${info.winners}</p>
+            <p class="text-xs text-emerald-700 font-medium bg-emerald-50 rounded p-2"><strong>Action:</strong> ${info.stockTip}</p>
+          </div>
+
+          <div class="bg-white rounded-lg border border-slate-200 p-3.5 space-y-3">
+            <div>
+              <p class="text-xs font-bold text-slate-500 uppercase mb-2">Platform Breakdown (${MONTHS[idx]})</p>
+              <div class="space-y-1.5">
+                ${pScores.map(ps => `
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="w-16 font-semibold text-slate-700">${ps.name}</span>
+                    <div class="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden">
+                      <div style="width:${ps.score}%; background:${ps.color};" class="h-full rounded-full"></div>
+                    </div>
+                    <span class="w-7 text-right font-bold text-slate-800">${ps.score}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <p class="text-xs text-rose-700 bg-rose-50 rounded p-2"><strong>Watch Out:</strong> ${info.caution}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCheatSheets() {
+      const series = getSeries(state.platform, state.category);
+      const buyMonths = MONTHS.map((m, i) => ({ m, i, v: series[i] })).filter(x => x.v >= 68).sort((a, b) => b.v - a.v);
+      const holdMonths = MONTHS.map((m, i) => ({ m, i, v: series[i] })).filter(x => x.v < 48).sort((a, b) => a.v - b.v);
+
+      const buyList = document.getElementById('doBuyList');
+      buyList.innerHTML = (buyMonths.length ? buyMonths : MONTHS.map((m, i) => ({ m, i, v: series[i] })).sort((a, b) => b.v - a.v).slice(0, 3))
+        .map(x => `
+          <li class="flex items-start gap-2.5 p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-100">
+            <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-bold shrink-0">${x.m}</span>
+            <div>
+              <p class="font-semibold text-slate-900">Index ${x.v} — Order by ${orderDeadlineText(x.i, state.leadTime)}</p>
+              <p class="text-xs text-slate-600 mt-0.5">${MONTH_INFO[x.i].events.split(',').slice(0, 2).join(',')}</p>
+            </div>
+          </li>
+        `).join('');
+
+      const holdList = document.getElementById('doNotBuyList');
+      holdList.innerHTML = (holdMonths.length ? holdMonths : MONTHS.map((m, i) => ({ m, i, v: series[i] })).sort((a, b) => a.v - b.v).slice(0, 3))
+        .map(x => `
+          <li class="flex items-start gap-2.5 p-2.5 rounded-lg bg-rose-50/70 border border-rose-100">
+            <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-xs font-bold shrink-0">${x.m}</span>
+            <div>
+              <p class="font-semibold text-slate-900">Index ${x.v} — Avoid Bulk Buying</p>
+              <p class="text-xs text-slate-600 mt-0.5">${MONTH_INFO[x.i].caution}</p>
+            </div>
+          </li>
+        `).join('');
+    }
+
+    function renderCalculator() {
+      const daily = Math.max(1, Number(state.calcDaily) || 1);
+      const bufferPct = Number(state.calcBuffer) || 0;
+      const monthIdx = Number(state.calcMonth);
+      const platform = state.calcPlatform;
+      const score = getSeries(platform, state.category)[monthIdx];
+      const mult = score / 50; // 50 = normal day baseline
+      const estDaily = Math.max(1, Math.round(daily * mult));
+      const baseMonthly = estDaily * 30;
+      const recommended = Math.round(baseMonthly * (1 + bufferPct / 100));
+      const sig = getSignal(score);
+      const orderBy = orderDeadlineText(monthIdx, state.leadTime);
+
+      const box = document.getElementById('calcOutput');
+      const borderClass = sig.key === 'buy' ? 'border-emerald-300 bg-emerald-50/60' : sig.key === 'hold' ? 'border-rose-300 bg-rose-50/60' : 'border-amber-300 bg-amber-50/60';
+      box.className = `lg:col-span-5 rounded-xl border p-5 space-y-3 ${borderClass}`;
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wide text-slate-600">${MONTHS[monthIdx]} 2027 Forecast</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${sig.badge}">${sig.label}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="bg-white rounded-lg p-3 border border-slate-200">
+            <p class="text-[11px] text-slate-500 font-medium">Est. Daily Orders</p>
+            <p class="text-2xl font-extrabold text-slate-900">${estDaily.toLocaleString('en-IN')}</p>
+            <p class="text-[11px] text-slate-500">${mult.toFixed(2)}× normal day</p>
+          </div>
+          <div class="bg-white rounded-lg p-3 border border-slate-200">
+            <p class="text-[11px] text-slate-500 font-medium">30-Day Stock Target</p>
+            <p class="text-2xl font-extrabold text-slate-900">${recommended.toLocaleString('en-IN')}</p>
+            <p class="text-[11px] text-slate-500">Incl. ${bufferPct}% safety buffer</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-700 leading-relaxed">
+          <strong>Order Deadline:</strong> Place purchase order by <strong>${orderBy}</strong> (${state.leadTime}-day lead time).
+          ${sig.key === 'hold'
+            ? ' ⚠️ Because demand is below normal, consider cutting buffer to 0–10% to avoid dead stock.'
+            : sig.key === 'buy'
+              ? ' ✅ Peak sale days can spike 2x–10x above average—prioritize top-selling colors & fast dispatch!'
+              : ' Balance reorders weekly based on live sell-through rate.'}
+        </p>
+      `;
+    }
+
+    function updateAll() {
+      renderKPIs();
+      renderCharts();
+      renderMonthStripAndInspector();
+      renderCheatSheets();
+      renderCalculator();
+    }
+
+    function init() {
+      // Populate Calculator Month Dropdown
+      const calcMonthEl = document.getElementById('calcMonth');
+      calcMonthEl.innerHTML = MONTH_FULL.map((name, i) => `<option value="${i}" ${i === state.calcMonth ? 'selected' : ''}>${name}</option>`).join('');
+
+      // Platform filter buttons
+      document.querySelectorAll('.platform-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.platform = btn.dataset.platform;
+          state.calcPlatform = state.platform;
+          document.getElementById('calcPlatform').value = state.platform;
+
+          document.querySelectorAll('.platform-btn').forEach(b => {
+            b.className = 'platform-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-white/10 text-white hover:bg-white/20 whitespace-nowrap transition flex items-center gap-2';
+          });
+          btn.className = 'platform-btn pill-active px-3.5 py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 whitespace-nowrap transition flex items-center gap-2';
+          updateAll();
+        });
+      });
+
+      // Category & Lead time selectors
+      document.getElementById('categorySelect').addEventListener('change', (e) => {
+        state.category = e.target.value;
+        updateAll();
+      });
+      document.getElementById('leadTimeSelect').addEventListener('change', (e) => {
+        state.leadTime = Number(e.target.value);
+        renderMonthStripAndInspector();
+        renderCheatSheets();
+        renderCalculator();
+      });
+
+      // Calculator controls
+      document.getElementById('calcDailyOrders').addEventListener('input', (e) => {
+        state.calcDaily = e.target.value;
+        renderCalculator();
+      });
+      document.getElementById('calcMonth').addEventListener('change', (e) => {
+        state.calcMonth = Number(e.target.value);
+        renderCalculator();
+      });
+      document.getElementById('calcPlatform').addEventListener('change', (e) => {
+        state.calcPlatform = e.target.value;
+        renderCalculator();
+      });
+      document.getElementById('calcBuffer').addEventListener('input', (e) => {
+        state.calcBuffer = Number(e.target.value);
+        document.getElementById('calcBufferVal').textContent = `${state.calcBuffer}%`;
+        renderCalculator();
+      });
+
+      updateAll();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
