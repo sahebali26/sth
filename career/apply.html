@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apply for Job — Saheb Trend House (STH)</title>
+  <meta name="description" content="Submit your job application to Saheb Trend House (STH) — Abhayapuri, Assam &amp; Remote opportunities." />
+  <link rel="icon" type="image/png" href="https://www.sahebali.site/trendhouse/image/STH-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-950: #061224;
+      --navy-900: #0a1d37;
+      --navy-800: #112b52;
+      --navy-700: #1a3d73;
+      --gold-600: #b58425;
+      --gold-500: #cfa03c;
+      --gold-400: #e5be67;
+      --gold-100: #fbf4e2;
+      --gold-50:  #fdfaf2;
+      --bg:       #f7f9fc;
+      --surface:  #ffffff;
+      --ink-900:  #0d1829;
+      --ink-700:  #334155;
+      --ink-500:  #64748b;
+      --ink-400:  #94a3b8;
+      --line:     rgba(10, 29, 55, 0.09);
+      --line-gold: rgba(207, 160, 60, 0.35);
+      --green:    #059669;
+      --green-bg: #ecfdf5;
+      --rose:     #e11d48;
+      --rose-bg:  #fff1f2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 10px rgba(10, 29, 55, 0.04);
+      --shadow-md: 0 12px 32px rgba(10, 29, 55, 0.07);
+      --shadow-lg: 0 24px 56px rgba(6, 18, 36, 0.16);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink-900);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+    .hidden { display: none !important; }
+    svg.ic { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    svg.ic-sm { width: 15px; height: 15px; }
+    svg.ic-lg { width: 22px; height: 22px; }
+
+    /* ── ANIMATIONS (Lightweight GPU-only) ── */
+    @keyframes floatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -10px, 0); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(220%) skewX(-20deg); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    .btn-spinner {
+      width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent;
+      border-radius: 50%; display: inline-block; animation: spin 0.65s linear infinite;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      position: relative; overflow: hidden;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 11px; border: 1px solid transparent;
+      font-family: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-500) 0%, var(--gold-400) 100%);
+      color: var(--navy-950); font-weight: 700;
+      box-shadow: 0 8px 22px rgba(207, 160, 60, 0.28);
+    }
+    .btn-gold::after {
+      content: ''; position: absolute; top: 0; left: 0; width: 40%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+      transform: translateX(-140%) skewX(-20deg);
+    }
+    .btn-gold:hover::after { animation: shimmerSweep 0.75s ease; }
+    .btn-gold:hover:not(:disabled) { box-shadow: 0 12px 28px rgba(207, 160, 60, 0.38); }
+
+    .btn-navy {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(10, 29, 55, 0.18);
+    }
+    .btn-navy:hover:not(:disabled) { box-shadow: 0 12px 26px rgba(10, 29, 55, 0.26); }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+    }
+    .btn-glass:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); border-color: var(--gold-400); }
+
+    .btn-outline {
+      background: var(--surface); color: var(--navy-900); border-color: var(--line);
+    }
+    .btn-outline:hover:not(:disabled) { border-color: var(--gold-500); background: var(--gold-50); }
+
+    .btn-sm { padding: 8px 14px; font-size: 12.5px; border-radius: 9px; }
+    .btn-lg { padding: 13px 24px; font-size: 14.5px; border-radius: 12px; }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .navbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 12px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 11px;
+      background: none; border: none; cursor: pointer; text-align: left; font-family: inherit;
+    }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: var(--navy-900); border: 1.5px solid var(--gold-500);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0; padding: 3px;
+      box-shadow: 0 4px 12px rgba(10, 29, 55, 0.14);
+    }
+    .brand-mark img { width: 100%; height: 100%; object-fit: contain; }
+    .brand-mark-text { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 14px; color: var(--gold-400); }
+    .brand-name { font-size: 15px; font-weight: 800; color: var(--navy-900); letter-spacing: -0.02em; line-height: 1.15; }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--gold-600); letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a {
+      font-size: 13.5px; font-weight: 600; color: var(--ink-700);
+      position: relative; padding: 4px 0; transition: color 0.2s;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px;
+      background: var(--gold-500); transform: scaleX(0); transform-origin: left;
+      transition: transform 0.25s var(--ease);
+    }
+    .nav-links a:hover { color: var(--navy-900); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .mobile-toggle {
+      display: none; width: 40px; height: 40px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--navy-900);
+      align-items: center; justify-content: center; cursor: pointer;
+    }
+    .mobile-drawer {
+      background: var(--surface); border-bottom: 1px solid var(--line);
+      padding: 14px 22px 20px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: var(--shadow-md);
+    }
+    .mobile-drawer a.drawer-link {
+      font-size: 14px; font-weight: 600; color: var(--ink-700);
+      padding: 8px 0; border-bottom: 1px solid var(--line);
+    }
+    .drawer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+
+    /* ── CONTAINER ── */
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 72px; }
+
+    /* ── HERO SECTION ── */
+    .hero-frame {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 52%, var(--navy-800) 100%);
+      border-radius: 26px; padding: 48px 44px; color: #fff;
+      border: 1px solid rgba(207, 160, 60, 0.32);
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 56px;
+    }
+    .hero-glow-1, .hero-glow-2 {
+      position: absolute; border-radius: 50%; pointer-events: none; filter: blur(60px);
+    }
+    .hero-glow-1 {
+      width: 380px; height: 380px; top: -120px; right: -80px;
+      background: rgba(207, 160, 60, 0.22);
+      animation: floatSlow 9s ease-in-out infinite;
+    }
+    .hero-glow-2 {
+      width: 300px; height: 300px; bottom: -110px; left: -60px;
+      background: rgba(37, 99, 235, 0.18);
+      animation: floatSlow 11s ease-in-out infinite reverse;
+    }
+    .hero-grid-bg {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0.22;
+      background-image: linear-gradient(rgba(229, 190, 103, 0.12) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(229, 190, 103, 0.12) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at 75% 35%, #000 10%, transparent 72%);
+      -webkit-mask-image: radial-gradient(circle at 75% 35%, #000 10%, transparent 72%);
+    }
+    .hero-inner {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 36px; align-items: center;
+    }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(229, 190, 103, 0.35);
+      font-size: 12px; font-weight: 600; color: var(--gold-400);
+      margin-bottom: 18px;
+    }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #34d399;
+      animation: pulseDot 2s infinite;
+    }
+    .hero-title {
+      font-size: clamp(30px, 4.2vw, 48px); font-weight: 800; line-height: 1.12;
+      letter-spacing: -0.03em; margin-bottom: 16px; color: #fff;
+    }
+    .hero-title em {
+      font-family: 'Playfair Display', serif; font-style: italic; font-weight: 600;
+      color: var(--gold-400);
+    }
+    .hero-desc {
+      font-size: 15px; color: #cbd5e1; max-width: 540px; margin-bottom: 26px; line-height: 1.72;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+
+    .hero-metrics {
+      display: flex; flex-wrap: wrap; gap: 24px;
+      padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .metric-val { font-size: 20px; font-weight: 800; color: var(--gold-400); line-height: 1.1; }
+    .metric-lbl { font-size: 11.5px; color: #94a3b8; font-weight: 500; margin-top: 2px; }
+
+    /* Hero Right Brand Card */
+    .hero-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(229, 190, 103, 0.28);
+      backdrop-filter: blur(14px);
+      border-radius: 20px; padding: 26px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .hero-card-top { display: flex; align-items: center; gap: 14px; }
+    .hero-logo-box {
+      width: 62px; height: 62px; border-radius: 16px;
+      background: #fff; border: 2px solid var(--gold-400);
+      padding: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    }
+    .hero-logo-box img { width: 100%; height: 100%; object-fit: contain; }
+    .hero-card-title { font-size: 17px; font-weight: 700; color: #fff; }
+    .hero-card-sub { font-size: 12.5px; color: #cbd5e1; }
+    .hero-checklist { display: flex; flex-direction: column; gap: 10px; }
+    .hero-check-item {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 11px; padding: 10px 13px; font-size: 13px; color: #e2e8f0;
+    }
+    .hero-check-item svg { color: var(--gold-400); }
+    .channel-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .channel-pill {
+      font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: rgba(229, 190, 103, 0.14); color: var(--gold-400);
+      border: 1px solid rgba(229, 190, 103, 0.28);
+    }
+
+    /* ── SECTION HEADERS ── */
+    .sec { margin-bottom: 60px; }
+    .sec-head {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 16px; margin-bottom: 24px;
+    }
+    .eyebrow {
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gold-600); margin-bottom: 6px;
+    }
+    .sec-title {
+      font-size: clamp(24px, 3vw, 32px); font-weight: 800; color: var(--navy-900);
+      letter-spacing: -0.025em; line-height: 1.2;
+    }
+    .sec-sub { font-size: 14px; color: var(--ink-500); margin-top: 6px; max-width: 580px; }
+
+    /* ── BENTO ABOUT GRID ── */
+    .bento-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+    }
+    .bento-card {
+      position: relative; background: var(--surface);
+      border: 1px solid var(--line); border-radius: var(--radius-lg);
+      padding: 24px; box-shadow: var(--shadow-sm);
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.25s;
+      overflow: hidden;
+    }
+    .bento-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--navy-900), var(--gold-500));
+      transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease);
+    }
+    .bento-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--line-gold); }
+    .bento-card:hover::before { transform: scaleX(1); }
+    .icon-badge {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--gold-50); color: var(--navy-900);
+      border: 1px solid var(--line-gold);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
+    }
+    .bento-card h3 { font-size: 16px; font-weight: 700; color: var(--navy-900); margin-bottom: 7px; }
+    .bento-card p { font-size: 13.5px; color: var(--ink-500); line-height: 1.65; }
+    .mini-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .mini-tag {
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: #f1f5f9; color: var(--navy-800);
+    }
+
+    /* ── ROLES SECTION ── */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 7px; }
+    .filter-btn {
+      padding: 8px 15px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink-700);
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s var(--ease);
+    }
+    .filter-btn:hover { border-color: var(--gold-500); color: var(--navy-900); }
+    .filter-btn.active { background: var(--navy-900); color: #fff; border-color: var(--navy-900); }
+
+    .roles-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
+    }
+    .role-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      padding: 24px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.25s;
+    }
+    .role-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--line-gold); }
+    .role-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .role-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .r-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    }
+    .r-onsite { background: #eff6ff; color: var(--navy-700); }
+    .r-remote { background: var(--green-bg); color: var(--green); }
+    .r-open { background: var(--gold-100); color: var(--gold-600); }
+    .role-card h3 { font-size: 17.5px; font-weight: 700; color: var(--navy-900); margin: 12px 0 6px; }
+    .role-card p { font-size: 13.5px; color: var(--ink-500); line-height: 1.65; }
+    .role-foot {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding-top: 14px; border-top: 1px solid var(--line);
+    }
+    .role-meta { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-700); }
+
+    /* ── HIRING PROCESS TIMELINE ── */
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+    }
+    .step-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      padding: 24px; box-shadow: var(--shadow-sm);
+    }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--navy-900); color: var(--gold-400);
+      font-size: 13px; font-weight: 800; margin-bottom: 14px;
+    }
+    .step-card h3 { font-size: 15.5px; font-weight: 700; color: var(--navy-900); margin-bottom: 6px; }
+    .step-card p { font-size: 13.5px; color: var(--ink-500); }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 65%, var(--navy-800) 100%);
+      border: 1px solid rgba(207, 160, 60, 0.35);
+      border-radius: 22px; padding: 36px 40px; color: #fff;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+      box-shadow: var(--shadow-md);
+    }
+    .cta-banner h2 { font-size: clamp(22px, 2.8vw, 28px); font-weight: 800; margin-bottom: 6px; letter-spacing: -0.02em; }
+    .cta-banner p { font-size: 14px; color: #cbd5e1; max-width: 520px; }
+    .cta-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* ── DEDICATED APPLY PAGE VIEW ── */
+    .apply-page { max-width: 1120px; margin: 0 auto; padding: 28px 22px 72px; }
+    .apply-topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 24px;
+    }
+    .apply-layout {
+      display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start;
+    }
+    .apply-aside {
+      position: sticky; top: 88px;
+      background: linear-gradient(160deg, var(--navy-950) 0%, var(--navy-900) 100%);
+      color: #fff; border-radius: 20px; padding: 26px;
+      border: 1px solid rgba(207, 160, 60, 0.35); box-shadow: var(--shadow-md);
+    }
+    .apply-aside h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .apply-aside p { font-size: 13px; color: #cbd5e1; margin-bottom: 18px; line-height: 1.65; }
+    .aside-role-box {
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(229, 190, 103, 0.3);
+      border-radius: 12px; padding: 13px 14px; margin-bottom: 18px;
+    }
+    .aside-role-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold-400); font-weight: 700; }
+    .aside-role-val { font-size: 14px; font-weight: 700; color: #fff; margin-top: 3px; }
+    .aside-points { display: flex; flex-direction: column; gap: 11px; margin-bottom: 20px; font-size: 13px; color: #e2e8f0; }
+    .aside-point { display: flex; align-items: center; gap: 9px; }
+    .aside-point svg { color: var(--gold-400); }
+
+    .apply-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 22px; padding: 32px; box-shadow: var(--shadow-md);
+    }
+    .progress-wrap { margin-bottom: 26px; }
+    .progress-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 700; color: var(--ink-500); margin-bottom: 7px;
+    }
+    .progress-track { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .progress-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--navy-900), var(--gold-500));
+      transition: width 0.35s var(--ease);
+    }
+
+    .form-sec-title {
+      font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--gold-600); padding-bottom: 8px; margin: 4px 0 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .f-group { display: flex; flex-direction: column; gap: 5px; }
+    .f-group.full { grid-column: 1 / -1; }
+    .f-group label { font-size: 12.5px; font-weight: 600; color: var(--navy-900); }
+    .f-group input, .f-group select, .f-group textarea {
+      width: 100%; padding: 10.5px 13px; border-radius: 10px;
+      border: 1px solid rgba(10, 29, 55, 0.16); background: #fff;
+      font-family: inherit; font-size: 13.5px; color: var(--ink-900); outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .f-group input:focus, .f-group select:focus, .f-group textarea:focus {
+      border-color: var(--gold-500); box-shadow: 0 0 0 3px rgba(207, 160, 60, 0.16);
+    }
+
+    .skill-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+    .skill-chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+      background: #f8fafc; color: var(--ink-700);
+      font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all 0.18s var(--ease);
+    }
+    .skill-chip:hover { border-color: var(--gold-500); color: var(--navy-900); }
+    .skill-chip.selected { background: var(--navy-900); color: #fff; border-color: var(--navy-900); }
+
+    .check-row {
+      display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--ink-700);
+      margin: 8px 0 22px; cursor: pointer;
+    }
+    .check-row input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--navy-900); flex-shrink: 0; }
+
+    .err-box {
+      background: var(--rose-bg); color: var(--rose); border: 1px solid #fecdd3;
+      border-radius: 10px; padding: 11px 14px; font-size: 13px; font-weight: 600; margin-bottom: 18px;
+    }
+
+    .success-box { text-align: center; padding: 16px 8px; }
+    .success-ic {
+      width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 14px;
+      background: var(--green-bg); color: var(--green); border: 1.5px solid #a7f3d0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .summary-grid {
+      text-align: left; background: #f8fafc; border: 1px solid var(--line);
+      border-radius: 14px; padding: 16px 18px; margin: 18px 0 22px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; font-size: 13px;
+    }
+    .summary-grid strong { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold-600); }
+
+    /* ── FOOTER ── */
+    .footer {
+      background: var(--surface); border-top: 1px solid var(--line); padding: 28px 22px;
+    }
+    .footer-inner {
+      max-width: 1180px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      font-size: 13px; color: var(--ink-500);
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 600; color: var(--navy-900); }
+    .footer-links a:hover { color: var(--gold-600); }
+
+    /* ── MODAL & TOAST ── */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(6, 18, 36, 0.58); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80;
+    }
+    .modal {
+      background: var(--surface); border: 1px solid var(--line-gold); border-radius: 20px;
+      padding: 26px; width: 100%; max-width: 430px; box-shadow: var(--shadow-lg);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .modal h3 { font-size: 18px; font-weight: 800; color: var(--navy-900); }
+    .modal-close {
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line);
+      background: #f8fafc; color: var(--ink-700); cursor: pointer;
+    }
+    .modal p { font-size: 13.5px; color: var(--ink-500); margin-bottom: 12px; }
+    .modal-stack { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; z-index: 100;
+      background: var(--navy-900); color: #fff; border: 1px solid var(--gold-500);
+      padding: 11px 16px; border-radius: 11px; font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-lg);
+    }
+
+    @media (max-width: 980px) {
+      .nav-links, .nav-actions { display: none; }
+      .mobile-toggle { display: inline-flex; }
+      .hero-inner { grid-template-columns: 1fr; }
+      .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .apply-layout { grid-template-columns: 1fr; }
+      .apply-aside { position: static; }
+    }
+    @media (max-width: 640px) {
+      .wrap, .apply-page { padding: 18px 14px 52px; }
+      .hero-frame { padding: 28px 20px; border-radius: 20px; }
+      .bento-grid, .roles-grid, .steps-grid, .form-grid, .summary-grid { grid-template-columns: 1fr; }
+      .cta-banner { padding: 26px 20px; }
+      .apply-card { padding: 22px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">
+          <img src="https://www.sahebali.site/trendhouse/image/STH-logo.png" alt="STH Logo" />
+        </span>
+        <span>
+          <div class="brand-name">Saheb Trend House</div>
+          <div class="brand-sub">Job Application</div>
+        </span>
+      </a>
+      <div class="nav-actions" style="display:flex;">
+        <a href="index.html" class="btn btn-outline btn-sm">← Careers</a>
+        <a id="navLoginBtn" href="index.html" class="btn btn-navy btn-sm">Employee Login</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="apply-page">
+    
+    <div class="apply-topbar">
+      <a href="index.html" class="btn btn-outline btn-sm">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back to STH Careers
+      </a>
+      <div style="font-size:12.5px; color:var(--ink-500); font-weight:600;">Separate Page · <span style="color:var(--navy-900);">apply.html</span></div>
+    </div>
+
+    <div class="apply-layout">
+      <!-- Left Sticky Info Panel -->
+      <aside class="apply-aside">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+          <span class="brand-mark" style="width:36px; height:36px; background:#fff;">
+            <img src="https://www.sahebali.site/trendhouse/image/STH-logo.png" alt="STH" />
+          </span>
+          <span style="font-size:13px; font-weight:700; color:var(--gold-400); letter-spacing:0.04em; text-transform:uppercase;">STH Recruitment</span>
+        </div>
+        <h2>Job Application</h2>
+        <p>Open to all eligible girls and boys. No complex resume required — simply share accurate contact details and skills.</p>
+
+        <div class="aside-role-box">
+          <div class="aside-role-lbl">Selected Position</div>
+          <div class="aside-role-val" id="asideRolePreview">General / Any Suitable Role</div>
+        </div>
+
+        <div class="aside-points">
+          <div class="aside-point"><svg class="ic ic-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Takes under 2 minutes to complete</div>
+          <div class="aside-point"><svg class="ic ic-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Direct response via WhatsApp or call</div>
+          <div class="aside-point"><svg class="ic ic-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Freshers &amp; students welcome</div>
+        </div>
+
+        <div style="border-top:1px solid rgba(255,255,255,0.12); padding-top:16px; display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:12px; color:#94a3b8;">Already an STH Employee?</div>
+          <a id="asideLoginBtn" href="index.html" class="btn btn-glass btn-sm" style="width:100%;">Employee Login ↗</a>
+        </div>
+      </aside>
+
+      <!-- Right Application Form Card -->
+      <div class="apply-card">
+        <div class="progress-wrap">
+          <div class="progress-head">
+            <span>Application Progress</span>
+            <span id="progressPct" style="color:var(--navy-900);">0%</span>
+          </div>
+          <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+
+        <div id="formError" class="err-box hidden"></div>
+
+        <form id="jobApplicationForm" novalidate>
+          <div class="form-sec-title">01. Personal Details</div>
+          <div class="form-grid">
+            <div class="f-group"><label for="appName">Full Name *</label><input type="text" id="appName" placeholder="Enter your full name" required /></div>
+            <div class="f-group">
+              <label for="appGender">Gender *</label>
+              <select id="appGender" required>
+                <option value="">Select gender</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+            <div class="f-group"><label for="appPhone">Phone / WhatsApp Number *</label><input type="tel" id="appPhone" placeholder="10-digit mobile number" maxlength="15" required /></div>
+            <div class="f-group"><label for="appEmail">Email Address *</label><input type="email" id="appEmail" placeholder="you@example.com" required /></div>
+            <div class="f-group"><label for="appAge">Age *</label><input type="number" id="appAge" min="18" max="60" placeholder="e.g. 21" required /></div>
+            <div class="f-group"><label for="appLocation">City / Village &amp; District *</label><input type="text" id="appLocation" placeholder="e.g. Abhayapuri, Bongaigaon" required /></div>
+          </div>
+
+          <div class="form-sec-title">02. Role &amp; Background</div>
+          <div class="form-grid">
+            <div class="f-group">
+              <label for="appRole">Role Applying For *</label>
+              <select id="appRole" required>
+                <option value="">Select a role</option>
+                <option value="E-Commerce & Account Operations">E-Commerce &amp; Account Operations</option>
+                <option value="Warehouse & Dispatch Coordinator">Warehouse &amp; Dispatch Coordinator</option>
+                <option value="Social Media & Content Creator">Social Media &amp; Content Creator</option>
+                <option value="Graphic Designer & Video Editor">Graphic Designer &amp; Video Editor</option>
+                <option value="General / Any Suitable Role">General / Any Suitable Role</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label for="appMode">Preferred Work Mode *</label>
+              <select id="appMode" required>
+                <option value="">Select work mode</option>
+                <option value="On-Site (Abhayapuri Office)">On-Site (Abhayapuri Office)</option>
+                <option value="Remote / Part-Time">Remote / Part-Time</option>
+                <option value="Flexible (Either)">Flexible (Either)</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label for="appQualification">Highest Qualification *</label>
+              <select id="appQualification" required>
+                <option value="">Select qualification</option>
+                <option value="10th Pass">10th Pass</option>
+                <option value="12th / HS Pass">12th / HS Pass</option>
+                <option value="Graduate / Pursuing">Graduate / Pursuing</option>
+                <option value="Post-Graduate / Diploma">Post-Graduate / Diploma</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label for="appExperience">Work Experience *</label>
+              <select id="appExperience" required>
+                <option value="">Select experience</option>
+                <option value="Fresher (No Prior Experience)">Fresher (No Prior Experience)</option>
+                <option value="Less than 1 Year">Less than 1 Year</option>
+                <option value="1–2 Years">1–2 Years</option>
+                <option value="2+ Years">2+ Years</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-sec-title">03. Skills &amp; Introduction</div>
+          <div class="form-grid">
+            <div class="f-group full">
+              <label>Key Skills &amp; Tools (Tap to select)</label>
+              <div class="skill-chips" id="skillChips">
+                <button type="button" class="skill-chip" data-skill="Basic Computer / Excel">Basic Computer / Excel</button>
+                <button type="button" class="skill-chip" data-skill="E-Commerce Operations">E-Commerce Operations</button>
+                <button type="button" class="skill-chip" data-skill="Packing & Inventory">Packing &amp; Inventory</button>
+                <button type="button" class="skill-chip" data-skill="Canva / Photoshop">Canva / Photoshop</button>
+                <button type="button" class="skill-chip" data-skill="Video Editing (CapCut/VN)">Video Editing (CapCut/VN)</button>
+                <button type="button" class="skill-chip" data-skill="Instagram / Social Media">Instagram / Social Media</button>
+                <button type="button" class="skill-chip" data-skill="Customer Support">Customer Support</button>
+              </div>
+              <input type="text" id="appExtraSkills" placeholder="Other skills (optional)" />
+            </div>
+            <div class="f-group full"><label for="appPortfolio">Resume / Portfolio Link (Optional)</label><input type="url" id="appPortfolio" placeholder="Google Drive resume link, Instagram, or portfolio URL" /></div>
+            <div class="f-group full"><label for="appAbout">Short Introduction (Optional)</label><textarea id="appAbout" rows="3" placeholder="Briefly tell us about yourself, availability, or why you want to join STH..."></textarea></div>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="appConfirm" />
+            <span>I confirm that the information above is accurate and I am interested in working with Saheb Trend House.</span>
+          </label>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
+            <button type="submit" id="submitAppBtn" class="btn btn-navy btn-lg">Submit Job Application →</button>
+            <button type="button" id="resetAppBtn" class="btn btn-outline btn-sm">Clear Form</button>
+          </div>
+        </form>
+
+        <div id="applicationSuccess" class="success-box hidden">
+          <div class="success-ic"><svg class="ic ic-lg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <h2 style="font-size:24px; font-weight:800; color:var(--navy-900); margin-bottom:6px;">Application Submitted</h2>
+          <p id="successSubText" style="font-size:13.5px; color:var(--ink-500); max-width:480px; margin:0 auto;"></p>
+          <div id="successSummary" class="summary-grid"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+            <button type="button" id="copySummaryBtn" class="btn btn-gold btn-sm">Copy Application Details</button>
+            <button type="button" id="newAppBtn" class="btn btn-outline btn-sm">Submit Another</button>
+            <a href="index.html" class="btn btn-outline btn-sm">← Back to Careers</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STH_CONFIG = {
+      employeeLoginUrl: "index.html",
+      googleSheetWebAppUrl: "https://script.google.com/macros/s/AKfycbyr5kp-fTYtKn2BLolnHC3j4RMb7o0uYRsJUXY5rMX24CkfzVw1770Jf7H2gMDyhIejMA/exec" // Paste your Google Apps Script Web App URL here
+    };
+    const $ = (id) => document.getElementById(id);
+    ["navLoginBtn", "asideLoginBtn"].forEach((id) => { if ($(id)) $(id).href = STH_CONFIG.employeeLoginUrl; });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("role")) $("appRole").value = params.get("role");
+    if (params.get("mode")) $("appMode").value = params.get("mode");
+
+    let selectedSkills = new Set();
+    let lastSubmission = null;
+
+    function showToast(msg) {
+      const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+      clearTimeout(t._t); t._t = setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function updateProgress() {
+      const reqIds = ["appName", "appGender", "appPhone", "appEmail", "appAge", "appLocation", "appRole", "appMode", "appQualification", "appExperience"];
+      let filled = 0;
+      reqIds.forEach((id) => { if ($(id) && $(id).value.trim()) filled++; });
+      if ($("appConfirm").checked) filled++;
+      const pct = Math.round((filled / (reqIds.length + 1)) * 100);
+      $("progressFill").style.width = pct + "%";
+      $("progressPct").textContent = pct + "%";
+      $("asideRolePreview").textContent = $("appRole").value || "General / Any Suitable Role";
+    }
+
+    $("skillChips").addEventListener("click", (e) => {
+      const c = e.target.closest(".skill-chip");
+      if (!c) return;
+      const s = c.dataset.skill;
+      if (selectedSkills.has(s)) { selectedSkills.delete(s); c.classList.remove("selected"); }
+      else { selectedSkills.add(s); c.classList.add("selected"); }
+    });
+
+    $("jobApplicationForm").addEventListener("input", updateProgress);
+    $("jobApplicationForm").addEventListener("change", updateProgress);
+
+    function resetForm() {
+      $("jobApplicationForm").reset();
+      selectedSkills.clear();
+      document.querySelectorAll(".skill-chip").forEach((c) => c.classList.remove("selected"));
+      $("formError").classList.add("hidden");
+      updateProgress();
+    }
+    $("resetAppBtn").addEventListener("click", () => { resetForm(); showToast("Form cleared."); });
+
+    $("jobApplicationForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = $("formError"); err.classList.add("hidden");
+      const name = $("appName").value.trim(), gender = $("appGender").value, phone = $("appPhone").value.trim(),
+            email = $("appEmail").value.trim(), age = Number($("appAge").value), location = $("appLocation").value.trim(),
+            role = $("appRole").value, mode = $("appMode").value, qualification = $("appQualification").value,
+            experience = $("appExperience").value, extra = $("appExtraSkills").value.trim(),
+            portfolio = $("appPortfolio").value.trim(), about = $("appAbout").value.trim(), ok = $("appConfirm").checked;
+
+      if (!name || !gender || !phone || !email || !age || !location || !role || !mode || !qualification || !experience) {
+        err.textContent = "Please complete all required (*) fields."; err.classList.remove("hidden"); return;
+      }
+      if (phone.replace(/\D/g, "").length < 10) {
+        err.textContent = "Please enter a valid 10-digit Phone / WhatsApp number."; err.classList.remove("hidden"); return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        err.textContent = "Please enter a valid email address."; err.classList.remove("hidden"); return;
+      }
+      if (age < 18 || age > 60) {
+        err.textContent = "Applicant age must be between 18 and 60."; err.classList.remove("hidden"); return;
+      }
+      if (!ok) {
+        err.textContent = "Please tick the confirmation checkbox before submitting."; err.classList.remove("hidden"); return;
+      }
+
+      const skills = Array.from(selectedSkills);
+      if (extra) skills.push(extra);
+      const appId = `STH-APP-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const payload = {
+        applicationId: appId, appliedAt: new Date().toISOString(),
+        fullName: name, gender, phone, email, age, location, role,
+        workMode: mode, qualification, experience,
+        skills: skills.join(", ") || "Not specified",
+        portfolio: portfolio || "—", about: about || "—", status: "New"
+      };
+
+      const btn = $("submitAppBtn"), orig = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = `<span class="btn-spinner"></span> Submitting...`;
+
+      let saved = false;
+      try {
+        if (STH_CONFIG.googleSheetWebAppUrl) {
+          await fetch(STH_CONFIG.googleSheetWebAppUrl, {
+            method: "POST", mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          saved = true;
+        }
+      } catch (_) {}
+
+      btn.disabled = false; btn.innerHTML = orig;
+      lastSubmission = payload;
+
+      $("successSubText").textContent = saved
+        ? "Your application has been recorded in Saheb Trend House's hiring sheet. Shortlisted candidates will be contacted via WhatsApp or call."
+        : "Your application is confirmed! (Admin: paste your Google Apps Script Web App URL in STH_CONFIG.googleSheetWebAppUrl to auto-save rows to Google Sheets.)";
+
+      $("successSummary").innerHTML = `
+        <div><strong>Application ID</strong>${esc(payload.applicationId)}</div>
+        <div><strong>Applicant</strong>${esc(payload.fullName)} (${esc(payload.gender)})</div>
+        <div><strong>Role</strong>${esc(payload.role)}</div>
+        <div><strong>Work Mode</strong>${esc(payload.workMode)}</div>
+        <div><strong>Phone / WhatsApp</strong>${esc(payload.phone)}</div>
+        <div><strong>Location</strong>${esc(payload.location)}</div>
+      `;
+
+      $("jobApplicationForm").classList.add("hidden");
+      $("applicationSuccess").classList.remove("hidden");
+      showToast(`Application ${appId} submitted!`);
+    });
+
+    $("copySummaryBtn").addEventListener("click", async () => {
+      if (!lastSubmission) return;
+      const r = lastSubmission;
+      const txt = `Saheb Trend House — Job Application\nID: ${r.applicationId}\nName: ${r.fullName} (${r.gender}, Age ${r.age})\nPhone: ${r.phone} | Email: ${r.email}\nLocation: ${r.location}\nRole: ${r.role} (${r.workMode})\nQualification: ${r.qualification} | Experience: ${r.experience}\nSkills: ${r.skills}\nPortfolio: ${r.portfolio}\nNote: ${r.about}`;
+      try { await navigator.clipboard.writeText(txt); showToast("Copied!"); }
+      catch (_) {
+        const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+        showToast("Copied!");
+      }
+    });
+
+    $("newAppBtn").addEventListener("click", () => {
+      resetForm();
+      $("applicationSuccess").classList.add("hidden");
+      $("jobApplicationForm").classList.remove("hidden");
+    });
+
+    updateProgress();
+  </script>
+</body>
+</html>
